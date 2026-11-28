@@ -77,6 +77,24 @@ void fake_fail_every(fake_slave_t *f, uint32_t n)
     f->fail_every_n = n;
 }
 
+void fake_burst(fake_slave_t *f, int64_t from_ms, int64_t to_ms, bool write_lands)
+{
+    TEST_ASSERT_TRUE_MESSAGE(f->burst_n < FAKE_BURST_MAX, "fake: too many bursts");
+    f->bursts[f->burst_n++] = (fake_burst_t){ from_ms, to_ms, write_lands };
+}
+
+void fake_burst_after_write(fake_slave_t *f, uint16_t reg, int64_t delay_ms, int64_t len_ms)
+{
+    TEST_ASSERT_TRUE_MESSAGE(f->trigger_n < FAKE_TRIGGER_MAX, "fake: too many burst triggers");
+    f->triggers[f->trigger_n++] = (fake_burst_trigger_t){ reg, delay_ms, len_ms };
+}
+
+void fake_panel_set(fake_slave_t *f, uint16_t reg, uint16_t value, int64_t at_ms)
+{
+    TEST_ASSERT_TRUE_MESSAGE(f->panel_n < FAKE_PANEL_MAX, "fake: too many panel changes");
+    f->panel[f->panel_n++] = (fake_panel_change_t){ reg, value, at_ms, false };
+}
+
 int fake_load_log(fake_slave_t *f, const char *path)
 {
     FILE *fp = fopen(path, "r");
@@ -127,10 +145,27 @@ static bool is_scripted_failure(const fake_slave_t *f)
            (f->fail_at_request != 0 && f->request_count == f->fail_at_request);
 }
 
+static const fake_burst_t *burst_at(const fake_slave_t *f, int64_t now_ms)
+{
+    for (size_t i = 0; i < f->burst_n; i++) {
+        if (now_ms >= f->bursts[i].from_ms && now_ms < f->bursts[i].to_ms) {
+            return &f->bursts[i];
+        }
+    }
+    return NULL;
+}
+
 static fake_answer_t answer_from_regs(fake_slave_t *f, uint8_t addr, uint16_t reg, uint16_t qty, int64_t now_ms)
 {
     if (addr != f->addr || in_dead_window(f, now_ms) || is_scripted_failure(f)) {
         return timeout_answer(f);
+    }
+    if (burst_at(f, now_ms) != NULL) {   /* a garbled reply arrives like an answer */
+        fake_answer_t garbled;
+        memset(&garbled, 0, sizeof(garbled));
+        garbled.res = PS_RES_BAD_FRAME;
+        garbled.latency_ms = reg_slot(f, reg)->latency_ms;
+        return garbled;
     }
     fake_answer_t a;
     memset(&a, 0, sizeof(a));
@@ -181,6 +216,17 @@ static fake_answer_t answer_from_replay(fake_slave_t *f, uint8_t addr, uint16_t 
     return a;
 }
 
+static void apply_panel_changes(fake_slave_t *f, int64_t now_ms)
+{
+    for (size_t i = 0; i < f->panel_n; i++) {
+        fake_panel_change_t *p = &f->panel[i];
+        if (!p->applied && now_ms >= p->at_ms) {
+            reg_slot(f, p->reg)->raw = p->value;
+            p->applied = true;
+        }
+    }
+}
+
 /* Common start of a request: bus rules, new journal entry. */
 static ps_txn_t *begin_request(fake_slave_t *f, uint8_t addr, uint16_t reg, uint16_t qty)
 {
@@ -197,6 +243,7 @@ static ps_txn_t *begin_request(fake_slave_t *f, uint8_t addr, uint16_t reg, uint
     t->req.qty = qty;
     t->t_start_ms = *f->clock_ms;
     f->request_count++;
+    apply_panel_changes(f, t->t_start_ms);
     return t;
 }
 
@@ -240,10 +287,14 @@ static bool is_writable_reg(uint16_t reg)
 static fake_answer_t answer_write(fake_slave_t *f, uint16_t reg, uint16_t value, int64_t now_ms)
 {
     fake_answer_t a = answer_from_regs(f, f->addr, reg, 1, now_ms);
+    fake_reg_t *r = reg_slot(f, reg);
+    const fake_burst_t *burst = burst_at(f, now_ms);
+    if (burst != NULL && burst->write_lands && a.res == PS_RES_BAD_FRAME) {
+        r->raw = value;
+    }
     if (a.res != PS_RES_OK) {
         return a;
     }
-    fake_reg_t *r = reg_slot(f, reg);
     switch (r->write_mode) {
     case FAKE_WRITE_OK:            r->raw = value; break;
     case FAKE_WRITE_SILENT_LANDED: r->raw = value; return timeout_answer(f);
@@ -264,6 +315,12 @@ ps_res_t fake_write(void *ctx, uint8_t addr, uint16_t reg, uint16_t value, uint8
     t->req.kind = PS_KIND_WRITE;
     f->write_count++;
     fake_answer_t a = answer_write(f, reg, value, t->t_start_ms);
+    for (size_t i = 0; i < f->trigger_n; i++) {
+        if (f->triggers[i].reg == reg) {
+            fake_burst(f, t->t_start_ms + f->triggers[i].delay_ms,
+                       t->t_start_ms + f->triggers[i].delay_ms + f->triggers[i].len_ms, true);
+        }
+    }
     *f->clock_ms += a.latency_ms;
     t->res = a.res;
     t->exc_code = a.exc_code;
@@ -281,6 +338,11 @@ uint32_t fake_write_count(const fake_slave_t *f)
 
 void fake_check_write_spacing(const fake_slave_t *f)
 {
+    fake_check_write_spacing_at_least(f, FAKE_WRITE_MIN_SPACING_MS);
+}
+
+void fake_check_write_spacing_at_least(const fake_slave_t *f, int64_t min_ms)
+{
     int64_t previous_start_ms = 0;
     bool have_previous = false;
     for (size_t i = 0; i < f->journal_n; i++) {
@@ -289,8 +351,8 @@ void fake_check_write_spacing(const fake_slave_t *f)
             continue;
         }
         if (have_previous) {
-            TEST_ASSERT_GREATER_OR_EQUAL_INT64_MESSAGE(FAKE_WRITE_MIN_SPACING_MS, t->t_start_ms - previous_start_ms,
-                                                       "fake: two FC06 frames < 5000 ms apart");
+            TEST_ASSERT_GREATER_OR_EQUAL_INT64_MESSAGE(min_ms, t->t_start_ms - previous_start_ms,
+                                                       "fake: two FC06 frames closer than the minimum spacing");
         }
         previous_start_ms = t->t_start_ms;
         have_previous = true;

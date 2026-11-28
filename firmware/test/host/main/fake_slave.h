@@ -39,6 +39,17 @@ typedef struct {
     uint16_t write_arg;        /* exception code (EXC) or the stored value (CLAMP) */
 } fake_reg_t;
 
+/* A window in which every reply to a request that starts inside it is BAD_FRAME (spec 021a; the bus bursts
+ * of the site logs). An FC06 inside it is stored or not, per write_lands. */
+#define FAKE_BURST_MAX 8
+typedef struct { int64_t from_ms, to_ms; bool write_lands; } fake_burst_t;
+/* Every FC06 to reg opens a landing burst [start + delay, start + delay + len). */
+#define FAKE_TRIGGER_MAX 2
+typedef struct { uint16_t reg; int64_t delay_ms, len_ms; } fake_burst_trigger_t;
+/* A local (panel) change of a register value, applied before the first request that starts at or after at_ms. */
+#define FAKE_PANEL_MAX 8
+typedef struct { uint16_t reg, value; int64_t at_ms; bool applied; } fake_panel_change_t;
+
 typedef struct {
     ps_txn_t txn;       /* recorded result; dur = t_end - t_start is the replay latency */
     bool consumed;
@@ -57,6 +68,12 @@ typedef struct fake_slave {
     int64_t last_end_ms;       /* end of the previous request; valid once journal_n > 0 */
     ps_txn_t journal[FAKE_JOURNAL_MAX];
     size_t journal_n;
+    fake_burst_t bursts[FAKE_BURST_MAX];
+    size_t burst_n;
+    fake_burst_trigger_t triggers[FAKE_TRIGGER_MAX];
+    size_t trigger_n;
+    fake_panel_change_t panel[FAKE_PANEL_MAX];
+    size_t panel_n;
     bool replaying;
     fake_replay_t replay[FAKE_REPLAY_MAX];
     size_t replay_n;
@@ -71,6 +88,9 @@ void fake_set_dead(fake_slave_t *f, int64_t from_ms, int64_t to_ms); /* every re
 void fake_fail_every(fake_slave_t *f, uint32_t n);                   /* every n-th request TIMEOUT, 0 = off */
 void fake_fail_request(fake_slave_t *f, uint32_t request_number);    /* that one request TIMEOUT (read or write) */
 void fake_set_write(fake_slave_t *f, uint16_t reg, fake_write_mode_t mode, uint16_t arg);
+void fake_burst(fake_slave_t *f, int64_t from_ms, int64_t to_ms, bool write_lands);
+void fake_burst_after_write(fake_slave_t *f, uint16_t reg, int64_t delay_ms, int64_t len_ms);
+void fake_panel_set(fake_slave_t *f, uint16_t reg, uint16_t value, int64_t at_ms);
 int  fake_load_log(fake_slave_t *f, const char *path);               /* replay mode; -1 on parse error (line number printed) */
 ps_res_t fake_link(void *ctx, uint8_t addr, uint16_t reg, uint16_t qty, uint16_t *val, uint8_t *exc); /* ps_link_fn */
 /* wg_write_fn: FC06. Shares clock, journal (kind WRITE, val[0] = written value) and the 100 ms gap rule with
@@ -78,6 +98,7 @@ ps_res_t fake_link(void *ctx, uint8_t addr, uint16_t reg, uint16_t qty, uint16_t
 ps_res_t fake_write(void *ctx, uint8_t addr, uint16_t reg, uint16_t value, uint8_t *exc);
 uint32_t fake_write_count(const fake_slave_t *f);
 void     fake_check_write_spacing(const fake_slave_t *f);           /* every two FC06 frames >= 5000 ms apart */
+void     fake_check_write_spacing_at_least(const fake_slave_t *f, int64_t min_ms);   /* start to start */
 int64_t  fake_clock(void *ctx);                                     /* ps_clock_fn */
 size_t   fake_journal(const fake_slave_t *f, const ps_txn_t **out); /* every request with timing, for assertions */
 /* The link seam does not carry the request kind: the caller tells the fake the kind of the

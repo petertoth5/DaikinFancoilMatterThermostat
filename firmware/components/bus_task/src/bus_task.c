@@ -47,6 +47,7 @@ typedef struct {
     bool silence_running;       /* a silence check is in progress (boot or mb silence) */
     bool link_closed;           /* port fault observed since the last successful mb_link_init */
     uint32_t faults_seen;       /* last mb_link_counters_t.faults value observed */
+    uint32_t gap_bytes_seen;    /* last mb_link_counters_t.gap_bytes value observed (G line) */
     uint32_t boot_activity;
     uint32_t log_dropped;
     ps_health_t reported_health;
@@ -393,6 +394,23 @@ static void track_link_faults(void)
     emit_line("# mb_link: port fault, link closed (mb silence or reboot to recover)");
 }
 
+/* G line (B3): bytes that arrived between transactions, printed whatever the `mb log` setting so that the
+ * evidence of a noisy bus is never lost. Bytes that piled up while polling was off show up on the first
+ * transaction after `mb poll on`. A counter that went down (mb_link re-init) only re-bases. */
+static void emit_gap_bytes(const ps_txn_t *t)
+{
+    mb_link_counters_t counters;
+    mb_link_get_counters(&counters);
+    if (!counters.measured) {
+        return;
+    }
+    uint32_t seen = s.gap_bytes_seen;
+    s.gap_bytes_seen = counters.gap_bytes;
+    if (counters.gap_bytes > seen) {
+        emitf("G %lld %lu", (long long)t->t_start_ms, (unsigned long)(counters.gap_bytes - seen));
+    }
+}
+
 /* ---- task ---- */
 
 /* One bus transaction: the write guard in the write image, plain poll_step otherwise. */
@@ -452,6 +470,7 @@ static void bus_task_main(void *arg)
         }
         bool events = emit_write_events();
         if (done) {
+            emit_gap_bytes(&txn);
             track_link_faults();
         }
         if (done || events) {

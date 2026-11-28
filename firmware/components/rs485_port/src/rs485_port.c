@@ -33,6 +33,7 @@
 #define US_PER_S               1000000u
 #define UART_INTR_FLAGS        ESP_INTR_FLAG_IRAM  /* the driver forces it anyway; passing it avoids its "flag updated" log */
 #define TICK_US                (US_PER_S / configTICK_RATE_HZ)
+#define EOF_WINDOW_MIN_US      20000  /* PR12: end-of-frame silence is at least 20 ms at any tick rate */
 
 typedef struct {
     bool open;
@@ -409,8 +410,10 @@ esp_err_t rs485_port_transact(const uint8_t *tx, size_t tx_len, uint8_t *rx, siz
         return fail_and_close(err);
     }
 
-    /* A one-tick wait can expire at once, so the window is rounded up plus one tick. */
-    const int64_t window_us = (int64_t)(us_to_ticks_ceil(silence_us) + 1) * TICK_US;
+    /* A one-tick wait can expire at once, so the window is rounded up plus one tick. At 100 Hz that is already
+     * 20 ms; at the Matter image's 1000 Hz it would be about 5 ms, so PR12 sets the floor. */
+    const int64_t tick_window_us = (int64_t)(us_to_ticks_ceil(silence_us) + 1) * TICK_US;
+    const int64_t window_us = tick_window_us > EOF_WINDOW_MIN_US ? tick_window_us : EOF_WINDOW_MIN_US;
     const int64_t deadline_us = esp_timer_get_time() + (int64_t)resp_timeout_ms * US_PER_MS;
     reply_t reply = {
         .buf = rx, .cap = rx_cap, .expected = RS485_LEN_MORE, .len_fn = len_fn, .len_ctx = len_ctx,

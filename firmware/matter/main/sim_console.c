@@ -13,14 +13,13 @@
 #include <freertos/FreeRTOS.h>
 #include <freertos/semphr.h>
 
+#include "map_console.h"
 #include "mapping.h"
 #include "sim_source.h"
 
 #define TICK_PERIOD_US 1000000   /* spec: 1 s tick */
 #define MS_PER_US_DIV 1000
 #define REG_MAX 0xFFFFu          /* register addresses and raw values are 16 bit */
-#define CONSOLE_PROMPT "sim> "
-#define CONSOLE_MAX_CMDLINE 128
 
 static const char *TAG = "sim_console";
 
@@ -89,16 +88,6 @@ static const char *avail_name(rm_avail_t a)
     }
 }
 
-static const char *mode_name(uint8_t mode)
-{
-    switch (mode) {
-    case MAP_MODE_OFF: return "Off";
-    case MAP_MODE_COOL: return "Cool";
-    case MAP_MODE_HEAT: return "Heat";
-    default: return "?";
-    }
-}
-
 static const char *state_name(sim_state_t st)
 {
     switch (st) {
@@ -121,14 +110,7 @@ static void show_copy_take(show_copy_t *c)
 
 static void print_mapped(const map_thermostat_t *t)
 {
-    if (t->local_temp_valid) {
-        printf("LocalTemperature %d\n", t->local_temp);
-    } else {
-        printf("LocalTemperature null\n");
-    }
-    printf("Setpoint heat=%d cool=%d observed=%d\n", t->heat_sp, t->cool_sp, t->sp_observed);
-    printf("Limits heat=[%d,%d] cool=[%d,%d]\n", t->min_heat, t->max_heat, t->min_cool, t->max_cool);
-    printf("SystemMode %s\n", mode_name(t->system_mode));
+    map_console_print_thermostat(t);
     printf("flags: season_auto=%d limits_conflict=%d\n", t->season_auto_flag, t->limits_conflict);
 }
 
@@ -241,28 +223,15 @@ static esp_err_t start_tick(void)
     return esp_timer_start_periodic(timer, TICK_PERIOD_US);
 }
 
-static esp_err_t start_repl(void)
+esp_err_t sim_console_register(void)
 {
-    esp_console_repl_t *repl = NULL;
-    esp_console_repl_config_t repl_config = ESP_CONSOLE_REPL_CONFIG_DEFAULT();
-    repl_config.prompt = CONSOLE_PROMPT;
-    repl_config.max_cmdline_length = CONSOLE_MAX_CMDLINE;
-    esp_console_dev_uart_config_t uart_config = ESP_CONSOLE_DEV_UART_CONFIG_DEFAULT();
-    esp_err_t err = esp_console_new_repl_uart(&uart_config, &repl_config, &repl);
-    if (err != ESP_OK) {
-        return err;
-    }
     const esp_console_cmd_t cmd = {
         .command = "sim",
         .help = "Simulated registers: set <reg> <raw> | unsup <reg> | stale | offline | live | show (show prints the console's own mapping state, which may differ from what the bridge published)",
         .hint = NULL,
         .func = cmd_sim,
     };
-    err = esp_console_cmd_register(&cmd);
-    if (err != ESP_OK) {
-        return err;
-    }
-    return esp_console_start_repl(repl);
+    return esp_console_cmd_register(&cmd);
 }
 
 esp_err_t sim_console_start(void)
@@ -276,7 +245,6 @@ esp_err_t sim_console_start(void)
     esp_err_t err = start_tick();
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "tick timer: %s", esp_err_to_name(err));
-        return err;
     }
-    return start_repl();
+    return err;
 }

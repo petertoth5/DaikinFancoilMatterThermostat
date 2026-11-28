@@ -1,4 +1,4 @@
-/* mapping.c - register model -> Matter Thermostat values (task 016, PROVISIONAL, see mapping.h). */
+/* mapping.c - register model -> Matter EP1 Thermostat and EP2 Fan values (tasks 016, 020, see mapping.h). */
 
 #include "mapping.h"
 
@@ -19,11 +19,20 @@
 #define REG_WEB 247
 
 #define PRG_STBY_BIT 0x0080u          /* 201 bit 7 (flag-registers) */
-#define STAT_COOL_BIT 0x0001u         /* 104 bit 0 "Mod. Raff." (inferred) */
-#define STAT_HEAT_BIT 0x0002u         /* 104 bit 1 "Mod. Risc." (inferred) */
+#define PRG_FAN_MASK 0x0007u          /* 201 bits 0-2: fan speed code (flag-registers) */
+#define PRG_FAN_AUTO 0u               /* 000 Auto, 001 Low, 010 Night, 011 High; 100..111 undefined */
+#define PRG_FAN_LOW 1u
+#define PRG_FAN_NIGHT 2u
+#define PRG_FAN_HIGH 3u
+#define STAT_COOL_BIT 0x0001u         /* 104 bit 0 "Mod. Raff." (flag-registers, D.7) */
+#define STAT_HEAT_BIT 0x0002u         /* 104 bit 1 "Mod. Risc." */
 #define WEB_SP_RESTRICT_BIT 0x0020u   /* 247 bit 5 (web-restriction-flags) */
-#define MAN_WINTER 3                  /* 233: 0 = seasonal auto, 3 = winter, 5 = summer (inferred) */
+#define MAN_WINTER 3                  /* 233: 0 = seasonal auto, 3 = winter, 5 = summer (register-map, D.7) */
 #define MAN_SUMMER 5
+
+#define FAN_PCT_LOW 50                /* PR3: Low 50 / High 100, Auto null */
+#define FAN_PCT_HIGH 100
+#define FAN_PCT_AUTO_NOMINAL 50       /* B5: real speed unknown (015 MOT_SET gives exception 02) */
 
 /* Fresh and inside the fixed register range; *raw is set only then. */
 static bool read_fresh(const reg_model_t *m, uint16_t reg, int64_t now_ms, uint16_t *raw)
@@ -70,29 +79,31 @@ static bool read_limit(const reg_model_t *m, uint16_t reg, int64_t now_ms, int32
     return *centi_out >= MAP_ABS_MIN_CENTI && *centi_out <= MAP_ABS_MAX_CENTI;
 }
 
-/* 247 bit 5 set and both WEB limits usable: narrows [lo, hi] to [245, 246] (inferred, same rule as the write clamp). */
-static void intersect_web_limits(const reg_model_t *m, int64_t now_ms, int32_t *lo, int32_t *hi)
+/* 247 bit 5 set: narrows [lo, hi] to [245, 246] (same rule as the write clamp). B6: with 245 or 246 unusable the
+ * supervisor restriction cannot be applied, so false = limits unusable, never silently dropped. */
+static bool intersect_web_limits(const reg_model_t *m, int64_t now_ms, int32_t *lo, int32_t *hi)
 {
     uint16_t web;
     int32_t web_lo, web_hi;
     if (!read_fresh(m, REG_WEB, now_ms, &web) || !(web & WEB_SP_RESTRICT_BIT)) {
-        return;
+        return true;
     }
     if (!read_limit(m, REG_SPL_W, now_ms, &web_lo) || !read_limit(m, REG_SPH_W, now_ms, &web_hi)) {
-        return;
+        return false;
     }
     *lo = web_lo > *lo ? web_lo : *lo;
     *hi = web_hi < *hi ? web_hi : *hi;
+    return true;
 }
 
-/* Returns false (limits unusable) when 202/203 are unusable, 202 > 203 or the intersection is empty. */
+/* Returns false (limits unusable) when 202/203 are unusable, 202 > 203, the WEB restriction cannot be applied or the
+ * intersection is empty. */
 static bool compute_limits(const reg_model_t *m, int64_t now_ms, int32_t *lo, int32_t *hi)
 {
     if (!read_limit(m, REG_SPL, now_ms, lo) || !read_limit(m, REG_SPH, now_ms, hi) || *lo > *hi) {
         return false;
     }
-    intersect_web_limits(m, now_ms, lo, hi);
-    return *lo <= *hi;
+    return intersect_web_limits(m, now_ms, lo, hi) && *lo <= *hi;
 }
 
 /* Returns true when the limits were updated; otherwise they are kept. */
@@ -123,7 +134,7 @@ static bool mode_from_stat(const reg_model_t *m, int64_t now_ms, uint8_t *mode)
     bool heat = (stat & STAT_HEAT_BIT) != 0;
     bool cool = (stat & STAT_COOL_BIT) != 0;
     if (heat == cool) {
-        return false;  /* both or neither: open wiki item, treated as unusable (provisional) */
+        return false;  /* both or neither: unusable (flag-registers "Season and STAT bit 1") */
     }
     *mode = heat ? MAP_MODE_HEAT : MAP_MODE_COOL;
     return true;
@@ -171,6 +182,14 @@ void mapping_init(map_state_t *st)
     k->season_auto_flag = false;
     k->limits_conflict = false;
     st->last_season = MAP_MODE_HEAT;
+
+    map_fan_t *f = &st->kept_fan;
+    f->fan_mode = MAP_FANMODE_AUTO;
+    f->pct_setting_valid = false;
+    f->pct_setting = 0;
+    f->pct_current = 0;
+    f->night_flag = false;
+    f->undefined_flag = false;
 }
 
 void mapping_thermostat(map_state_t *st, const reg_model_t *m, int64_t now_ms, map_thermostat_t *out)
@@ -196,6 +215,71 @@ static bool local_temp_differs(const map_thermostat_t *a, const map_thermostat_t
         return true;
     }
     return a->local_temp_valid && a->local_temp != b->local_temp;
+}
+
+static void set_fan(map_fan_t *f, uint8_t mode, bool setting_valid, uint8_t setting, uint8_t current)
+{
+    f->fan_mode = mode;
+    f->pct_setting_valid = setting_valid;
+    f->pct_setting = setting;
+    f->pct_current = current;
+    f->night_flag = false;
+    f->undefined_flag = false;
+}
+
+/* Table of the spec (Design 8): standby wins over the speed code (B5). Unknown codes keep the last value. */
+static void map_fan_code(map_fan_t *f, uint16_t prg)
+{
+    if (prg & PRG_STBY_BIT) {
+        set_fan(f, MAP_FANMODE_OFF, true, 0, 0);
+        return;
+    }
+    switch (prg & PRG_FAN_MASK) {
+    case PRG_FAN_AUTO:
+        set_fan(f, MAP_FANMODE_AUTO, false, 0, FAN_PCT_AUTO_NOMINAL);
+        break;
+    case PRG_FAN_LOW:
+        set_fan(f, MAP_FANMODE_LOW, true, FAN_PCT_LOW, FAN_PCT_LOW);
+        break;
+    case PRG_FAN_NIGHT:
+        set_fan(f, MAP_FANMODE_LOW, true, FAN_PCT_LOW, FAN_PCT_LOW);
+        f->night_flag = true;
+        break;
+    case PRG_FAN_HIGH:
+        set_fan(f, MAP_FANMODE_HIGH, true, FAN_PCT_HIGH, FAN_PCT_HIGH);
+        break;
+    default:
+        f->undefined_flag = true;
+        break;
+    }
+}
+
+void mapping_fan(map_state_t *st, const reg_model_t *m, int64_t now_ms, map_fan_t *out)
+{
+    uint16_t prg;
+    if (read_fresh(m, REG_PRG, now_ms, &prg)) {
+        map_fan_code(&st->kept_fan, prg);
+    }
+    *out = st->kept_fan;
+}
+
+uint32_t mapping_fan_changed(const map_fan_t *last_pushed, const map_fan_t *cur, bool first)
+{
+    if (first) {
+        return MAP_FCH_ALL;
+    }
+    uint32_t bits = 0;
+    if (last_pushed->fan_mode != cur->fan_mode) {
+        bits |= MAP_FCH_MODE;
+    }
+    if (last_pushed->pct_setting_valid != cur->pct_setting_valid ||
+        (cur->pct_setting_valid && last_pushed->pct_setting != cur->pct_setting)) {
+        bits |= MAP_FCH_PCT_SETTING;
+    }
+    if (last_pushed->pct_current != cur->pct_current) {
+        bits |= MAP_FCH_PCT_CURRENT;
+    }
+    return bits;
 }
 
 uint32_t mapping_changed(const map_thermostat_t *last_pushed, const map_thermostat_t *cur, bool first)

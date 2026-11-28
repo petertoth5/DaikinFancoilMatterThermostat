@@ -1,4 +1,4 @@
-/* test_mapping.c - host Unity tests for mapping_thermostat (task 016, M1-M5; the mapping is PROVISIONAL). */
+/* test_mapping.c - host Unity tests for mapping_thermostat (task 016, M1-M5; task 020 B6). */
 
 #include "unity.h"
 #include "mapping.h"
@@ -369,7 +369,7 @@ TEST_CASE("M3: 247 bit 5 with an empty intersection keeps and flags", "[mapping]
     TEST_ASSERT_EQUAL_INT16(2800, t.max_heat);
 }
 
-TEST_CASE("M3: 245/246 are ignored without 247 bit 5 or when 247 or 245/246 are not fresh", "[mapping]")
+TEST_CASE("M3: 245/246 count only with 247 bit 5; 247 not fresh ignores them, 245 unusable keeps the limits (B6)", "[mapping]")
 {
     fixture_t f;
     fixture_init(&f);
@@ -379,7 +379,9 @@ TEST_CASE("M3: 245/246 are ignored without 247 bit 5 or when 247 or 245/246 are 
     TEST_ASSERT_EQUAL_INT16(2800, map_now(&f).max_heat);
     set(&f, 247, WEB_SP_RESTRICT);
     reg_model_set_unsupported(&f.model, 245, 2, T0);
-    TEST_ASSERT_EQUAL_INT16(2800, map_now(&f).max_heat);
+    map_thermostat_t kept = map_now(&f);
+    TEST_ASSERT_EQUAL_INT16(2800, kept.max_heat);
+    TEST_ASSERT_TRUE(kept.limits_conflict);
     set(&f, 245, 200);
     TEST_ASSERT_EQUAL_INT16(2200, map_now(&f).max_heat);
     make_stale(&f, 247, WEB_SP_RESTRICT);
@@ -564,8 +566,8 @@ typedef enum { AV_OFFLINE, AV_UNSUPPORTED, AV_UNKNOWN } avail_case_t;
 typedef enum {
     OUT_LOCAL_TEMP_NULL,     /* M1 */
     OUT_SETPOINT_KEPT,       /* M2: 231 */
-    OUT_LIMITS_KEPT,         /* M3: 202/203, limits_conflict raised */
-    OUT_WEB_IGNORED,         /* M3: 245/246/247, plain 202/203 limits */
+    OUT_LIMITS_KEPT,         /* M3: 202/203, or 245/246 while 247 bit 5 is set (B6); limits_conflict raised */
+    OUT_WEB_IGNORED,         /* M3: 247, plain 202/203 limits */
     OUT_MODE_KEPT,           /* M4: 201/233 */
     OUT_MODE_LAST_SEASON,    /* M4: 104, season_auto_flag raised */
 } unusable_effect_t;
@@ -646,8 +648,8 @@ TEST_CASE("mapping: every mapped register offline, unsupported or never read has
 {
     static const struct { uint16_t reg; unusable_effect_t effect; } rows[] = {
         {0, OUT_LOCAL_TEMP_NULL}, {104, OUT_MODE_LAST_SEASON}, {201, OUT_MODE_KEPT}, {202, OUT_LIMITS_KEPT},
-        {203, OUT_LIMITS_KEPT}, {231, OUT_SETPOINT_KEPT}, {233, OUT_MODE_KEPT}, {245, OUT_WEB_IGNORED},
-        {246, OUT_WEB_IGNORED}, {247, OUT_WEB_IGNORED},
+        {203, OUT_LIMITS_KEPT}, {231, OUT_SETPOINT_KEPT}, {233, OUT_MODE_KEPT}, {245, OUT_LIMITS_KEPT},
+        {246, OUT_LIMITS_KEPT}, {247, OUT_WEB_IGNORED},
     };
     static const avail_case_t cases[] = {AV_OFFLINE, AV_UNSUPPORTED, AV_UNKNOWN};
     for (size_t r = 0; r < sizeof(rows) / sizeof(rows[0]); r++) {
@@ -659,7 +661,7 @@ TEST_CASE("mapping: every mapped register offline, unsupported or never read has
     }
 }
 
-TEST_CASE("M3: out-of-range 245 (49) and 246 (401) are ignored like unusable ones", "[mapping]")
+TEST_CASE("M3: out-of-range 245 (49) and 246 (401) are unusable: limits kept and flagged (B6)", "[mapping]")
 {
     static const struct { uint16_t reg, raw; } rows[] = {{245, 49}, {246, 401}};
     for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); i++) {
@@ -668,7 +670,9 @@ TEST_CASE("M3: out-of-range 245 (49) and 246 (401) are ignored like unusable one
         seed_all_but(&f, 0xFFFF);
         set(&f, rows[i].reg, rows[i].raw);
         map_thermostat_t t = map_now(&f);
-        assert_unusable_effect(OUT_WEB_IGNORED, &t);
+        TEST_ASSERT_EQUAL_INT16(500, t.min_heat);     /* nothing mapped before: the initial limits are kept */
+        TEST_ASSERT_EQUAL_INT16(4000, t.max_heat);
+        TEST_ASSERT_TRUE(t.limits_conflict);
     }
 }
 

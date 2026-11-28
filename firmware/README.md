@@ -109,3 +109,33 @@ Sources: `test/host/main/test_*.c` and `components/*/test_host/test_*.c` (globbe
 host tests is added to `REQUIRES` in `test/host/main/CMakeLists.txt`. `FIXTURE_DIR` is defined as the
 absolute path of `firmware/test/fixtures` (created by task 011).
 After adding a new `test_*.c`, run `idf.py reconfigure` in `test/host` (plain `file(GLOB)`, no `CONFIGURE_DEPENDS`).
+
+## Matter image (spec 020)
+`firmware/matter/` is the production Matter project. It reads the panel through the phase-1 bus stack and
+publishes EP1 Thermostat and EP2 Fan Control (read only). Matter writes and bus writes do not exist in this image.
+
+| Image | Build dir | Config | Content |
+|---|---|---|---|
+| BUS (default) | `build/` | `CONFIG_DMT_SOURCE_BUS=y` | bus stack (FC03 only, no write code) + real mapping + `dmt>` console with `mb` and `map` |
+| SIM (dev overlay) | `build_sim/` | `CONFIG_DMT_SOURCE_SIM=y` (`sdkconfig.defaults.sim`) | simulated registers + `dmt>` console with `sim` and `map`; **never wire A/B to it** (it does not drive DE) |
+
+    cd firmware/matter
+    rm -f sdkconfig sdkconfig.old                      # once: a sdkconfig from the 2a SIM era must be regenerated
+    idf.py set-target esp32s3
+    idf.py build                                       # BUS, build/
+    idf.py -B build_sim -D SDKCONFIG=build_sim/sdkconfig -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.sim" set-target esp32s3   # first time only
+    idf.py -B build_sim -D SDKCONFIG=build_sim/sdkconfig -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.sim" build
+
+`idf.py build` has no `-j` option; to cap the jobs run `cmake --build build -j2` after the configure step.
+
+CMake refuses: the SIM config in a directory not named `build_sim`, the BUS config in `build_sim/`, and
+`CONFIG_DMT_BUS_WRITE` set at all. `tools/check_matter_bus.py` (self-test and source scan before the link, symbol
+check after it, mode `bus` or `sim` from the config) proves what is linked: mode `bus` forbids every write and
+esp-modbus symbol and requires `mb_link_hold_receive`, `mb_link_read`, `mb_rtu_build_fc03`, `bus_task_start`; mode
+`sim` forbids the whole bus stack. Manual run: `python3 tools/check_matter_bus.py --nm <xtensa-esp32s3-elf-nm> --mode bus build/daikin_matter_skeleton.elf`.
+
+The `dmt>` console is created once (`dmt_console`). `map show` prints the EP1/EP2 mapping of a fresh snapshot and the
+flags `sp_observed`, `season_auto`, `limits_conflict`, `fan_night`, `fan_undefined`. The BUS image prints the
+`G <t_ms> <n>` line (bytes that arrived between transactions) after any transaction that saw some, whatever `mb log` says.
+Matter host tests (`firmware/matter/test/host`) are built like the phase-1 host tests (section above).
+

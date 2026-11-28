@@ -216,12 +216,14 @@ TEST_CASE("txn_log: PRE, WRITE and VERIFY lines format and round-trip", "[txn_lo
     assert_format(&w, "T 120345 24 1 WRITE 233 1 TIMEOUT");
 }
 
-TEST_CASE("txn_log: W and A lines of the write guard are ignored", "[txn_log]")
+TEST_CASE("txn_log: W, A and G lines are ignored", "[txn_log]")
 {
     tl_rec_t rec;
     TEST_ASSERT_EQUAL_INT(0, txn_log_parse("W 1000 DONE 231 00d2 -> 00d7 budget 39", &rec));
     TEST_ASSERT_EQUAL_INT(0, txn_log_parse("A 1000 ARMED 120 s budget 40", &rec));
     TEST_ASSERT_EQUAL_INT(0, txn_log_parse("W 1000 REFUSED sp disarmed\r\n", &rec));
+    TEST_ASSERT_EQUAL_INT(0, txn_log_parse("G 120345 3", &rec));
+    TEST_ASSERT_EQUAL_INT(0, txn_log_parse("G 120345 3\r\n", &rec));
 }
 
 TEST_CASE("txn_log: result names", "[txn_log]")

@@ -29,5 +29,5 @@ size_t txn_log_format_txn(char *buf, size_t n, const ps_txn_t *t);
 const char *txn_log_res_name(ps_res_t res);
 size_t txn_log_format_health(char *buf, size_t n, int64_t t_ms, ps_health_t h);
 
-/* 1 parsed, 0 ignored (not starting with "T " or "H "; so also the W and A lines of the write guard), -1 malformed. Accepts a trailing "\r\n" or "\n". */
+/* 1 parsed, 0 ignored (not starting with "T " or "H "; so also the W and A lines of the write guard and the G gap-byte line of bus_task), -1 malformed. Accepts a trailing "\r\n" or "\n". */
 int txn_log_parse(const char *line, tl_rec_t *out);

@@ -1,0 +1,22 @@
+menu "Matter image source (task 020)"
+
+    choice DMT_SOURCE
+        prompt "Register source behind the Matter mapping"
+        default DMT_SOURCE_BUS
+        help
+            BUS: the phase-1 bus stack reads the real panel (default, build/).
+            SIM: the simulated register source, a dev overlay that never drives the bus
+            (build_sim/; CMake refuses a mismatch with the build directory).
+
+        config DMT_SOURCE_BUS
+            bool "Real bus (read only)"
+
+        config DMT_SOURCE_SIM
+            bool "Simulated registers"
+    endchoice
+
+endmenu
+
+# Phase-1 bus menu, unchanged (timing, pins, address). CONFIG_DMT_BUS_WRITE is part of it and
+# must stay off here: CMake refuses a Matter image with writes (task 020 PR9).
+rsource "../../main/Kconfig.projbuild"

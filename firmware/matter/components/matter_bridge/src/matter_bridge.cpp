@@ -21,8 +21,12 @@ constexpr uint32_t kChipLockWaitTicks = portMAX_DELAY;
 struct Bridge {
     bridge_snapshot_fn_t get_snapshot;
     bridge_update_fn_t update_own;
+    bridge_fan_apply_fn_t apply_fan;
     map_state_t map;
     map_thermostat_t last_pushed;  // per attribute group: last value that was accepted by esp_matter
+    map_fan_t last_fan;            // last fan value that the server cluster accepted
+    bool fan_retry;                // the last fan update failed and must be retried
+    bool fan_logged;               // the current fan failure was already logged
     bool first_cycle;              // first cycle pushes everything (the stored NVS value may differ)
     uint32_t retry_bits;           // groups whose update failed and must be retried
     uint32_t logged_bits;          // groups whose current failure was already logged
@@ -140,6 +144,27 @@ void push_group(const Group &group, const map_thermostat_t &cur)
     }
 }
 
+// The whole fan value is applied when any part changed: the server derives mode and setting together.
+void push_fan(const map_fan_t &cur, bool first)
+{
+    Bridge &b = s_bridge;
+    if (!first && !b.fan_retry && mapping_fan_changed(&b.last_fan, &cur, false) == 0) {
+        return;
+    }
+    esp_err_t err = b.apply_fan(&cur);
+    if (err == ESP_OK) {
+        b.last_fan = cur;
+        b.fan_retry = false;
+        b.fan_logged = false;
+        return;
+    }
+    b.fan_retry = true;
+    if (!b.fan_logged) {
+        ESP_LOGE(TAG, "update of the fan failed: %s (retried every cycle)", esp_err_to_name(err));
+        b.fan_logged = true;
+    }
+}
+
 // Runs in the Matter context.
 void run_cycle(intptr_t)
 {
@@ -148,13 +173,16 @@ void run_cycle(intptr_t)
     b.get_snapshot(&b.snapshot, &now_ms);
     map_thermostat_t cur;
     mapping_thermostat(&b.map, &b.snapshot, now_ms, &cur);
+    map_fan_t fan;
+    mapping_fan(&b.map, &b.snapshot, now_ms, &fan);
     uint32_t changed = mapping_changed(&b.last_pushed, &cur, b.first_cycle) | b.retry_bits;
-    b.first_cycle = false;
     for (const Group &group : kGroups) {
         if (changed & group.bit) {
             push_group(group, cur);
         }
     }
+    push_fan(fan, b.first_cycle);
+    b.first_cycle = false;
 }
 
 // Logs once when scheduling starts failing and once when it recovers, not every second.
@@ -215,18 +243,21 @@ esp_err_t start_timer()
 
 }  // namespace
 
-esp_err_t matter_bridge_start(uint16_t endpoint_id, bridge_snapshot_fn_t get_snapshot, bridge_update_fn_t update_own)
+esp_err_t matter_bridge_start(uint16_t endpoint_id, bridge_snapshot_fn_t get_snapshot, bridge_update_fn_t update_own,
+                              bridge_fan_apply_fn_t apply_fan)
 {
-    if (!get_snapshot || !update_own || s_timer) {
+    if (!get_snapshot || !update_own || !apply_fan || s_timer) {
         return ESP_ERR_INVALID_STATE;
     }
     Bridge &b = s_bridge;
     memset(&b, 0, sizeof(b));
     b.get_snapshot = get_snapshot;
     b.update_own = update_own;
+    b.apply_fan = apply_fan;
     b.first_cycle = true;
     mapping_init(&b.map);
     b.last_pushed = b.map.kept;
+    b.last_fan = b.map.kept_fan;
 
     esp_err_t err = defer_nonvolatile_attributes(endpoint_id);
     if (err != ESP_OK) {

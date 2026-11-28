@@ -1,0 +1,2 @@
+# SIM dev overlay on sdkconfig.defaults (task 020): build with -B build_sim, see firmware/README.md.
+CONFIG_DMT_SOURCE_SIM=y

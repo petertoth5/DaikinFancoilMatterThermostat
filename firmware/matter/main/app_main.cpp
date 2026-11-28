@@ -6,10 +6,19 @@
 #include <nvs_flash.h>
 #include <setup_payload/OnboardingCodesUtil.h>
 
+#include "dmt_console.h"
+#include "fan_ep.h"
+#include "map_console.h"
 #include "matter_bridge.h"
 #include "reset_button.h"
-#include "sim_console.h"
 #include "thermostat_ep.h"
+
+#include "sdkconfig.h"
+#if CONFIG_DMT_SOURCE_BUS
+#include "bus_source.h"
+#else
+#include "sim_console.h"
+#endif
 
 using namespace esp_matter;
 
@@ -94,28 +103,81 @@ esp_err_t wifi_force_station_only()
     return esp_wifi_set_mode(WIFI_MODE_STA);
 }
 
+// Each endpoint rejects external writes to its own cluster only.
+esp_err_t attribute_cb(attribute::callback_type_t type, uint16_t endpoint_id, uint32_t cluster_id,
+                       uint32_t attribute_id, esp_matter_attr_val_t *val, void *priv_data)
+{
+    esp_err_t err = thermostat_ep_attribute_cb(type, endpoint_id, cluster_id, attribute_id, val, priv_data);
+    if (err != ESP_OK) {
+        return err;
+    }
+    return fan_ep_attribute_cb(type, endpoint_id, cluster_id, attribute_id, val, priv_data);
+}
+
+#if CONFIG_DMT_SOURCE_BUS
+constexpr const char *kSourceLog = "dmt-matter source=bus writes=none";
+// Step 6 of the boot order: only after everything that can fail is done, so a failure leaves no bus traffic.
+esp_err_t source_start() { return bus_source_start(); }
+esp_err_t source_register_console() { return bus_source_register_console(); }
+void source_snapshot(reg_model_t *out, int64_t *now_ms) { bus_source_snapshot(out, now_ms); }
+#else
+constexpr const char *kSourceLog = "dmt-matter source=sim";
+esp_err_t source_start() { return sim_console_start(); }
+esp_err_t source_register_console() { return sim_console_register(); }
+void source_snapshot(reg_model_t *out, int64_t *now_ms) { sim_console_snapshot(out, now_ms); }
+#endif
+
+// Steps 4-5: node, endpoints, button, console. Nothing here may start the register source.
+esp_err_t build_node_and_console()
+{
+    esp_err_t err = nvs_flash_init();
+    if (err != ESP_OK) {
+        return err;
+    }
+    err = wifi_stack_init();
+    if (err != ESP_OK) {
+        return err;
+    }
+    err = wifi_force_station_only();
+    if (err != ESP_OK) {
+        return err;
+    }
+    node::config_t node_config;
+    node_t *node = node::create(&node_config, attribute_cb, identify_cb);
+    if (!node) {
+        ESP_LOGE(TAG, "node::create failed");
+        return ESP_FAIL;
+    }
+    if ((err = thermostat_ep_create(node)) != ESP_OK || (err = fan_ep_create(node)) != ESP_OK ||
+        (err = reset_button_start(factory_reset_action)) != ESP_OK) {
+        return err;
+    }
+    ESP_LOGI(TAG, "%s", kSourceLog);
+    if ((err = dmt_console_create()) != ESP_OK || (err = source_register_console()) != ESP_OK) {
+        return err;
+    }
+    return map_console_register(source_snapshot);
+}
+
 }  // namespace
 
 extern "C" void app_main(void)
 {
-    if (!ok(nvs_flash_init(), "nvs_flash_init")) {
+#if CONFIG_DMT_SOURCE_BUS
+    bus_source_hold_receive();  // first statement (OS5): transceiver in receive before NVS, Wi-Fi and BLE
+    if (!bus_source_console_ok()) {
+        ESP_LOGE(TAG, "console UART is the bus UART; bus and console not started");
         return;
     }
-    if (!ok(wifi_stack_init(), "wifi_stack_init") || !ok(wifi_force_station_only(), "wifi_force_station_only")) {
+    esp_log_level_set("uart", ESP_LOG_WARN);  // keeps the driver-install INFO line off bus_task's output
+#endif
+    if (!ok(build_node_and_console(), "node and console setup")) {
         return;
     }
-    node::config_t node_config;
-    node_t *node = node::create(&node_config, thermostat_ep_attribute_cb, identify_cb);
-    if (!node) {
-        ESP_LOGE(TAG, "node::create failed");
-        return;
-    }
-    if (!ok(thermostat_ep_create(node), "thermostat_ep_create") ||
-        !ok(reset_button_start(factory_reset_action), "reset_button_start") ||
-        !ok(sim_console_start(), "sim_console_start") ||
-        !ok(start(on_matter_event), "esp_matter::start") ||
-        !ok(matter_bridge_start(thermostat_ep_id(), sim_console_snapshot, thermostat_ep_update_own),
-            "matter_bridge_start")) {
+    if (!ok(source_start(), "register source start") || !ok(start(on_matter_event), "esp_matter::start") ||
+        !ok(matter_bridge_start(thermostat_ep_id(), source_snapshot, thermostat_ep_update_own, fan_ep_apply),
+            "matter_bridge_start") ||
+        !ok(dmt_console_start(), "dmt_console_start")) {
         return;
     }
 }
