@@ -88,7 +88,7 @@ Source: session observation, not in raw (user report relayed by the orchestrator
 - **Both directions confirmed (D.7, 2026-11-28):** on -> standby `T 1336882 130 1 MANUAL 201 1 OK 0083` (bit 7 set); standby -> on `T 1354200 122 1 MANUAL 201 1 OK 0003` (bit 7 cleared). POLL lines (local inspection of the capture by the wiki agent): 201 `0003` -> `0083` and 104 `8002` -> `8802` together between 1320.5 s and 1325.5 s; back to `0003` / `8002` at 1355.5 s. **201 bit 7 = standby confirmed in both directions; 104 bit 11 also follows in both directions** in the capture. Note: the orchestrator's relay said 104 bit 11 was seen in the first transition only; the capture POLL 104 lines show it in this second pair too (recorded; capture taken as the measured value). Bits 0–2 stayed `011` (high) through standby.
 - **201 bits 0–2 = `011` (3)** both in standby and after switching on, while the panel shows "high fan speed" (user): consistent with p5 "011 Maximum" — ~~one data point only; the full order of the fan modes comes from the D.7 fan-mode steps.~~ full mapping now observed, see "Fan mode observed" below. Whether the p5 "PRG mode" names (Automatic / Silent / Night / Maximum) are the fan speeds shown on the display is *(inferred)*, not stated in p5.
 - Unchanged across the transition: 104 bit 15 = 1 (the printed-"0" conflict above stays) and 104 bit 1 = 1.
-- 104 bit 12 "Com err" = 0 and 105 bit 0 "Com" = 0 while polled (observed; relevance to this port unchanged, see 300 s note above).
+- 104 bit 12 "Com err" = 0 and 105 bit 0 "Com" = 0 while polled (observed; relevance to this port unchanged, see 300 s note above). **After a polling pause (D.9, 2026-11-28, write capture):** 104 `0x8002` (bit 12 = 0) and 105 `0x0000` (bit 0 = 0) after `mb poll on`; pause ≈ 137 s in the capture (user reported > 300 s; conflict recorded in [[concepts/firmware-architecture]] section 7 "On-site after E"). Neither bit set; by the capture the pause stayed below the 300 s of the bit-12 legend, so this does not test that timeout *(inferred)*.
 - Reserved / "-" bits observed: 201 bits 3, 5, 6, 8–15 = 0; 104 bits 7 ("0"), 3, 2 (empty) = 0; 105 bits 15–12 ("0") = 0.
 
 ### Fan mode observed, PRG bits 0–2 (on site 2026-11-28, D.7)
@@ -116,11 +116,13 @@ Source: session observation, not in raw (write image `fw=f5f78f5-dirty`; user's 
 | `fan silent` | `0003` -> `0001` | DONE (WRITE / VERIFY ≈ 130 ms OK) |
 | `fan night` | `0001` -> `0002` | DONE |
 | `fan auto` | `0002` -> `0000` | DONE |
-| `fan max` | `0000` -> (`0003` intended) | PRE OK `0000`; WRITE **BADFRAME** (530 ms), VERIFY **BADFRAME** (520 ms) -> FAIL, disarmed; panel followed per user, so the write most likely landed *(inferred, `mb regs` check pending)* |
+| `fan max` | `0000` -> (`0003` intended) | PRE OK `0000`; WRITE **BADFRAME** (530 ms), VERIFY **BADFRAME** (520 ms) -> FAIL, disarmed; ~~write most likely landed (inferred)~~ landed or not: **undetermined**, conflict below |
+| `fan auto` (second arm `A 853783`) | `0003` -> `0000` | PRE OK `0003` at 860135 ms, WRITE / VERIFY OK, `W 860722 DONE 201 0003 -> 0000 budget 39` (capture, local inspection; not in the relay) |
 
 - The panel accepts FC06 on 201; the read-modify-write kept all other bits (bit 7 = 0 = on, bits 3–15 unchanged); the user saw the panel follow every step. Writing 2 sets night mode, i.e. night can be set via Modbus even though the panel's fan button does not cycle to it (observed).
 - `fan max` failure likely from a line burst when the fan starts at high speed *(inferred)*, same family as the read-image bursts at operation start ([[concepts/firmware-architecture]] section 7 "On-site D.8 read-image result").
 - 201 bit 7 (standby) was **not written** (E.4 not run).
+- **Conflict on `fan max` (2026-11-28, not resolved):** the user states `fan max` did **not** land (relayed correction: `mb regs` showed 201 = `0x0000` after the FAIL; one panel fan-button press from auto then gave `0x0003`, panel back to ON / high / 22.0 / heating, no `mb write restore`). The capture shows 201 = `0003` in the PRE read of a second console `fan auto` ≈ 121 s after the FAIL, and that `fan auto` (DONE `0003` -> `0000`) precedes the `mb regs` with `0x0000`. POLL lines are off in that span (`mb log off`), so an unreported panel press cannot be excluded. Details: [[concepts/firmware-architecture]] section 7 "On-site after E".
 
 ### Season and STAT bit 1 (on site 2026-11-28, D.7)
 Source: session observation, not in raw (POLL 104 / 233 lines in `docs/phase1-probe/site-2026-11-28-d.log`, local inspection by the wiki agent).
