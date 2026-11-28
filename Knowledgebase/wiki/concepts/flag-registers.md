@@ -104,9 +104,23 @@ Source: session observation, not in raw (user's panel reading and `mb read 201 1
 - **Observed mapping on this panel:** 0 = auto, 1 = low, 2 = night, 3 = high (bit 0 = LSB; bits 3–15 unchanged at 0 in these reads, bit 7 = 0 = on).
 - **Fan button cycle:** high -> low -> auto -> high only (user: "no other option"). Night (2) is **not** in the fan-button cycle.
 - **Comparison with p5** (000 Automatic, 001 Silent, 010 Night, 011 Maximum): bit values for auto (0) and night (2) match the printed names; 1 and 3 match **if** "Silent" = displayed "low" and "Maximum" = displayed "high" *(inferred naming match, not stated in p5)*. Recorded, not resolved further.
-- Not observed: values 100–111 (p5 undefined); whether a write of 2 (night) behaves like the panel's night control (no writes on this trip).
+- Not observed: values 100–111 (p5 undefined). ~~Whether a write of 2 (night) behaves like the panel's night control (no writes on this trip).~~ Write of 2 done 2026-11-28, see "Fan writes" below.
 - **Use in the Matter mapping (user decision 2026-11-28, PR3, not in raw):** Low = 001, High = 011, Auto = 000; night (010) is read as Low with a console flag; codes 4–7 keep the last value. Details: [[concepts/firmware-architecture]] section 5 EP2 / section 6 "Combined 2b+3 plan".
 - **Restore night -> high (D.7):** `T 1092210 122 1 MANUAL 201 1 OK 0003`. POLL 201 (local inspection): `0002` -> `0000` (auto) at ≈ 1040.8 s, then `0003` at ≈ 1085.8 s. Which control set and cleared night: still not stated by the user.
+
+### Fan writes, PRG bits 0–2 via FC06 (on site 2026-11-28, control test E.5)
+Source: session observation, not in raw (write image `fw=f5f78f5-dirty`; user's console output relayed by the orchestrator, lines checked by the orchestrator; capture `docs/phase1-probe/site-2026-11-28-w.log`, to go to raw later). Sequence and log lines: [[concepts/firmware-architecture]] section 7 "On-site write image".
+
+| Command | 201 before -> after | Result |
+|---|---|---|
+| `fan silent` | `0003` -> `0001` | DONE (WRITE / VERIFY ≈ 130 ms OK) |
+| `fan night` | `0001` -> `0002` | DONE |
+| `fan auto` | `0002` -> `0000` | DONE |
+| `fan max` | `0000` -> (`0003` intended) | PRE OK `0000`; WRITE **BADFRAME** (530 ms), VERIFY **BADFRAME** (520 ms) -> FAIL, disarmed; panel followed per user, so the write most likely landed *(inferred, `mb regs` check pending)* |
+
+- The panel accepts FC06 on 201; the read-modify-write kept all other bits (bit 7 = 0 = on, bits 3–15 unchanged); the user saw the panel follow every step. Writing 2 sets night mode, i.e. night can be set via Modbus even though the panel's fan button does not cycle to it (observed).
+- `fan max` failure likely from a line burst when the fan starts at high speed *(inferred)*, same family as the read-image bursts at operation start ([[concepts/firmware-architecture]] section 7 "On-site D.8 read-image result").
+- 201 bit 7 (standby) was **not written** (E.4 not run).
 
 ### Season and STAT bit 1 (on site 2026-11-28, D.7)
 Source: session observation, not in raw (POLL 104 / 233 lines in `docs/phase1-probe/site-2026-11-28-d.log`, local inspection by the wiki agent).

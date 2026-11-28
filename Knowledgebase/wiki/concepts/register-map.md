@@ -117,6 +117,14 @@ Source: session observation, not in raw (user's `mb regs` output and panel readi
 - **Standby on/off:** both directions seen in 201 bit 7 (and 104 bit 11): [[concepts/flag-registers]] "Standby transition observed".
 - **End state of D.7 (user):** ON, heating (233 = 3), fan high (201 = 3), setpoint 22.0 = the D.7 start state.
 
+### FC06 writes (control test E, write image, on site 2026-11-28)
+Source: session observation, not in raw (user's console output relayed by the orchestrator, lines checked by the orchestrator; capture `docs/phase1-probe/site-2026-11-28-w.log`, project file, to go to raw later). Write image `fw=f5f78f5-dirty`, crossed wiring, address 1. Full sequence: [[concepts/firmware-architecture]] section 7 "On-site write image".
+- **Start state at the write-image boot:** 000 `00d0` (20.8 °C), 008 `00dc` (22.0), 104 `8002`, 105 0, 201 `0003`, 202 `00a0` (16.0), 203 `0118` (28.0), 231 `00dc` (22.0), 233 `0003`, 245 `00c8` (20.0), 246 `00f0` (24.0), 247 0; 001 / 009 exception 02 (as in D.3).
+- **231 SP accepts FC06** (E.3): 22.0 -> 22.5 (`00dc` -> `00e1`) and back, twice. WRITE echo exact, VERIFY (FC03) read back the written value, each transaction ≈ 120–130 ms (same as reads). The panel followed (user). Only 0.5 °C steps inside 16.0–28.0 were written; **0.1 °C steps and out-of-range values (clamping / refusal) untested**, so p4 Note 2 behaviour outside the scale is still unknown.
+- **201 PRG accepts FC06** with read-modify-write of bits 0–2: see [[concepts/flag-registers]] "Fan writes".
+- 233 (season) and 201 bit 7 (standby) **not written** (E.4 / E.6 not run).
+- One write (`fan max`, 201) got BADFRAME on WRITE and VERIFY while the panel most likely applied it *(inferred)*: echo and read-back can be corrupted at fan start, see [[concepts/firmware-architecture]] section 8 (verify-after-settle).
+
 ### Production use (user decisions 2026-11-28, combined 2b+3 plan PR1–PR5, not in raw)
 Polled set in the production Matter image: fast 5 s 000, 008, 104, 201, 231, 233; slow 60 s 105, 202, 203, 245, 246, 247; 001 / 009 dropped after their first exception 02 (both answered exception 02 in D.3 above); block read 200–203 deferred. Setpoint writes go to 231 only (008 diagnostic), rounded to 0.5 °C; limits [202, 203] ∩ [245, 246 if 247 bit 5] ∩ [5, 40] °C, today 16.0–28.0. 233 = 0 is never written from Matter. Details and the full decision list: [[concepts/firmware-architecture]] sections 5 and 6 "Combined 2b+3 plan".
 Read-image D.8 counters (txns 3933, 0.1 % error rate, 4 BADFRAMEs all on 000) and the `gap_bytes` analysis: [[concepts/firmware-architecture]] section 7 "On-site D.8 read-image result".

@@ -1,0 +1,20 @@
+Script started on 2026-11-28 14:15:54+01:00 [COMMAND="idf.py -C firmware -B firmware/build_write -p /dev/ttyACM0 monitor" TERM="xterm-256color" TTY="/dev/pts/5" COLUMNS="76" LINES="41"]
+Executing action: monitor
+Running idf_monitor in directory /home/szpikko/DaikinFancoilMatterThermostat/firmware
+Executing "/home/szpikko/.espressif/python_env/idf6.0_py3.12_env/bin/python /home/szpikko/esp/esp-idf-v6.0.2/tools/idf_monitor.py -p /dev/ttyACM0 -b 115200 --toolchain-prefix xtensa-esp32s3-elf- --target esp32s3 --revision 0 /home/szpikko/DaikinFancoilMatterThermostat/firmware/build_write/daikin_matter_thermostat.elf /home/szpikko/DaikinFancoilMatterThermostat/firmware/build_write/bootloader/bootloader.elf -m '/home/szpikko/.espressif/python_env/idf6.0_py3.12_env/bin/python' '/home/szpikko/esp/esp-idf-v6.0.2/tools/idf.py' '-C' 'firmware' '-B' 'firmware/build_write' '-p' '/dev/ttyACM0'"...
+--- esp-idf-monitor 1.10.0 on /dev/ttyACM0 115200
+--- Quit: Ctrl+] | Menu: Ctrl+T | Help: Ctrl+T followed by Ctrl+H
+--- ERROR: Connection to /dev/ttyACM0 failed. Available ports:
+/dev/ttyACM0
+/dev/ttyS7
+/dev/ttyS6
+/dev/ttyS5
+/dev/ttyS4
+/dev/ttyS3
+/dev/ttyS2
+/dev/ttyS1
+/dev/ttyS0
+
+[Errno 11] Could not exclusively lock port /dev/ttyACM0: [Errno 11] Resource temporarily unavailable
+
+Script done on 2026-11-28 14:15:56+01:00 [COMMAND_EXIT_CODE="0"]
