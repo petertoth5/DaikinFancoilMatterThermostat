@@ -84,3 +84,31 @@ void bus_source_snapshot(reg_model_t *out, int64_t *now_ms)
     xSemaphoreGive(s_snapshot_lock);
     *now_ms = esp_timer_get_time() / US_PER_MS;
 }
+
+#if CONFIG_DMT_MATTER_WRITE
+void bus_source_write_view(reg_model_t *model, ps_health_t *health, wgm_status_t *status, int64_t *now_ms)
+{
+    xSemaphoreTake(s_snapshot_lock, portMAX_DELAY);
+    bus_task_get_snapshot(&s_snapshot);
+    *model = s_snapshot.model;
+    *health = s_snapshot.health;
+    *status = s_snapshot.matter_write;
+    xSemaphoreGive(s_snapshot_lock);
+    *now_ms = esp_timer_get_time() / US_PER_MS;
+}
+
+esp_err_t bus_source_intent(const wgm_intent_t *intent)
+{
+    return bus_task_command(BT_CMD_MATTER_INTENT, (uint32_t)intent->target, intent->value);
+}
+
+void bus_source_outcomes(uint32_t outcome_seq[WGM_T_COUNT])
+{
+    xSemaphoreTake(s_snapshot_lock, portMAX_DELAY);
+    bus_task_get_snapshot(&s_snapshot);
+    for (int t = 0; t < WGM_T_COUNT; t++) {
+        outcome_seq[t] = s_snapshot.matter_write.target[t].outcome_seq;
+    }
+    xSemaphoreGive(s_snapshot_lock);
+}
+#endif

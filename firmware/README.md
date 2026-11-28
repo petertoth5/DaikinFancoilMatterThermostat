@@ -110,32 +110,52 @@ host tests is added to `REQUIRES` in `test/host/main/CMakeLists.txt`. `FIXTURE_D
 absolute path of `firmware/test/fixtures` (created by task 011).
 After adding a new `test_*.c`, run `idf.py reconfigure` in `test/host` (plain `file(GLOB)`, no `CONFIGURE_DEPENDS`).
 
-## Matter image (spec 020)
-`firmware/matter/` is the production Matter project. It reads the panel through the phase-1 bus stack and
-publishes EP1 Thermostat and EP2 Fan Control (read only). Matter writes and bus writes do not exist in this image.
+## Matter image (specs 020, 021b)
+`firmware/matter/` is the production Matter project. It reads the panel through the phase-1 bus stack and publishes
+EP1 Thermostat and EP2 Fan Control. The production image also turns Matter writes (setpoint, SystemMode, FanMode,
+PercentSetting, SetpointRaiseLower) into guarded FC06 writes; the read-only fallback image is the 020 image.
 
-| Image | Build dir | Config | Content |
-|---|---|---|---|
-| BUS (default) | `build/` | `CONFIG_DMT_SOURCE_BUS=y` | bus stack (FC03 only, no write code) + real mapping + `dmt>` console with `mb` and `map` |
-| SIM (dev overlay) | `build_sim/` | `CONFIG_DMT_SOURCE_SIM=y` (`sdkconfig.defaults.sim`) | simulated registers + `dmt>` console with `sim` and `map`; **never wire A/B to it** (it does not drive DE) |
+| Image | Build dir | Config | Guard mode | Content |
+|---|---|---|---|---|
+| production (default) | `build/` | `CONFIG_DMT_SOURCE_BUS=y`, `CONFIG_DMT_MATTER_WRITE=y` | `bus-write` | bus stack + Matter write policy (`write_guard_matter`, FC06 only on Matter intents), header ends ` writes=matter` |
+| read-only fallback | `build_ro/` | `CONFIG_DMT_MATTER_WRITE=n` (`sdkconfig.defaults.ro`) | `bus` | = 020: bus stack (FC03 only, no write code), `mb status` says `write: compiled out` |
+| SIM (dev overlay) | `build_sim/` | `CONFIG_DMT_SOURCE_SIM=y` (`sdkconfig.defaults.sim`) | `sim` | simulated registers; writes impossible; **never wire A/B to it** (it does not drive DE) |
 
     cd firmware/matter
     rm -f sdkconfig sdkconfig.old                      # once: a sdkconfig from the 2a SIM era must be regenerated
     idf.py set-target esp32s3
-    idf.py build                                       # BUS, build/
+    idf.py build                                       # production, build/
+    idf.py -B build_ro -D SDKCONFIG=build_ro/sdkconfig -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.ro" set-target esp32s3   # first time only
+    idf.py -B build_ro -D SDKCONFIG=build_ro/sdkconfig -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.ro" build
     idf.py -B build_sim -D SDKCONFIG=build_sim/sdkconfig -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.sim" set-target esp32s3   # first time only
     idf.py -B build_sim -D SDKCONFIG=build_sim/sdkconfig -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.sim" build
 
 `idf.py build` has no `-j` option; to cap the jobs run `cmake --build build -j2` after the configure step.
+All three images are named `daikin_matter_skeleton.bin` and carry the same version string (the git description):
+tell them apart by the build directory, the boot line `dmt-matter source=bus writes=matter|none|...` and the
+`# dmt-probe` header (` writes=matter` only in the production image).
 
-CMake refuses: the SIM config in a directory not named `build_sim`, the BUS config in `build_sim/`, and
-`CONFIG_DMT_BUS_WRITE` set at all. `tools/check_matter_bus.py` (self-test and source scan before the link, symbol
-check after it, mode `bus` or `sim` from the config) proves what is linked: mode `bus` forbids every write and
-esp-modbus symbol and requires `mb_link_hold_receive`, `mb_link_read`, `mb_rtu_build_fc03`, `bus_task_start`; mode
-`sim` forbids the whole bus stack. Manual run: `python3 tools/check_matter_bus.py --nm <xtensa-esp32s3-elf-nm> --mode bus build/daikin_matter_skeleton.elf`.
+CMake refuses: the SIM config in a directory not named `build_sim`, the BUS config in `build_sim/`,
+`CONFIG_DMT_MATTER_WRITE=y` in `build_ro/`, `CONFIG_DMT_MATTER_WRITE=n` outside `build_ro/`, and `CONFIG_DMT_BUS_WRITE`
+set at all (the phase-1 console write path never exists in a Matter image; `bus_task` also refuses both write
+symbols). There is no runtime write switch: flashing `build_ro/` is the switch. `tools/check_matter_bus.py` (self-test
+and source scan before the link, symbol check after it, mode from the config) proves what is linked: `bus` forbids every
+write and esp-modbus symbol and requires `mb_link_hold_receive`, `mb_link_read`, `mb_rtu_build_fc03`, `bus_task_start`;
+`bus-write` requires those plus `mb_link_write`, `mb_rtu_build_fc06`, `write_guard_matter_step` and forbids the console
+policy (`write_guard_arm/command/step/disarm`, `bus_write_`, `mb_console_write`); `sim` forbids the whole bus stack.
+Manual run: `python3 tools/check_matter_bus.py --nm <xtensa-esp32s3-elf-nm> --mode bus-write build/daikin_matter_skeleton.elf`.
+The lint (`tools/check_bus_access.py`, R7) allows `mb_link_write*` only in `mb_link_write.c/.h`, `bus_write.c` (phase 1)
+and `bus_mwrite.c` (the one FC06 call site of a Matter image).
+
+Write path of the production image: PRE_UPDATE of EP1/EP2 (`matter_writes.cpp`, Matter context) -> inverse mapping ->
+`write_guard_matter_check` on a fresh snapshot -> `bus_task` command queue -> `bus_mwrite.c` (policy: 2 s debounce,
+FC06 at least 15 s apart, verify after settle, no resend, 60/h and 500/day caps, latch after 3 consecutive failures)
+-> FC06. The attribute keeps the written value until the write's final outcome or 60 s, then the bridge pushes the bus
+value (`bridge_hold`). `mb poll off` stops all transmission, writes included. `mb status` of the production image adds
+`write: matter, failures <k>/3[, latched], hour <n>/60, day <n>/500, pending <sp|mode|fan|none>, settling <yes|no>`.
 
 The `dmt>` console is created once (`dmt_console`). `map show` prints the EP1/EP2 mapping of a fresh snapshot and the
-flags `sp_observed`, `season_auto`, `limits_conflict`, `fan_night`, `fan_undefined`. The BUS image prints the
+flags `sp_observed`, `season_auto`, `limits_conflict`, `fan_night`, `fan_undefined`. The BUS images print the
 `G <t_ms> <n>` line (bytes that arrived between transactions) after any transaction that saw some, whatever `mb log` says.
 Matter host tests (`firmware/matter/test/host`) are built like the phase-1 host tests (section above).
 

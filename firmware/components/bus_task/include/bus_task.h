@@ -13,6 +13,9 @@
 #if CONFIG_DMT_BUS_WRITE
 #include "write_guard.h"
 #endif
+#if CONFIG_DMT_MATTER_WRITE
+#include "write_guard_matter.h"
+#endif
 
 typedef struct {
     mb_link_config_t link;
@@ -36,12 +39,18 @@ typedef struct {
 #if CONFIG_DMT_BUS_WRITE
     wg_status_t write;      /* as of the last transaction or command (left_s is not refreshed in between) */
 #endif
+#if CONFIG_DMT_MATTER_WRITE
+    wgm_status_t matter_write;  /* as of the last transaction or command; outcome_seq drives the Matter hold (021b) */
+#endif
 } bus_snapshot_t;
 
 typedef enum {
     BT_CMD_POLL_ON, BT_CMD_POLL_OFF, BT_CMD_READ, BT_CMD_PROBE, BT_CMD_ADDR, BT_CMD_SILENCE, BT_CMD_LOG
 #if CONFIG_DMT_BUS_WRITE
     , BT_CMD_WRITE_ARM, BT_CMD_WRITE_DISARM, BT_CMD_WRITE
+#endif
+#if CONFIG_DMT_MATTER_WRITE
+    , BT_CMD_MATTER_INTENT
 #endif
 } bt_cmd_type_t;
 
@@ -53,7 +62,8 @@ void bus_task_get_snapshot(bus_snapshot_t *out);
 
 /* Queued, executed by bus_task. ESP_ERR_TIMEOUT if the queue is full.
  * a, b: READ reg, qty; ADDR address; SILENCE seconds; LOG 1 = on, 0 = off; others unused.
- * Write image: WRITE_ARM a = seconds; WRITE a = wg_cmd_type_t, b = its argument. */
+ * Write image: WRITE_ARM a = seconds; WRITE a = wg_cmd_type_t, b = its argument.
+ * Matter write image: MATTER_INTENT a = wgm_target_t, b = the intent value. */
 esp_err_t bus_task_command(bt_cmd_type_t type, uint32_t a, uint32_t b);
 
 /* Registers the `mb` console command (call after the REPL is created, before it starts).

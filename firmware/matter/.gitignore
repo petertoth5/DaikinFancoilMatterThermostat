@@ -5,3 +5,4 @@ sdkconfig.old
 !dependencies.lock
 __pycache__/
 build_sim/
+build_ro/

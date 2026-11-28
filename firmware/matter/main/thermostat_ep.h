@@ -15,7 +15,8 @@ esp_err_t thermostat_ep_create(esp_matter::node_t *node);
 /** Endpoint id of EP1; valid after a successful thermostat_ep_create(). */
 uint16_t thermostat_ep_id();
 
-/** esp_matter attribute callback: rejects external writes to the Thermostat cluster on EP1. */
+/** esp_matter attribute callback for EP1: external writes to the Thermostat cluster are rejected (read-only image) or
+ * handed to matter_writes (production image, task 021b). */
 esp_err_t thermostat_ep_attribute_cb(esp_matter::attribute::callback_type_t type, uint16_t endpoint_id,
                                      uint32_t cluster_id, uint32_t attribute_id, esp_matter_attr_val_t *val,
                                      void *priv_data);

@@ -6,12 +6,17 @@
 
 #include <app/clusters/fan-control-server/CodegenIntegration.h>
 
+#include "sdkconfig.h"
+#if CONFIG_DMT_MATTER_WRITE
+#include "matter_writes.h"
+#endif
+
 using namespace esp_matter;
 using namespace chip::app::Clusters;
 
 namespace {
 
-const char *TAG = "fan_ep";
+[[maybe_unused]] const char *TAG = "fan_ep";  // used only by the read-only image
 
 // The map_fan_t / mapping.h constants are the Matter enum values (external, CHIP FanControl Enums.h).
 static_assert(MAP_FANMODE_OFF == static_cast<uint8_t>(FanControl::FanModeEnum::kOff), "FanMode Off");
@@ -75,14 +80,19 @@ uint16_t fan_ep_id()
 }
 
 esp_err_t fan_ep_attribute_cb(attribute::callback_type_t type, uint16_t endpoint_id, uint32_t cluster_id,
-                              uint32_t attribute_id, esp_matter_attr_val_t *, void *)
+                              uint32_t attribute_id, esp_matter_attr_val_t *val, void *)
 {
     // Own updates go straight to the server cluster and never reach this callback.
-    if (type == attribute::PRE_UPDATE && endpoint_id == s_endpoint_id && cluster_id == FanControl::Id) {
-        ESP_LOGW(TAG, "rejected external write to attribute 0x%08" PRIX32, attribute_id);
-        return ESP_ERR_NOT_SUPPORTED;
+    if (type != attribute::PRE_UPDATE || endpoint_id != s_endpoint_id || cluster_id != FanControl::Id) {
+        return ESP_OK;
     }
-    return ESP_OK;
+#if CONFIG_DMT_MATTER_WRITE
+    return matter_writes_fan(attribute_id, val);   // the write policy decides, only FanMode and PercentSetting pass
+#else
+    (void)val;
+    ESP_LOGW(TAG, "rejected external write to attribute 0x%08" PRIX32, attribute_id);
+    return ESP_ERR_NOT_SUPPORTED;
+#endif
 }
 
 esp_err_t fan_ep_apply(const map_fan_t *fan)

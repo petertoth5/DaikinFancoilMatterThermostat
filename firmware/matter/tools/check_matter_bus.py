@@ -2,11 +2,13 @@
 """Proves what the Matter image (firmware/matter) contains of the bus stack (tasks 015, 020).
 
   check_matter_bus.py --self-test
-  check_matter_bus.py --nm <nm> --mode sim|bus <elf>   forbidden and required symbols of the mode
+  check_matter_bus.py --nm <nm> --mode sim|bus|bus-write <elf>   forbidden and required symbols of the mode
   check_matter_bus.py --sources <root>                 phase-1 source scan (check_bus_access.scan_tree) on <root>
 
 Modes (MODES): sim = the simulated source, no bus symbol at all; bus = the read-only bus image, no write
-and no esp-modbus symbol, and the read path present. Task 021b adds a bus-write mode to the table.
+and no esp-modbus symbol, and the read path present; bus-write = the production image (task 021b): the Matter
+write path present (mb_link_write, FC06 builder, write_guard_matter_step) and the phase-1 console write path
+(write_guard_arm/command/step/disarm, bus_write_, mb_console_write) absent.
 Symbol check: a symbol is forbidden if, after stripping leading underscores, it starts with one
 of the mode's forbidden prefixes (defined or undefined); a required symbol must be defined. Limit:
 C++-mangled names (_ZN...) are not matched; bus code is C.
@@ -27,14 +29,20 @@ import sys
 SANITY_SYMBOL = "app_main"  # defined in every image of this project
 MODES = {
     "sim": {
-        "forbidden": ("mb_link_", "rs485_port_", "mb_rtu_", "bus_task_", "write_guard_", "bus_write_",
+        "forbidden": ("mb_link_", "rs485_port_", "mb_rtu_", "bus_task_", "write_guard_", "bus_write_", "bus_mwrite_",
                       "mbc_", "mbm_", "mbs_"),
         "required": (),
     },
     "bus": {
         "forbidden": ("mbc_", "mbm_", "mbs_", "mb_link_write", "mb_rtu_build_fc06", "mb_rtu_parse_fc06",
-                      "mb_rtu_fc06_", "write_guard_", "bus_write_"),
+                      "mb_rtu_fc06_", "write_guard_", "bus_write_", "bus_mwrite_"),
         "required": ("mb_link_hold_receive", "mb_link_read", "mb_rtu_build_fc03", "bus_task_start"),
+    },
+    "bus-write": {
+        "forbidden": ("mbc_", "mbm_", "mbs_", "bus_write_", "mb_console_write", "write_guard_arm",
+                      "write_guard_command", "write_guard_step", "write_guard_disarm"),
+        "required": ("mb_link_hold_receive", "mb_link_read", "mb_rtu_build_fc03", "bus_task_start", "mb_link_write",
+                     "mb_rtu_build_fc06", "write_guard_matter_step"),
     },
 }
 UNDEFINED_TYPES = ("U", "w", "v")
@@ -161,6 +169,13 @@ def _self_test_cases():
          "400d0101 T mb_link_read", "400d0102 T mb_rtu_build_fc03", "400d0103 T bus_task_start", "400d0104 T mb_rtu_parse_fc03"), False),
         ("write path forbidden in bus mode", "bus", _nm_text("400d0000 T app_main", "400d0100 T mb_link_hold_receive",
          "400d0101 T mb_link_read", "400d0102 T mb_rtu_build_fc03", "400d0103 T bus_task_start", "400d0104 T mb_link_write_dummy"), True),
+        # bus-write: the Matter policy symbols are allowed, the console policy symbols are not (prefix is not shared).
+        ("matter policy allowed in bus-write mode", "bus-write", _nm_text("400d0000 T app_main",
+         *[f"400d01{i:02x} T {r}" for i, r in enumerate(MODES["bus-write"]["required"])],
+         "400d0200 T write_guard_matter_init", "400d0201 T write_guard_matter_check"), False),
+        ("console policy forbidden in bus-write mode", "bus-write", _nm_text("400d0000 T app_main",
+         *[f"400d01{i:02x} T {r}" for i, r in enumerate(MODES["bus-write"]["required"])],
+         "400d0200 T write_guard_step"), True),
     ]
     return cases
 

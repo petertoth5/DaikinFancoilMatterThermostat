@@ -81,6 +81,30 @@ static int64_t now_ms(void)
 
 /* ---- mb status ---- */
 
+#if CONFIG_DMT_MATTER_WRITE
+static void print_pending_targets(const wgm_status_t *w)
+{
+    static const char *const names[WGM_T_COUNT] = { "sp", "mode", "fan" };
+    bool any = false;
+    for (int t = 0; t < WGM_T_COUNT; t++) {
+        if (w->target[t].pending) {
+            printf("%s%s", any ? " " : "", names[t]);
+            any = true;
+        }
+    }
+    printf("%s", any ? "" : "none");
+}
+
+static void print_matter_write_status(const wgm_status_t *w)
+{
+    printf("write: matter, failures %u/%d%s, hour %u/%d, day %u/%d, pending ", (unsigned)w->failures,
+           WGM_MAX_FAILURES, w->latched ? ", latched" : "", (unsigned)w->hour_count, WGM_CAP_HOUR,
+           (unsigned)w->day_count, WGM_CAP_DAY);
+    print_pending_targets(w);
+    printf(", settling %s\n", w->settling ? "yes" : "no");
+}
+#endif
+
 static int cmd_status(int argc, char **argv)
 {
     (void)argv;
@@ -112,6 +136,8 @@ static int cmd_status(int argc, char **argv)
     printf("bus_task stack high-water (minimum free): %lu bytes\n", (unsigned long)snap.stack_hwm);
 #if CONFIG_DMT_BUS_WRITE
     mb_console_write_print_status(&snap.write);
+#elif CONFIG_DMT_MATTER_WRITE
+    print_matter_write_status(&snap.matter_write);
 #else
     printf("write: compiled out\n");
 #endif

@@ -1,6 +1,6 @@
-# The FC06 codec exists only in the write image and in host tests (spec 019).
+# The FC06 codec exists only in the write images and in host tests (spec 019, 021b).
 set(mb_rtu_srcs src/mb_rtu.c)
-if(CONFIG_DMT_BUS_WRITE OR IDF_TARGET STREQUAL "linux")
+if(CONFIG_DMT_BUS_WRITE OR CONFIG_DMT_MATTER_WRITE OR IDF_TARGET STREQUAL "linux")
     list(APPEND mb_rtu_srcs src/mb_rtu_write.c)
 endif()
 

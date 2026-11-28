@@ -1,17 +1,23 @@
 #pragma once
 
-/* bus_source.h - the Matter image's only door to the phase-1 bus stack (task 020, BUS image only).
- * Read only: no bus type is exposed here and nothing in this file sends to the bus from the Matter side. */
+/* bus_source.h - the Matter image's only door to the phase-1 bus stack (tasks 020, 021b, BUS image only).
+ * No bus type is exposed here. The only way to the bus from the Matter side is a write intent (production image,
+ * CONFIG_DMT_MATTER_WRITE), queued to bus_task and executed there by the write policy. */
 
 #include <stdbool.h>
 #include <stdint.h>
 
 #include <esp_err.h>
 
-#include "reg_model.h"
+#include "sdkconfig.h"
 
 #ifdef __cplusplus
 extern "C" {
+#endif
+
+#include "reg_model.h"
+#if CONFIG_DMT_MATTER_WRITE
+#include "write_guard_matter.h"
 #endif
 
 /** First statement of app_main (OS5): puts the transceiver in receive before anything else runs.
@@ -31,6 +37,18 @@ esp_err_t bus_source_start(void);
  * time of the copy on the esp_timer ms clock the model was fed with. Callable from the Matter task and the console
  * task (one lock around the shared buffer), only after bus_source_start(). */
 void bus_source_snapshot(reg_model_t *out, int64_t *now_ms);
+
+#if CONFIG_DMT_MATTER_WRITE
+/** Fresh copy of what an external write needs to be checked (one lock around the copy only): the register model,
+ * the bus health, the write policy status and the time of the copy on the esp_timer ms clock. */
+void bus_source_write_view(reg_model_t *model, ps_health_t *health, wgm_status_t *status, int64_t *now_ms);
+
+/** Queues a write intent to bus_task; never blocks. ESP_ERR_TIMEOUT: the queue is full. */
+esp_err_t bus_source_intent(const wgm_intent_t *intent);
+
+/** The final-outcome counters of the three write targets, indexed by wgm_target_t (bridge_outcomes_fn_t). */
+void bus_source_outcomes(uint32_t outcome_seq[WGM_T_COUNT]);
+#endif
 
 #ifdef __cplusplus
 }

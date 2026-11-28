@@ -115,13 +115,21 @@ esp_err_t attribute_cb(attribute::callback_type_t type, uint16_t endpoint_id, ui
 }
 
 #if CONFIG_DMT_SOURCE_BUS
+#if CONFIG_DMT_MATTER_WRITE
+constexpr const char *kSourceLog = "dmt-matter source=bus writes=matter";
+void source_outcomes(uint32_t outcome_seq[BRIDGE_HOLD_GROUPS]) { bus_source_outcomes(outcome_seq); }
+constexpr bridge_outcomes_fn_t kOutcomes = source_outcomes;
+#else
 constexpr const char *kSourceLog = "dmt-matter source=bus writes=none";
+constexpr bridge_outcomes_fn_t kOutcomes = nullptr;
+#endif
 // Step 6 of the boot order: only after everything that can fail is done, so a failure leaves no bus traffic.
 esp_err_t source_start() { return bus_source_start(); }
 esp_err_t source_register_console() { return bus_source_register_console(); }
 void source_snapshot(reg_model_t *out, int64_t *now_ms) { bus_source_snapshot(out, now_ms); }
 #else
 constexpr const char *kSourceLog = "dmt-matter source=sim";
+constexpr bridge_outcomes_fn_t kOutcomes = nullptr;
 esp_err_t source_start() { return sim_console_start(); }
 esp_err_t source_register_console() { return sim_console_register(); }
 void source_snapshot(reg_model_t *out, int64_t *now_ms) { sim_console_snapshot(out, now_ms); }
@@ -175,7 +183,7 @@ extern "C" void app_main(void)
         return;
     }
     if (!ok(source_start(), "register source start") || !ok(start(on_matter_event), "esp_matter::start") ||
-        !ok(matter_bridge_start(thermostat_ep_id(), source_snapshot, thermostat_ep_update_own, fan_ep_apply),
+        !ok(matter_bridge_start(thermostat_ep_id(), source_snapshot, thermostat_ep_update_own, fan_ep_apply, kOutcomes),
             "matter_bridge_start") ||
         !ok(dmt_console_start(), "dmt_console_start")) {
         return;

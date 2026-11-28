@@ -10,6 +10,7 @@
 #include <esp_err.h>
 #include <esp_matter.h>
 
+#include "bridge_hold.h"
 #include "mapping.h"
 
 extern "C" {
@@ -27,7 +28,17 @@ typedef esp_err_t (*bridge_update_fn_t)(uint32_t attribute_id, esp_matter_attr_v
  * bridge_update_fn_t: the Fan Control server cluster is driven directly, not through attribute updates. */
 typedef esp_err_t (*bridge_fan_apply_fn_t)(const map_fan_t *fan);
 
+/* Fills the final-outcome counters of the Matter write targets, indexed by bridge_hold group (setpoints, SystemMode,
+ * fan). Optional (nullptr in the read-only image); called from the bridge cycle in the Matter context. */
+typedef void (*bridge_outcomes_fn_t)(uint32_t outcome_seq[BRIDGE_HOLD_GROUPS]);
+
+/** Starts the republish hold of a group after an accepted external write (task 021b R1): the bridge does not push
+ * the group until the outcome counter differs from outcome_seq or 60 s passed, then pushes it forcibly from the bus
+ * mapping. Call in the Matter context only, after matter_bridge_start(). now_ms is the esp_timer ms clock. */
+void matter_bridge_hold(unsigned group, uint32_t outcome_seq, int64_t now_ms);
+
 /** Marks the three NONVOLATILE attributes of EP1 (thermostat_endpoint_id) for deferred persistence, schedules the
  * first cycle at once and then one cycle per second. Call after esp_matter::start() (needs the Matter work queue). */
 esp_err_t matter_bridge_start(uint16_t thermostat_endpoint_id, bridge_snapshot_fn_t get_snapshot,
-                              bridge_update_fn_t update_own, bridge_fan_apply_fn_t apply_fan);
+                              bridge_update_fn_t update_own, bridge_fan_apply_fn_t apply_fan,
+                              bridge_outcomes_fn_t get_outcomes);

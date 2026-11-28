@@ -22,6 +22,8 @@ struct Bridge {
     bridge_snapshot_fn_t get_snapshot;
     bridge_update_fn_t update_own;
     bridge_fan_apply_fn_t apply_fan;
+    bridge_outcomes_fn_t get_outcomes;  // nullptr: no writes, no holds
+    bridge_hold_t hold;
     map_state_t map;
     map_thermostat_t last_pushed;  // per attribute group: last value that was accepted by esp_matter
     map_fan_t last_fan;            // last fan value that the server cluster accepted
@@ -165,23 +167,48 @@ void push_fan(const map_fan_t &cur, bool first)
     }
 }
 
+// Hold groups follow the policy targets: setpoints, SystemMode, fan. The MAP_CH_* bits behind each group; the fan
+// is pushed as one value, not by bits.
+constexpr uint32_t kHoldChBits[BRIDGE_HOLD_GROUPS] = {MAP_CH_HEAT_SP | MAP_CH_COOL_SP, MAP_CH_SYSTEM_MODE, 0};
+constexpr unsigned kHoldFan = 2;
+
+uint32_t ch_bits_of(uint32_t hold_mask)
+{
+    uint32_t bits = 0;
+    for (unsigned g = 0; g < BRIDGE_HOLD_GROUPS; g++) {
+        if (hold_mask & (1u << g)) {
+            bits |= kHoldChBits[g];
+        }
+    }
+    return bits;
+}
+
 // Runs in the Matter context.
 void run_cycle(intptr_t)
 {
     Bridge &b = s_bridge;
     int64_t now_ms = 0;
     b.get_snapshot(&b.snapshot, &now_ms);
+    uint32_t outcome_seq[BRIDGE_HOLD_GROUPS] = {};
+    if (b.get_outcomes) {
+        b.get_outcomes(outcome_seq);
+    }
+    const uint32_t released = bridge_hold_update(&b.hold, outcome_seq, now_ms);
+    const uint32_t held = bridge_hold_active(&b.hold);
     map_thermostat_t cur;
     mapping_thermostat(&b.map, &b.snapshot, now_ms, &cur);
     map_fan_t fan;
     mapping_fan(&b.map, &b.snapshot, now_ms, &fan);
-    uint32_t changed = mapping_changed(&b.last_pushed, &cur, b.first_cycle) | b.retry_bits;
+    uint32_t changed = mapping_changed(&b.last_pushed, &cur, b.first_cycle) | b.retry_bits | ch_bits_of(released);
+    changed &= ~ch_bits_of(held);
     for (const Group &group : kGroups) {
         if (changed & group.bit) {
             push_group(group, cur);
         }
     }
-    push_fan(fan, b.first_cycle);
+    if (!(held & (1u << kHoldFan))) {
+        push_fan(fan, b.first_cycle || (released & (1u << kHoldFan)));
+    }
     b.first_cycle = false;
 }
 
@@ -243,8 +270,13 @@ esp_err_t start_timer()
 
 }  // namespace
 
+void matter_bridge_hold(unsigned group, uint32_t outcome_seq, int64_t now_ms)
+{
+    bridge_hold_start(&s_bridge.hold, group, outcome_seq, now_ms);
+}
+
 esp_err_t matter_bridge_start(uint16_t endpoint_id, bridge_snapshot_fn_t get_snapshot, bridge_update_fn_t update_own,
-                              bridge_fan_apply_fn_t apply_fan)
+                              bridge_fan_apply_fn_t apply_fan, bridge_outcomes_fn_t get_outcomes)
 {
     if (!get_snapshot || !update_own || !apply_fan || s_timer) {
         return ESP_ERR_INVALID_STATE;
@@ -254,6 +286,8 @@ esp_err_t matter_bridge_start(uint16_t endpoint_id, bridge_snapshot_fn_t get_sna
     b.get_snapshot = get_snapshot;
     b.update_own = update_own;
     b.apply_fan = apply_fan;
+    b.get_outcomes = get_outcomes;
+    bridge_hold_init(&b.hold);
     b.first_cycle = true;
     mapping_init(&b.map);
     b.last_pushed = b.map.kept;

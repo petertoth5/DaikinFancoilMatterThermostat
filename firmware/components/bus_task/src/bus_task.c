@@ -14,11 +14,16 @@
 #include "log_out.h"
 #include "txn_log.h"
 
-/* Write image only (spec 019b): the guard hooks and the header suffix. In the read image they vanish. */
+/* Write images only (spec 019b console, 021b Matter): the guard hooks and the header suffix. In the read image
+ * they vanish. */
 #if CONFIG_DMT_BUS_WRITE
 #include "bus_write.h"
 #define HEADER_WRITE_SUFFIX     " writes=console"
 #define disarm_writes(reason)   bus_write_disarm((reason), now_ms())
+#elif CONFIG_DMT_MATTER_WRITE
+#include "bus_mwrite.h"
+#define HEADER_WRITE_SUFFIX     " writes=matter"
+#define disarm_writes(reason)   bus_mwrite_bus_event((reason), now_ms())
 #else
 #define HEADER_WRITE_SUFFIX     ""
 #define disarm_writes(reason)   ((void)0)
@@ -155,6 +160,8 @@ static void publish_snapshot(void)
     s_snap.silence_running = s.silence_running;
 #if CONFIG_DMT_BUS_WRITE
     bus_write_get_status(now_ms(), &s_snap.write);
+#elif CONFIG_DMT_MATTER_WRITE
+    bus_mwrite_get_status(now_ms(), &s_snap.matter_write);
 #endif
     xSemaphoreGive(s_mutex);
 }
@@ -330,6 +337,9 @@ static void handle_command(const bt_cmd_t *c)
     case BT_CMD_WRITE_DISARM: bus_write_disarm(WG_DISARM_USER, now_ms()); break;
     case BT_CMD_WRITE:        bus_write_command((wg_cmd_type_t)c->a, (uint16_t)c->b, now_ms()); break;
 #endif
+#if CONFIG_DMT_MATTER_WRITE
+    case BT_CMD_MATTER_INTENT: bus_mwrite_intent(c->a, c->b, now_ms()); break;
+#endif
     }
 }
 
@@ -413,11 +423,13 @@ static void emit_gap_bytes(const ps_txn_t *t)
 
 /* ---- task ---- */
 
-/* One bus transaction: the write guard in the write image, plain poll_step otherwise. */
+/* One bus transaction: the write guard in a write image, plain poll_step otherwise. */
 static bool step_bus(const ps_env_t *env, ps_txn_t *txn, int64_t *wait_until_ms)
 {
 #if CONFIG_DMT_BUS_WRITE
     return bus_write_step(env, txn, wait_until_ms);
+#elif CONFIG_DMT_MATTER_WRITE
+    return bus_mwrite_step(env, txn, wait_until_ms);
 #else
     return poll_step(&s.sched, &s.model, env, txn, wait_until_ms);
 #endif
@@ -428,6 +440,8 @@ static bool emit_write_events(void)
 {
 #if CONFIG_DMT_BUS_WRITE
     return bus_write_emit_events();
+#elif CONFIG_DMT_MATTER_WRITE
+    return bus_mwrite_emit_events();
 #else
     return false;
 #endif
@@ -498,6 +512,11 @@ esp_err_t bus_task_start(const bus_task_config_t *cfg)
                    (int64_t)cfg->sched.slow_ms * STALE_PERIOD_FACTOR);
 #if CONFIG_DMT_BUS_WRITE
     esp_err_t write_err = bus_write_init(&s.sched, &s.model, &cfg->link, emit_line);
+    if (write_err != ESP_OK) {
+        return write_err;
+    }
+#elif CONFIG_DMT_MATTER_WRITE
+    esp_err_t write_err = bus_mwrite_init(&s.sched, &s.model, &cfg->link, emit_line);
     if (write_err != ESP_OK) {
         return write_err;
     }

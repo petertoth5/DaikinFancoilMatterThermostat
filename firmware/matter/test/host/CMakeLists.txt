@@ -7,7 +7,7 @@ get_filename_component(phase1_components "${CMAKE_CURRENT_LIST_DIR}/../../../com
 get_filename_component(matter_components "${CMAKE_CURRENT_LIST_DIR}/../../components" ABSOLUTE)
 list(APPEND EXTRA_COMPONENT_DIRS
      "${phase1_components}/daikin_regs" "${phase1_components}/reg_model"
-     "${phase1_components}/poll_sched"
+     "${phase1_components}/poll_sched" "${phase1_components}/write_guard"
      "${matter_components}/sim_source" "${matter_components}/mapping")
 set(COMPONENTS main)
 project(matter_host_tests)

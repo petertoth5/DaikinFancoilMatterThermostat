@@ -4,6 +4,11 @@
 
 #include <esp_log.h>
 
+#include "sdkconfig.h"
+#if CONFIG_DMT_MATTER_WRITE
+#include "matter_writes.h"
+#endif
+
 using namespace esp_matter;
 using namespace chip::app::Clusters;
 
@@ -91,13 +96,18 @@ uint16_t thermostat_ep_id()
 }
 
 esp_err_t thermostat_ep_attribute_cb(attribute::callback_type_t type, uint16_t endpoint_id, uint32_t cluster_id,
-                                     uint32_t attribute_id, esp_matter_attr_val_t *, void *)
+                                     uint32_t attribute_id, esp_matter_attr_val_t *val, void *)
 {
-    if (thermostat_ep_is_external_write(type, endpoint_id, cluster_id, s_endpoint_id, s_own_update_active)) {
-        ESP_LOGW(TAG, "rejected external write to attribute 0x%08" PRIX32, attribute_id);
-        return ESP_ERR_NOT_SUPPORTED;
+    if (!thermostat_ep_is_external_write(type, endpoint_id, cluster_id, s_endpoint_id, s_own_update_active)) {
+        return ESP_OK;
     }
-    return ESP_OK;
+#if CONFIG_DMT_MATTER_WRITE
+    return matter_writes_thermostat(attribute_id, val);   // the write policy decides, only three attributes pass
+#else
+    (void)val;
+    ESP_LOGW(TAG, "rejected external write to attribute 0x%08" PRIX32, attribute_id);
+    return ESP_ERR_NOT_SUPPORTED;
+#endif
 }
 
 esp_err_t thermostat_ep_update_own(uint32_t attribute_id, esp_matter_attr_val_t *val)

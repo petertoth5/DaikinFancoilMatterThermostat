@@ -4,7 +4,7 @@ menu "Matter image source (task 020)"
         prompt "Register source behind the Matter mapping"
         default DMT_SOURCE_BUS
         help
-            BUS: the phase-1 bus stack reads the real panel (default, build/).
+            BUS: the phase-1 bus stack reads the real panel (default, build/; Matter writes: DMT_MATTER_WRITE).
             SIM: the simulated register source, a dev overlay that never drives the bus
             (build_sim/; CMake refuses a mismatch with the build directory).
 
@@ -15,8 +15,17 @@ menu "Matter image source (task 020)"
             bool "Simulated registers"
     endchoice
 
+    config DMT_MATTER_WRITE
+        bool "Matter writes to the bus (production image)"
+        depends on DMT_SOURCE_BUS
+        default y
+        help
+            Task 021b: Matter attribute writes become guarded FC06 writes (setpoint, SystemMode, fan).
+            Off: the read-only fallback image (build_ro/, sdkconfig.defaults.ro), identical to task 020.
+            CMake refuses a mismatch with the build directory.
+
 endmenu
 
 # Phase-1 bus menu, unchanged (timing, pins, address). CONFIG_DMT_BUS_WRITE is part of it and
-# must stay off here: CMake refuses a Matter image with writes (task 020 PR9).
+# must stay off here: CMake refuses a Matter image with the console write path (PR9).
 rsource "../../main/Kconfig.projbuild"

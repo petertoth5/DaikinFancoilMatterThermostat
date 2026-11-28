@@ -18,7 +18,7 @@ matching (not in manifests). Output: path:line: R<n>: message, exit 1.
   R5  UART setup (driver install/config/pin/mode/baud/parity/flow control/ISR/flush ...) only
       in components/rs485_port/, uart_set_mode only with allowed modes
   R6  CONFIG_DMT_BUS_TX/DE_GPIO only in components/rs485_port/ and main/
-  R7  mb_link_write* only in mb_link_write.c/.h and components/bus_task/src/bus_write.c
+  R7  mb_link_write* only in mb_link_write.c/.h, components/bus_task/src/bus_write.c and bus_mwrite.c
   R8  function-code bytes only in mb_rtu: 0x03/0x83 (read) as the two defines in mb_rtu.c,
       0x06/0x86 (write single register) as the two defines in mb_rtu_write.c, nothing else
   R9  FC06 codec names (mb_rtu_build_fc06, mb_rtu_parse_fc06, mb_rtu_fc06_*) only in
@@ -75,6 +75,7 @@ RE_BUILD_DIR = re.compile(r"build(?:[-_].*)?")
 WRITE_FILE = "components/mb_link/src/mb_link_write.c"
 WRITE_HEADER = "components/mb_link/include/mb_link_write.h"
 BUS_WRITE_FILE = "components/bus_task/src/bus_write.c"
+MATTER_WRITE_FILE = "components/bus_task/src/bus_mwrite.c"
 MB_RTU_WRITE_HEADER = "components/mb_rtu/include/mb_rtu_write.h"
 RS485_PORT = "components/rs485_port/"
 RS485_PORT_SRC = "components/rs485_port/src/"
@@ -251,10 +252,10 @@ def _check_r6(path, text):
 
 
 def _check_r7(path, text):
-    if path in (WRITE_FILE, WRITE_HEADER, BUS_WRITE_FILE):
+    if path in (WRITE_FILE, WRITE_HEADER, BUS_WRITE_FILE, MATTER_WRITE_FILE):
         return
     for m in RE_LINK_WRITE.finditer(text):
-        yield m.start(), "R7", f"{m.group()} only allowed in {WRITE_FILE}, {WRITE_HEADER} and {BUS_WRITE_FILE}"
+        yield m.start(), "R7", f"{m.group()} only allowed in {WRITE_FILE}, {WRITE_HEADER}, {BUS_WRITE_FILE} and {MATTER_WRITE_FILE}"
 
 
 def _check_r8_names(path, text):
@@ -497,6 +498,9 @@ SELF_TEST_CASES = (
     (MB_LINK_C, "mb_link_write(1, 2, 3);", {"R7"}),
     (MAIN_C, "mb_link_write_reg(1);", {"R7"}),
     (BUS_WRITE_FILE, "mb_link_write(1, 231, 215, &exc);", set()),
+    (MATTER_WRITE_FILE, "mb_link_write(1, 231, 215, &exc);", set()),
+    ("components/bus_task/src/bus_mwrite.h", "mb_link_write(1, 231, 215, &exc);", {"R7"}),
+    ("main/matter_writes.cpp", "mb_link_write(1, 231, 215, &exc);", {"R7"}),
     ("components/bus_task/src/bus_write.h", "mb_link_write(1, 231, 215, &exc);", {"R7"}),
     ("components/bus_task/src/mb_console.c", "mb_link_write(1, 231, 215, &exc);", {"R7"}),
     ("components/bus_task/src/bus_task.c", "mb_link_write_x();", {"R7"}),
