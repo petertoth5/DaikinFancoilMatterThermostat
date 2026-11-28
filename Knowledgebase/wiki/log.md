@@ -648,3 +648,10 @@ User decisions (session 2026-11-28, not in raw; decision texts from `tasks/020-m
 - s8: verify-after-settle item marked decided (V1 / V2); new open item: Matter controller on site (Home Assistant not on the fancoil site's network, user); user wants to test on site today.
 - Minor discrepancy recorded, not resolved: orchestrator "fan max written 5.6 s after fan auto" vs capture c WRITE-to-WRITE 5.77 s (DONE-to-WRITE 5.41 s), local inspection.
 - index.md: firmware-architecture summary. Not changed: `raw/`, `firmware/`, `tasks/`, `docs/`. Not committed.
+
+## [2026-11-28] sync | site Matter controller: SmartThings
+User statement (session 2026-11-28, not in raw, relayed by the orchestrator).
+- concepts/dev-environment "Matter controllers": new row "SmartThings on site": final site controller is the site's Samsung SmartThings hub (SmartThings app); user earlier commissioned a test Matter thermostat on an ESP32-S3 into this hub with no special steps remembered (no Developer Workspace / developer mode); that device is no longer in SmartThings. *Inferred:* hub likely accepts test-DAC VID 0xFFF1 devices.
+- **Tension recorded, not resolved:** user memory (no special steps) vs existing row "Developer Workspace registration typically required" (external, unverified).
+- concepts/firmware-architecture s8 "Matter controller on site": update appended (SmartThings decided as site controller; open: architect research on SmartThings commissioning and Thermostat + Fan Control support, on-site acceptance).
+- index.md: dev-environment and firmware-architecture summaries. Not changed: `raw/`, `firmware/`, `tasks/`, `docs/`. Not committed.
