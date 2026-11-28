@@ -162,6 +162,9 @@ static bool mode_undefined(uint16_t prg)
 static bool check_mode(const reg_model_t *m, const wgm_intent_t *in, int64_t now_ms, wgm_reject_info_t *why)
 {
     uint16_t prg, season;
+    if (!fresh_ok(m, REG_WEB, now_ms, NULL)) {   /* the web flags are the lock of every target (W9) */
+        return reject_with(why, WGM_REJ_STALE, REG_WEB);
+    }
     if (!fresh_ok(m, REG_PRG, now_ms, &prg)) {
         return reject_with(why, WGM_REJ_STALE, REG_PRG);
     }
@@ -181,6 +184,9 @@ static bool check_mode(const reg_model_t *m, const wgm_intent_t *in, int64_t now
 static bool check_fan(const reg_model_t *m, int64_t now_ms, wgm_reject_info_t *why)
 {
     uint16_t prg;
+    if (!fresh_ok(m, REG_WEB, now_ms, NULL)) {
+        return reject_with(why, WGM_REJ_STALE, REG_WEB);
+    }
     if (!fresh_ok(m, REG_PRG, now_ms, &prg)) {
         return reject_with(why, WGM_REJ_STALE, REG_PRG);
     }

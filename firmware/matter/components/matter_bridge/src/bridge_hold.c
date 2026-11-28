@@ -17,7 +17,16 @@ void bridge_hold_start(bridge_hold_t *h, unsigned group, uint32_t outcome_seq, i
     h->slot[group] = (bridge_hold_slot_t){ .active = true, .outcome_seq = outcome_seq, .start_ms = now_ms };
 }
 
-uint32_t bridge_hold_update(bridge_hold_t *h, const uint32_t *outcome_seq, int64_t now_ms)
+static bool slot_done(const bridge_hold_slot_t *slot, uint32_t outcome_seq, bool pending, int64_t now_ms)
+{
+    const int64_t age_ms = now_ms - slot->start_ms;
+    if (age_ms >= BRIDGE_HOLD_MAX_MS) {
+        return true;
+    }
+    return !pending && (outcome_seq != slot->outcome_seq || age_ms >= BRIDGE_HOLD_IDLE_MARGIN_MS);
+}
+
+uint32_t bridge_hold_update(bridge_hold_t *h, const uint32_t *outcome_seq, uint32_t pending_mask, int64_t now_ms)
 {
     uint32_t released = 0;
     for (unsigned g = 0; g < BRIDGE_HOLD_GROUPS; g++) {
@@ -25,7 +34,7 @@ uint32_t bridge_hold_update(bridge_hold_t *h, const uint32_t *outcome_seq, int64
         if (!slot->active) {
             continue;
         }
-        if (outcome_seq[g] != slot->outcome_seq || now_ms - slot->start_ms >= BRIDGE_HOLD_MAX_MS) {
+        if (slot_done(slot, outcome_seq[g], (pending_mask & (1u << g)) != 0u, now_ms)) {
             slot->active = false;
             released |= 1u << g;
         }

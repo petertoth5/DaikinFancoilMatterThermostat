@@ -8,7 +8,7 @@ if(CONFIG_DMT_MATTER_WRITE)
     if(CONFIG_DMT_BUS_WRITE)
         message(FATAL_ERROR "CONFIG_DMT_BUS_WRITE and CONFIG_DMT_MATTER_WRITE are both set: one write path only")
     endif()
-    list(APPEND bus_task_srcs src/bus_mwrite.c)
+    list(APPEND bus_task_srcs src/bus_mwrite.c src/bus_mwrite_gate.c)
 endif()
 
 idf_component_register(SRCS ${bus_task_srcs}

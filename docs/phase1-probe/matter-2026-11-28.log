@@ -1,0 +1,894 @@
+Script started on 2026-11-28 17:39:54+01:00 [COMMAND="idf.py -C ~/dmt-020/firmware/matter -p /dev/ttyACM0 monitor" TERM="xterm-256color" TTY="/dev/pts/5" COLUMNS="76" LINES="41"]
+Executing action: monitor
+Running idf_monitor in directory /home/szpikko/dmt-020/firmware/matter
+Executing "/home/szpikko/.espressif/python_env/idf6.0_py3.12_env/bin/python /home/szpikko/esp/esp-idf-v6.0.2/tools/idf_monitor.py -p /dev/ttyACM0 -b 115200 --toolchain-prefix xtensa-esp32s3-elf- --target esp32s3 --revision 0 /home/szpikko/dmt-020/firmware/matter/build/daikin_matter_skeleton.elf /home/szpikko/dmt-020/firmware/matter/build/bootloader/bootloader.elf -m '/home/szpikko/.espressif/python_env/idf6.0_py3.12_env/bin/python' '/home/szpikko/esp/esp-idf-v6.0.2/tools/idf.py' '-C' '/home/szpikko/dmt-020/firmware/matter' '-p' '/dev/ttyACM0'"...
+--- esp-idf-monitor 1.10.0 on /dev/ttyACM0 115200
+--- Quit: Ctrl+] | Menu: Ctrl+T | Help: Ctrl+T followed by Ctrl+H
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0x8 (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x14f0
+load:0x403c8700,len:0xda0
+--- 0x403c8700: _stext at ??:?
+load:0x403cb700,len:0x2f54
+entry 0x403c8908
+--- 0x403c8908: call_start_cpu0 at /home/szpikko/esp/esp-idf-v6.0.2/components/bootloader/subproject/main/bootloader_start.c:27
+[0;32mI (24) boot: ESP-IDF v6.0.2 2nd stage bootloader[0m
+[0;32mI (25) boot: compile time Nov 28 2026 17:22:24[0m
+[0;32mI (25) boot: Multicore bootloader[0m
+[0;32mI (25) boot: chip revision: v0.2[0m
+[0;32mI (28) boot: efuse block revision: v1.3[0m
+[0;32mI (31) boot.esp32s3: Boot SPI Speed : 80MHz[0m
+[0;32mI (35) boot.esp32s3: SPI Mode       : DIO[0m
+[0;32mI (39) boot.esp32s3: SPI Flash Size : 16MB[0m
+[0;32mI (43) boot: Enabling RNG early entropy source...[0m
+[0;32mI (47) boot: Partition Table:[0m
+[0;32mI (50) boot: ## Label            Usage          Type ST Offset   Length[0m
+[0;32mI (56) boot:  0 nvs              WiFi data        01 02 00009000 0000c000[0m
+[0;32mI (63) boot:  1 phy_init         RF data          01 01 00015000 00001000[0m
+[0;32mI (69) boot:  2 factory          factory app      00 00 00020000 00400000[0m
+[0;32mI (76) boot: End of partition table[0m
+[0;32mI (79) esp_image: segment 0: paddr=00020020 vaddr=3c160020 size=3edfch (257532) map[0m
+[0;32mI (133) esp_image: segment 1: paddr=0005ee24 vaddr=3fc9fc00 size=011f4h (  4596) load[0m
+[0;32mI (135) esp_image: segment 2: paddr=00060020 vaddr=42000020 size=15953ch (1414460) map[0m
+[0;32mI (395) esp_image: segment 3: paddr=001b9564 vaddr=3fca0df4 size=04990h ( 18832) load[0m
+[0;32mI (400) esp_image: segment 4: paddr=001bdefc vaddr=40374000 size=1bb8ch (113548) load[0m
+[0;32mI (426) esp_image: segment 5: paddr=001d9a90 vaddr=50000000 size=00024h (    36) load[0m
+[0;32mI (438) boot: Loaded app from partition at offset 0x20000[0m
+[0;32mI (438) boot: Disabling RNG early entropy source...[0m
+[0;32mI (448) octal_psram: vendor id    : 0x0d (AP)[0m
+[0;32mI (449) octal_psram: dev id       : 0x02 (generation 3)[0m
+[0;32mI (449) octal_psram: density      : 0x03 (64 Mbit)[0m
+[0;32mI (451) octal_psram: good-die     : 0x01 (Pass)[0m
+[0;32mI (455) octal_psram: Latency      : 0x01 (Fixed)[0m
+[0;32mI (459) octal_psram: VCC          : 0x01 (3V)[0m
+[0;32mI (463) octal_psram: SRF          : 0x01 (Fast Refresh)[0m
+[0;32mI (468) octal_psram: BurstType    : 0x01 (Hybrid Wrap)[0m
+[0;32mI (473) octal_psram: BurstLen     : 0x01 (32 Byte)[0m
+[0;32mI (478) octal_psram: Readlatency  : 0x02 (10 cycles@Fixed)[0m
+[0;32mI (483) octal_psram: DriveStrength: 0x00 (1/1)[0m
+[0;32mI (487) esp_psram: Found 8MB PSRAM device[0m
+[0;32mI (491) esp_psram: Speed: 40MHz[0m
+[0;32mI (494) cpu_start: Multicore app[0m
+[0;32mI (1228) esp_psram: SPI SRAM memory test OK[0m
+[0;32mI (1236) cpu_start: GPIO 44 and 43 are used as console UART I/O pins[0m
+[0;32mI (1237) cpu_start: Pro cpu start user code[0m
+[0;32mI (1237) cpu_start: cpu freq: 160000000 Hz[0m
+[0;32mI (1238) app_init: Application information:[0m
+[0;32mI (1242) app_init: Project name:     daikin_matter_skeleton[0m
+[0;32mI (1248) app_init: App version:      8a643a6[0m
+[0;32mI (1252) app_init: Compile time:     Nov 28 2026 17:22:23[0m
+[0;32mI (1257) app_init: ELF file SHA256:  e547f1a47...[0m
+[0;32mI (1261) app_init: ESP-IDF:          v6.0.2[0m
+[0;32mI (1265) efuse_init: Min chip rev:     v0.0[0m
+[0;32mI (1269) efuse_init: Max chip rev:     v0.99 [0m
+[0;32mI (1273) efuse_init: Chip rev:         v0.2[0m
+[0;32mI (1277) heap_init: Initializing. RAM available for dynamic allocation:[0m
+[0;32mI (1283) heap_init: At 3FCBC490 len 0002D280 (180 KiB): RAM[0m
+[0;32mI (1289) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM[0m
+[0;32mI (1294) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM[0m
+[0;32mI (1299) heap_init: At 600FE000 len 00001FE8 (7 KiB): RTCRAM[0m
+[0;32mI (1305) esp_psram: Adding pool of 8192K of PSRAM memory to heap allocator[0m
+[0;32mI (1312) spi_flash: detected chip: boya[0m
+[0;32mI (1315) spi_flash: flash io: dio[0m
+[0;32mI (1321) sleep_gpio: Configure to isolate all GPIO pins in sleep state[0m
+[0;32mI (1324) sleep_gpio: Enable automatic switching of GPIO sleep configuration[0m
+[0;32mI (1331) coexist: coex firmware version: 6f3d08c[0m
+[0;32mI (1335) coexist: coexist rom version e7ae62f[0m
+[0;32mI (1340) main_task: Started on CPU0[0m
+[0;32mI (1355) esp_psram: Reserving pool of 32K of internal memory for DMA/internal allocations[0m
+[0;32mI (1355) main_task: Calling app_main()[0m
+[0;32mI (1388) pp: pp rom version: e7ae62f[0m
+[0;32mI (1388) net80211: net80211 rom version: e7ae62f[0m
+[0;32mI (1390) wifi:wifi driver task: 3fcedb20, prio:23, stack:6656, core=0[0m
+[0;32mI (1395) wifi:wifi firmware version: 00ad238[0m
+[0;32mI (1395) wifi:wifi certification version: v7.0[0m
+[0;32mI (1399) wifi:config NVS flash: enabled[0m
+[0;32mI (1402) wifi:config nano formatting: disabled[0m
+[0;32mI (1407) wifi:Init data frame dynamic rx buffer num: 32[0m
+[0;32mI (1412) wifi:Init static rx mgmt buffer num: 5[0m
+[0;32mI (1416) wifi:Init management short buffer num: 32[0m
+[0;32mI (1420) wifi:Init dynamic tx buffer num: 32[0m
+[0;32mI (1424) wifi:Init static tx FG buffer num: 2[0m
+[0;32mI (1428) wifi:Init static rx buffer size: 1600[0m
+[0;32mI (1433) wifi:Init static rx buffer num: 10[0m
+[0;32mI (1436) wifi:Init dynamic rx buffer num: 32[0m
+[0;32mI (1441) wifi_init: rx ba win: 6[0m
+[0;32mI (1443) wifi_init: accept mbox: 6[0m
+[0;32mI (1446) wifi_init: tcpip mbox: 32[0m
+[0;32mI (1450) wifi_init: udp mbox: 6[0m
+[0;32mI (1452) wifi_init: tcp mbox: 6[0m
+[0;32mI (1455) wifi_init: tcp tx win: 5760[0m
+[0;32mI (1459) wifi_init: tcp rx win: 5760[0m
+[0;32mI (1462) wifi_init: tcp mss: 1440[0m
+[0;32mI (1465) wifi_init: WiFi IRAM OP enabled[0m
+[0;32mI (1469) wifi_init: WiFi RX IRAM OP enabled[0m
+[0;32mI (1472) app_main: Wi-Fi mode after init STA[0m
+[0;32mI (1483) app_main: dmt-matter source=bus writes=none[0m
+[5n# dmt-probe v1 addr=1 baud=9600 fw=8a643a6
+# silence check: started 5 s
+[0;32mI (1545) chip[DL]: NVS set: chip-counters/reboot-count = 2 (0x2)[0m
+[0;32mI (1549) BLE_INIT: BT controller compile version [51d9dfd][0m
+[0;32mI (1550) BLE_INIT: Using main XTAL as clock source[0m
+[0;32mI (1551) BLE_INIT: Feature Config, ADV:1, BLE_50:1, DTM:1, SCAN:1, CCA:0, SMP:1, CONNECT:1[0m
+[0;32mI (1564) BLE_INIT: Bluetooth MAC: 1c:db:d4:46:ec:9a[0m
+[0;32mI (1567) phy_init: phy_version 712,87e8c20e,Apr 13 2026,18:51:10[0m
+[0;32mI (1625) NimBLE: GAP procedure initiated: stop advertising.[0m
+
+[0;32mI (1627) CHIP[DL]: BLE host-controller synced[0m
+[0;32mI (2129) chip[DL]: Starting ESP WiFi layer[0m
+[0;32mI (2132) wifi:mode : sta (1c:db:d4:46:ec:98)[0m
+[0;32mI (2133) wifi:enable tsf[0m
+[0;33mW (2134) wifi:Haven't to connect to a suitable AP now![0m
+[0;32mI (2135) chip[DL]: Posting ESPSystemEvent: Wifi Event with eventId : 43I (2135) chip[DL]: Done driving station state, nothing else to do...[0m
+
+[0;33mW (2150) wifi:Haven't to connect to a suitable AP now![0m
+[0;32mI (2151) chip[DL]: Done driving station state, nothing else to do...I (2151) chip[DL]: [0m
+Posting ESPSystemEvent: Wifi Event with eventId : 2
+[0;32mI (2164) chip[SVR]: Initializing session resumption storage...[0m
+[0;32mI (2177) chip[SVR]: Initializing subscription resumption storage...[0m
+[0;32mI (2180) chip[SVR]: Server initializing...[0m
+[0;32mI (2182) chip[TS]: Last Known Good Time: 2026-11-28T16:21:40[0m
+[0;32mI (2195) chip[DMG]: AccessControl: initializing[0m
+[0;32mI (2195) chip[DMG]: Examples::AccessControlDelegate::Init[0m
+[0;32mI (2196) chip[DMG]: AccessControl: setting[0m
+[0;32mI (2197) chip[DMG]: DefaultAclStorage: initializing[0m
+[0;32mI (2209) chip[DMG]: DefaultAclStorage: 0 entries loaded[0m
+[0;32mI (2210) chip[SVR]: WARNING: mTestEventTriggerDelegate is null[0m
+[0;32mI (2230) mdns_mem: mDNS task will be created from internal RAM[0m
+[0;32mI (2243) chip[DMG]: AccessControlCluster: initializing[0m
+[0;32mI (2246) chip[DIS]: Updating services using commissioning mode 1[0m
+[0;32mI (2248) chip[DIS]: Advertise commission parameter vendorID=65521 productID=32768 discriminator=3840/15 cm=1 cp=0 jf=0[0m
+[0;32mI (2262) chip[IN]: CASE Server enabling CASE session setups[0m
+[0;32mI (2264) chip[SVR]: Joining Multicast groups[0m
+[0;32mI (2266) chip[SVR]: Server initialization complete[0m
+[0;32mI (2267) chip[SVR]: Server Listening...[0m
+[0;32mI (2279) chip[DL]: WIFI_EVENT_STA_START[0m
+[0;33mW (2280) wifi:Haven't to connect to a suitable AP now![0m
+[0;32mI (2281) chip[DL]: Done driving station state, nothing else to do...[0m
+[0;32mI (2294) chip[DIS]: Updating services using commissioning mode 1[0m
+[0;32mI (2297) chip[DIS]: Advertise commission parameter vendorID=65521 productID=32768 discriminator=3840/15 cm=1 cp=0 jf=0[0m
+
+Type 'help' to get the list of commands.
+Use UP/DOWN arrows to navigate through command history.
+Press TAB when typing command name to auto-complete.
+[0;32mI (2313) main_task: Returned from app_main()[0m
+[6n I (2313) chip[DL]: Configuring CHIPoBLE advertising (interval 25 ms, connectable)
+[0;32mI (2328) NimBLE: GAP procedure initiated: advertise; [0m
+[0;32mI (2338) NimBLE: disc_mode=2[0m
+[0;32mI (2339) NimBLE:  adv_channel_map=0 own_addr_type=1 adv_filter_policy=0 adv_itvl_min=40 adv_itvl_max=40[0m
+[999C I (2351) NimBLE: 
+
+[0;32mI (2353) chip[DL]: CHIPoBLE advertising started[0m
+[6n I (2359) chip[IM]: No subscriptions to resume
+[0;32mI (2362) chip[SVR]: SetupQRCode: [MT:Y.K9042C00KA0648G00][0m
+[0;32mI (2363) chip[SVR]: Copy/paste the below URL in a browser to see the QR Code:[0m
+[0;32mI (2376) chip[SVR]: https://project-chip.github.io/connectedhomeip/qrcode.html?data=MT%3AY.K9042C00KA0648G00[0m
+[0;32mI (2377) chip[SVR]: Manual pairing code: [34970112332][0m
+dmt> I (2390) esp_matter_attribute: ********** W : Endpoint 0x0001's Cluster 0x00000201's Attribute 0x00000015 is 500 **********
+[0;32mI (2394) esp_matter_attribute: ********** W : Endpoint 0x0001's Cluster 0x00000201's Attribute 0x00000016 is 4000 **********[0m
+[0;32mI (2407) esp_matter_attribute: ********** W : Endpoint 0x0001's Cluster 0x00000201's Attribute 0x00000017 is 500 **********[0m
+[0;32mI (2420) esp_matter_attribute: ********** W : Endpoint 0x0001's Cluster 0x00000201's Attribute 0x00000018 is 4000 **********[0m
+[0;32mI (2433) esp_matter_attribute: ********** W : Endpoint 0x0001's Cluster 0x00000201's Attribute 0x00000012 is 2000 **********[0m
+[0;32mI (2446) esp_matter_attribute: ********** W : Endpoint 0x0001's Cluster 0x00000201's Attribute 0x00000011 is 2000 **********[0m
+[0;32mI (2448) esp_matter_attribute: ********** W : Endpoint 0x0001's Cluster 0x00000201's Attribute 0x00000000 is null **********[0m
+[0;32mI (2461) esp_matter_attribute: ********** W : Endpoint 0x0001's Cluster 0x00000201's Attribute 0x0000001C is 4 **********[0m
+# silence ok, polling on: mb poll off to stop
+H 5238 ONLINE
+T 5238 509 1 POLL 000 1 TIMEOUT
+T 5847 509 1 RETRY 000 1 TIMEOUT
+H 6356 DEGRADED
+T 6456 509 1 POLL 008 1 TIMEOUT
+T 7065 509 1 RETRY 008 1 TIMEOUT
+T 7674 509 1 POLL 104 1 TIMEOUT
+T 8283 509 1 RETRY 104 1 TIMEOUT
+T 8892 509 1 POLL 201 1 TIMEOUT
+T 9501 509 1 RETRY 201 1 TIMEOUT
+T 10110 509 1 POLL 231 1 TIMEOUT
+T 10719 509 1 RETRY 231 1 TIMEOUT
+H 11228 OFFLINE
+[0;32mI (32246) chip[DL]: bleAdv Timeout : Start slow advertisement[0m
+[0;32mI (32248) chip[DL]: Configuring CHIPoBLE advertising (interval 500 ms, connectable)[0m
+[0;32mI (32250) chip[DL]: Device already advertising, stop active advertisement and restart[0m
+[0;32mI (32262) NimBLE: GAP procedure initiated: stop advertising.[0m
+
+[0;32mI (32264) NimBLE: GAP procedure initiated: advertise; [0m
+[0;32mI (32276) NimBLE: disc_mode=2[0m
+[0;32mI (32277) NimBLE:  adv_channel_map=0 own_addr_type=1 adv_filter_policy=0 adv_itvl_min=800 adv_itvl_max=800[0m
+[0;32mI (32278) NimBLE: [0m
+
+T 41228 509 1 HEALTH 000 1 TIMEOUT
+T 71737 509 1 HEALTH 000 1 TIMEOUT
+T 102246 509 1 HEALTH 000 1 TIMEOUT
+T 132755 509 1 HEALTH 000 1 TIMEOUT
+T 163264 509 1 HEALTH 000 1 TIMEOUT
+[0;32mI (165683) chip[DL]: BLE GAP connection established (con 1)[0m
+[0;32mI (165684) chip[DL]: CHIPoBLE advertising stopped[0m
+[0;32mI (166326) CHIP[DL]: Write request received for CHIPoBLE RX characteristic con 1 16[0m
+[0;32mI (166329) chip[BLE]: local and remote recv window sizes = 5[0m
+[0;32mI (166330) chip[BLE]: selected BTP version 4[0m
+[0;32mI (166342) chip[BLE]: using BTP fragment sizes rx 244 / tx 244.[0m
+[0;32mI (166341) chip[DL]: Write request/command received for CHIPoBLE TX CCCD characteristic (con 1 ) indicate = 1[0m
+[0;32mI (166356) chip[DL]: CHIPoBLE subscribe received[0m
+[0;32mI (166356) NimBLE: GATT procedure initiated: indicate; [0m
+[0;32mI (166358) NimBLE: att_handle=18[0m
+
+[0;32mI (166402) chip[DL]: Confirm received for CHIPoBLE TX characteristic indication (con 1) status= 14 [0m
+[0;32mI (166431) CHIP[DL]: Write request received for CHIPoBLE RX characteristic con 1 16[0m
+[0;32mI (166435) chip[EM]: >>> [E:47279r S:0 M:82350220] (U) Msg RX from 0:C7725C2CF219A65D [0000] to 0000000000000000 --- Type 0000:20 (SecureChannel:PBKDFParamRequest) (B:98)[0m
+[0;32mI (166451) chip[EM]: <<< [E:47279r S:0 M:188520006] (U) Msg TX from 0000000000000000 to 0:C7725C2CF219A65D [0000] [BLE] --- Type 0000:21 (SecureChannel:PBKDFParamResponse) (B:154)[0m
+[0;32mI (166466) NimBLE: GATT procedure initiated: indicate; [0m
+[0;32mI (166467) NimBLE: att_handle=18[0m
+
+[0;32mI (166469) chip[SVR]: Commissioning session establishment step started[0m
+[0;32mI (166521) chip[DL]: Confirm received for CHIPoBLE TX characteristic indication (con 1) status= 14 [0m
+[0;32mI (166552) CHIP[DL]: Write request received for CHIPoBLE RX characteristic con 1 16[0m
+[0;32mI (166555) chip[EM]: >>> [E:47279r S:0 M:82350221] (U) Msg RX from 0:C7725C2CF219A65D [0000] to 0000000000000000 --- Type 0000:22 (SecureChannel:PASE_Pake1) (B:92)[0m
+[0;32mI (167620) chip[EM]: <<< [E:47279r S:0 M:188520007] (U) Msg TX from 0000000000000000 to 0:C7725C2CF219A65D [0000] [BLE] --- Type 0000:23 (SecureChannel:PASE_Pake2) (B:127)[0m
+[0;32mI (167634) NimBLE: GATT procedure initiated: indicate; [0m
+[0;32mI (167635) NimBLE: att_handle=18[0m
+
+[1;31mE (167637) chip[DL]: Long dispatch time: 1084 ms, for event type 7[0m
+[0;32mI (167691) chip[DL]: Confirm received for CHIPoBLE TX characteristic indication (con 1) status= 14 [0m
+[0;32mI (167694) CHIP[DL]: Write request received for CHIPoBLE RX characteristic con 1 16[0m
+[0;32mI (167708) chip[EM]: >>> [E:47279r S:0 M:82350222] (U) Msg RX from 0:C7725C2CF219A65D [0000] to 0000000000000000 --- Type 0000:24 (SecureChannel:PASE_Pake3) (B:59)[0m
+[0;32mI (167724) chip[EM]: <<< [E:47279r S:0 M:188520008] (U) Msg TX from 0000000000000000 to 0:C7725C2CF219A65D [0000] [BLE] --- Type 0000:40 (SecureChannel:StatusReport) (B:30)[0m
+[0;32mI (167738) NimBLE: GATT procedure initiated: indicate; [0m
+[0;32mI (167739) NimBLE: att_handle=18[0m
+
+[0;32mI (167743) chip[SC]: SecureSession[0x3fca9320, LSID:51943]: State change 'kEstablishing' --> 'kActive'[0m
+[0;32mI (167756) chip[SVR]: Commissioning completed session establishment step[0m
+[0;32mI (167757) chip[DIS]: Updating services using commissioning mode 0[0m
+[0;32mI (167759) chip[SVR]: Device completed Rendezvous process[0m
+[0;32mI (167781) chip[DL]: Confirm received for CHIPoBLE TX characteristic indication (con 1) status= 14 [0m
+[0;32mI (167784) CHIP[DL]: Write request received for CHIPoBLE RX characteristic con 1 16[0m
+[0;32mI (167799) chip[EM]: >>> [E:47280r S:51943 M:210643972] (S) Msg RX from 0:FFFFFFFB00000000 [0000] to 0000000000000000 --- Type 0001:02 (IM:ReadRequest) (B:51)[0m
+[0;32mI (167818) chip[EM]: <<< [E:47280r S:51943 M:40039333] (S) Msg TX from 0000000000000000 to 0:FFFFFFFB00000000 [0000] [BLE] --- Type 0001:05 (IM:ReportData) (B:67)[0m
+[0;32mI (167832) NimBLE: GATT procedure initiated: indicate; [0m
+[0;32mI (167833) NimBLE: att_handle=18[0m
+
+[0;32mI (167871) chip[DL]: Confirm received for CHIPoBLE TX characteristic indication (con 1) status= 14 [0m
+[0;32mI (167874) CHIP[DL]: Write request received for CHIPoBLE RX characteristic con 1 16[0m
+[0;32mI (167889) chip[EM]: >>> [E:47281r S:51943 M:210643973] (S) Msg RX from 0:FFFFFFFB00000000 [0000] to 0000000000000000 --- Type 0001:02 (IM:ReadRequest) (B:51)[0m
+[0;32mI (167907) chip[EM]: <<< [E:47281r S:51943 M:40039334] (S) Msg TX from 0000000000000000 to 0:FFFFFFFB00000000 [0000] [BLE] --- Type 0001:05 (IM:ReportData) (B:67)[0m
+[0;32mI (167922) NimBLE: GATT procedure initiated: indicate; [0m
+[0;32mI (167922) NimBLE: att_handle=18[0m
+
+[0;32mI (167961) chip[DL]: Confirm received for CHIPoBLE TX characteristic indication (con 1) status= 14 [0m
+[0;32mI (167964) CHIP[DL]: Write request received for CHIPoBLE RX characteristic con 1 16[0m
+[0;32mI (167979) chip[EM]: >>> [E:47282r S:51943 M:210643974] (S) Msg RX from 0:FFFFFFFB00000000 [0000] to 0000000000000000 --- Type 0001:02 (IM:ReadRequest) (B:51)[0m
+[0;32mI (167999) chip[EM]: <<< [E:47282r S:51943 M:40039335] (S) Msg TX from 0000000000000000 to 0:FFFFFFFB00000000 [0000] [BLE] --- Type 0001:05 (IM:ReportData) (B:82)[0m
+[0;32mI (168013) NimBLE: GATT procedure initiated: indicate; [0m
+[0;32mI (168014) NimBLE: att_handle=18[0m
+
+[0;32mI (168051) chip[DL]: Confirm received for CHIPoBLE TX characteristic indication (con 1) status= 14 [0m
+[0;32mI (168054) CHIP[DL]: Write request received for CHIPoBLE RX characteristic con 1 16[0m
+[0;32mI (168069) chip[EM]: >>> [E:47283r S:51943 M:210643975] (S) Msg RX from 0:FFFFFFFB00000000 [0000] to 0000000000000000 --- Type 0001:02 (IM:ReadRequest) (B:51)[0m
+[0;32mI (168087) chip[EM]: <<< [E:47283r S:51943 M:40039336] (S) Msg TX from 0000000000000000 to 0:FFFFFFFB00000000 [0000] [BLE] --- Type 0001:05 (IM:ReportData) (B:66)[0m
+[0;32mI (168102) NimBLE: GATT procedure initiated: indicate; [0m
+[0;32mI (168103) NimBLE: att_handle=18[0m
+
+[0;32mI (168141) chip[DL]: Confirm received for CHIPoBLE TX characteristic indication (con 1) status= 14 [0m
+[0;32mI (168171) CHIP[DL]: Write request received for CHIPoBLE RX characteristic con 1 16[0m
+[0;32mI (168175) chip[EM]: >>> [E:47284r S:51943 M:210643976] (S) Msg RX from 0:FFFFFFFB00000000 [0000] to 0000000000000000 --- Type 0001:02 (IM:ReadRequest) (B:51)[0m
+[0;32mI (168194) chip[EM]: <<< [E:47284r S:51943 M:40039337] (S) Msg TX from 0000000000000000 to 0:FFFFFFFB00000000 [0000] [BLE] --- Type 0001:05 (IM:ReportData) (B:66)[0m
+[0;32mI (168208) NimBLE: GATT procedure initiated: indicate; [0m
+[0;32mI (168209) NimBLE: att_handle=18[0m
+
+[0;32mI (168261) chip[DL]: Confirm received for CHIPoBLE TX characteristic indication (con 1) status= 14 [0m
+[0;32mI (168264) CHIP[DL]: Write request received for CHIPoBLE RX characteristic con 1 16[0m
+[0;32mI (168279) chip[EM]: >>> [E:47285r S:51943 M:210643977] (S) Msg RX from 0:FFFFFFFB00000000 [0000] to 0000000000000000 --- Type 0001:02 (IM:ReadRequest) (B:51)[0m
+[0;32mI (168298) chip[EM]: <<< [E:47285r S:51943 M:40039338] (S) Msg TX from 0000000000000000 to 0:FFFFFFFB00000000 [0000] [BLE] --- Type 0001:05 (IM:ReportData) (B:69)[0m
+[0;32mI (168312) NimBLE: GATT procedure initiated: indicate; [0m
+[0;32mI (168313) NimBLE: att_handle=18[0m
+
+[0;32mI (168351) chip[DL]: Confirm received for CHIPoBLE TX characteristic indication (con 1) status= 14 [0m
+[0;32mI (168354) CHIP[DL]: Write request received for CHIPoBLE RX characteristic con 1 16[0m
+[0;32mI (168369) chip[EM]: >>> [E:47286r S:51943 M:210643978] (S) Msg RX from 0:FFFFFFFB00000000 [0000] to 0000000000000000 --- Type 0001:02 (IM:ReadRequest) (B:51)[0m
+[0;32mI (168388) chip[EM]: <<< [E:47286r S:51943 M:40039339] (S) Msg TX from 0000000000000000 to 0:FFFFFFFB00000000 [0000] [BLE] --- Type 0001:05 (IM:ReportData) (B:66)[0m
+[0;32mI (168402) NimBLE: GATT procedure initiated: indicate; [0m
+[0;32mI (168403) NimBLE: att_handle=18[0m
+
+[0;32mI (168441) chip[DL]: Confirm received for CHIPoBLE TX characteristic indication (con 1) status= 14 [0m
+[0;32mI (168531) CHIP[DL]: Write request received for CHIPoBLE RX characteristic con 1 16[0m
+[0;32mI (168536) chip[EM]: >>> [E:47287r S:51943 M:210643979] (S) Msg RX from 0:FFFFFFFB00000000 [0000] to 0000000000000000 --- Type 0001:02 (IM:ReadRequest) (B:51)[0m
+[0;32mI (168554) chip[EM]: <<< [E:47287r S:51943 M:40039340] (S) Msg TX from 0000000000000000 to 0:FFFFFFFB00000000 [0000] [BLE] --- Type 0001:05 (IM:ReportData) (B:66)[0m
+[0;32mI (168568) NimBLE: GATT procedure initiated: indicate; [0m
+[0;32mI (168569) NimBLE: att_handle=18[0m
+
+[0;32mI (168621) chip[DL]: Confirm received for CHIPoBLE TX characteristic indication (con 1) status= 14 [0m
+[0;32mI (168624) CHIP[DL]: Write request received for CHIPoBLE RX characteristic con 1 16[0m
+[0;32mI (168639) chip[EM]: >>> [E:47288r S:51943 M:210643980] (S) Msg RX from 0:FFFFFFFB00000000 [0000] to 0000000000000000 --- Type 0001:02 (IM:ReadRequest) (B:51)[0m
+[0;32mI (168657) chip[EM]: <<< [E:47288r S:51943 M:40039341] (S) Msg TX from 0000000000000000 to 0:FFFFFFFB00000000 [0000] [BLE] --- Type 0001:05 (IM:ReportData) (B:65)[0m
+[0;32mI (168672) NimBLE: GATT procedure initiated: indicate; [0m
+[0;32mI (168673) NimBLE: att_handle=18[0m
+
+[0;32mI (168711) chip[DL]: Confirm received for CHIPoBLE TX characteristic indication (con 1) status= 14 [0m
+[0;32mI (168714) CHIP[DL]: Write request received for CHIPoBLE RX characteristic con 1 16[0m
+[0;32mI (168729) chip[EM]: >>> [E:47289r S:51943 M:210643981] (S) Msg RX from 0:FFFFFFFB00000000 [0000] to 0000000000000000 --- Type 0001:0A (IM:TimedRequest) (B:39)[0m
+[0;32mI (168745) chip[EM]: <<< [E:47289r S:51943 M:40039342] (S) Msg TX from 0000000000000000 to 0:FFFFFFFB00000000 [0000] [BLE] --- Type 0001:01 (IM:StatusResponse) (B:38)[0m
+[0;32mI (168759) NimBLE: GATT procedure initiated: indicate; [0m
+[0;32mI (168760) NimBLE: att_handle=18[0m
+
+[0;32mI (168801) chip[DL]: Confirm received for CHIPoBLE TX characteristic indication (con 1) status= 14 [0m
+[0;32mI (168804) CHIP[DL]: Write request received for CHIPoBLE RX characteristic con 1 16[0m
+[0;32mI (168819) chip[EM]: >>> [E:47289r S:51943 M:210643982] (S) Msg RX from 0:FFFFFFFB00000000 [0000] to 0000000000000000 --- Type 0001:08 (IM:InvokeCommandRequest) (B:65)[0m
+[0;32mI (168835) chip[FS]: GeneralCommissioning: Received ArmFailSafe (240s)[0m
+[0;32mI (168838) chip[EM]: <<< [E:47289r S:51943 M:40039343] (S) Msg TX from 0000000000000000 to 0:FFFFFFFB00000000 [0000] [BLE] --- Type 0001:09 (IM:InvokeCommandResponse) (B:66)[0m
+[0;32mI (168853) NimBLE: GATT procedure initiated: indicate; [0m
+[0;32mI (168854) NimBLE: att_handle=18[0m
+
+[0;32mI (168891) chip[DL]: Confirm received for CHIPoBLE TX characteristic indication (con 1) status= 14 [0m
+[0;32mI (168894) CHIP[DL]: Write request received for CHIPoBLE RX characteristic con 1 16[0m
+[0;32mI (168909) chip[EM]: >>> [E:47290r S:51943 M:210643983] (S) Msg RX from 0:FFFFFFFB00000000 [0000] to 0000000000000000 --- Type 0001:02 (IM:ReadRequest) (B:52)[0m
+[0;32mI (168927) chip[EM]: <<< [E:47290r S:51943 M:40039344] (S) Msg TX from 0000000000000000 to 0:FFFFFFFB00000000 [0000] [BLE] --- Type 0001:05 (IM:ReportData) (B:67)[0m
+[0;32mI (168942) NimBLE: GATT procedure initiated: indicate; [0m
+[0;32mI (168943) NimBLE: att_handle=18[0m
+
+[0;32mI (169011) chip[DL]: Confirm received for CHIPoBLE TX characteristic indication (con 1) status= 14 [0m
+[0;32mI (169014) CHIP[DL]: Write request received for CHIPoBLE RX characteristic con 1 16[0m
+[0;32mI (169029) chip[EM]: >>> [E:47291r S:51943 M:210643984] (S) Msg RX from 0:FFFFFFFB00000000 [0000] to 0000000000000000 --- Type 0001:08 (IM:InvokeCommandRequest) (B:62)[0m
+[0;32mI (169045) chip[ZCL]: OpCreds: Certificate Chain request received for PAI[0m
+[0;32mI (169049) chip[EM]: <<< [E:47291r S:51943 M:40039345] (S) Msg TX from 0000000000000000 to 0:FFFFFFFB00000000 [0000] [BLE] --- Type 0001:09 (IM:InvokeCommandResponse) (B:527)[0m
+[0;32mI (169063) NimBLE: GATT procedure initiated: indicate; [0m
+[0;32mI (169064) NimBLE: att_handle=18[0m
+
+[0;32mI (169101) chip[DL]: Confirm received for CHIPoBLE TX characteristic indication (con 1) status= 14 [0m
+[0;32mI (169103) NimBLE: GATT procedure initiated: indicate; [0m
+[0;32mI (169104) NimBLE: att_handle=18[0m
+
+[0;32mI (169161) chip[DL]: Confirm received for CHIPoBLE TX characteristic indication (con 1) status= 14 [0m
+[0;32mI (169163) NimBLE: GATT procedure initiated: indicate; [0m
+[0;32mI (169164) NimBLE: att_handle=18[0m
+
+[0;32mI (169221) chip[DL]: Confirm received for CHIPoBLE TX characteristic indication (con 1) status= 14 [0m
+[0;32mI (169224) CHIP[DL]: Write request received for CHIPoBLE RX characteristic con 1 16[0m
+[0;32mI (169239) chip[EM]: >>> [E:47292r S:51943 M:210643985] (S) Msg RX from 0:FFFFFFFB00000000 [0000] to 0000000000000000 --- Type 0001:08 (IM:InvokeCommandRequest) (B:62)[0m
+[0;32mI (169254) chip[ZCL]: OpCreds: Certificate Chain request received for DAC[0m
+[0;32mI (169259) chip[EM]: <<< [E:47292r S:51943 M:40039346] (S) Msg TX from 0000000000000000 to 0:FFFFFFFB00000000 [0000] [BLE] --- Type 0001:09 (IM:InvokeCommandResponse) (B:557)[0m
+[0;32mI (169273) NimBLE: GATT procedure initiated: indicate; [0m
+[0;32mI (169274) NimBLE: att_handle=18[0m
+
+[0;32mI (169311) chip[DL]: Confirm received for CHIPoBLE TX characteristic indication (con 1) status= 14 [0m
+[0;32mI (169314) NimBLE: GATT procedure initiated: indicate; [0m
+[0;32mI (169315) NimBLE: att_handle=18[0m
+
+[0;32mI (169371) chip[DL]: Confirm received for CHIPoBLE TX characteristic indication (con 1) status= 14 [0m
+[0;32mI (169373) NimBLE: GATT procedure initiated: indicate; [0m
+[0;32mI (169374) NimBLE: att_handle=18[0m
+
+[0;32mI (169431) chip[DL]: Confirm received for CHIPoBLE TX characteristic indication (con 1) status= 14 [0m
+[0;32mI (171801) CHIP[DL]: Write request received for CHIPoBLE RX characteristic con 1 16[0m
+[0;32mI (173242) CHIP[DL]: Write request received for CHIPoBLE RX characteristic con 1 16[0m
+[0;32mI (173246) chip[EM]: >>> [E:47293r S:51943 M:210643986] (S) Msg RX from 0:FFFFFFFB00000000 [0000] to 0000000000000000 --- Type 0001:08 (IM:InvokeCommandRequest) (B:96)[0m
+[0;32mI (173262) chip[ZCL]: OpCreds: Received a CSRRequest command[0m
+[0;32mI (173690) chip[ZCL]: OpCreds: AllocatePendingOperationalKey succeeded[0m
+[0;32mI (173914) chip[ZCL]: OpCreds: CSRRequest successful.[0m
+[0;32mI (173918) chip[EM]: <<< [E:47293r S:51943 M:40039347] (S) Msg TX from 0000000000000000 to 0:FFFFFFFB00000000 [0000] [BLE] --- Type 0001:09 (IM:InvokeCommandResponse) (B:393)[0m
+[0;32mI (173932) NimBLE: GATT procedure initiated: indicate; [0m
+[0;32mI (173933) NimBLE: att_handle=18[0m
+
+[0;32mI (173991) chip[DL]: Confirm received for CHIPoBLE TX characteristic indication (con 1) status= 14 [0m
+[0;32mI (173993) NimBLE: GATT procedure initiated: indicate; [0m
+[0;32mI (173994) NimBLE: att_handle=18[0m
+
+[0;32mI (174051) chip[DL]: Confirm received for CHIPoBLE TX characteristic indication (con 1) status= 14 [0m
+[0;32mI (174322) CHIP[DL]: Write request received for CHIPoBLE RX characteristic con 1 16[0m
+[0;32mI (174326) chip[EM]: >>> [E:47294r S:51943 M:210643987] (S) Msg RX from 0:FFFFFFFB00000000 [0000] to 0000000000000000 --- Type 0001:02 (IM:ReadRequest) (B:51)[0m
+[0;32mI (174344) chip[EM]: <<< [E:47294r S:51943 M:40039348] (S) Msg TX from 0000000000000000 to 0:FFFFFFFB00000000 [0000] [BLE] --- Type 0001:05 (IM:ReportData) (B:66)[0m
+[0;32mI (174359) NimBLE: GATT procedure initiated: indicate; [0m
+[0;32mI (174360) NimBLE: att_handle=18[0m
+
+[0;32mI (174411) chip[DL]: Confirm received for CHIPoBLE TX characteristic indication (con 1) status= 14 [0m
+[0;32mI (174414) CHIP[DL]: Write request received for CHIPoBLE RX characteristic con 1 16[0m
+[0;32mI (174472) CHIP[DL]: Write request received for CHIPoBLE RX characteristic con 1 16[0m
+[0;32mI (174476) chip[EM]: >>> [E:47295r S:51943 M:210643988] (S) Msg RX from 0:FFFFFFFB00000000 [0000] to 0000000000000000 --- Type 0001:08 (IM:InvokeCommandRequest) (B:323)[0m
+[0;32mI (174492) chip[ZCL]: OpCreds: Received an AddTrustedRootCertificate command[0m
+[0;32mI (174939) chip[ZCL]: OpCreds: AddTrustedRootCertificate successful.[0m
+[0;32mI (174943) chip[EM]: <<< [E:47295r S:51943 M:40039349] (S) Msg TX from 0000000000000000 to 0:FFFFFFFB00000000 [0000] [BLE] --- Type 0001:09 (IM:InvokeCommandResponse) (B:63)[0m
+[0;32mI (174957) NimBLE: GATT procedure initiated: indicate; [0m
+[0;32mI (174958) NimBLE: att_handle=18[0m
+
+[0;32mI (175011) chip[DL]: Confirm received for CHIPoBLE TX characteristic indication (con 1) status= 14 [0m
+[0;32mI (175014) CHIP[DL]: Write request received for CHIPoBLE RX characteristic con 1 16[0m
+[0;32mI (175073) CHIP[DL]: Write request received for CHIPoBLE RX characteristic con 1 16[0m
+[0;32mI (175132) CHIP[DL]: Write request received for CHIPoBLE RX characteristic con 1 16[0m
+[0;32mI (175137) chip[EM]: >>> [E:47296r S:51943 M:210643989] (S) Msg RX from 0:FFFFFFFB00000000 [0000] to 0000000000000000 --- Type 0001:08 (IM:InvokeCommandRequest) (B:628)[0m
+[0;32mI (175153) chip[ZCL]: OpCreds: Received an AddNOC command[0m
+[0;32mI (175156) chip[FP]: Validating NOC chain[0m
+[0;32mI (176052) chip[FP]: NOC chain validation successful[0m
+[0;32mI (176053) chip[FP]: Added new fabric at index: 0x1[0m
+[0;32mI (176054) chip[FP]: Assigned compressed fabric ID: 0x1F8C7BE9AEC61C73, node ID: 0xB5CDC016A244EA05[0m
+[0;32mI (176067) chip[TS]: Last Known Good Time: 2026-11-28T16:21:40[0m
+[0;32mI (176068) chip[TS]: New proposed Last Known Good Time: 2026-11-28T16:42:50[0m
+[0;32mI (176080) chip[TS]: Updating pending Last Known Good Time to 2026-11-28T16:42:50[0m
+[0;32mI (176094) chip[ZCL]: OpCreds: ACL entry created for Fabric index 0x1 CASE Admin Subject 0xFFFFFFFD00000001[0m
+[0;32mI (176096) chip[DIS]: Advertise operational node 1F8C7BE9AEC61C73-B5CDC016A244EA05[0m
+[0;32mI (176110) chip[ZCL]: OpCreds: successfully created fabric index 0x1 via AddNOC[0m
+[0;32mI (176114) chip[EM]: <<< [E:47296r S:51943 M:40039350] (S) Msg TX from 0000000000000000 to 1:FFFFFFFB00000000 [1C73] [BLE] --- Type 0001:09 (IM:InvokeCommandResponse) (B:66)[0m
+[0;32mI (176128) NimBLE: GATT procedure initiated: indicate; [0m
+[0;32mI (176129) NimBLE: att_handle=18[0m
+
+[1;31mE (176142) chip[DL]: Long dispatch time: 1008 ms, for event type 7[0m
+[0;32mI (176211) chip[DL]: Confirm received for CHIPoBLE TX characteristic indication (con 1) status= 14 [0m
+[0;32mI (176214) CHIP[DL]: Write request received for CHIPoBLE RX characteristic con 1 16[0m
+[0;32mI (176229) chip[EM]: >>> [E:47297r S:51943 M:210643990] (S) Msg RX from 1:FFFFFFFB00000000 [1C73] to 0000000000000000 --- Type 0001:02 (IM:ReadRequest) (B:51)[0m
+[0;32mI (176248) chip[EM]: <<< [E:47297r S:51943 M:40039351] (S) Msg TX from 0000000000000000 to 1:FFFFFFFB00000000 [1C73] [BLE] --- Type 0001:05 (IM:ReportData) (B:74)[0m
+[0;32mI (176262) NimBLE: GATT procedure initiated: indicate; [0m
+[0;32mI (176263) NimBLE: att_handle=18[0m
+
+[0;32mI (176301) chip[DL]: Confirm received for CHIPoBLE TX characteristic indication (con 1) status= 14 [0m
+[0;32mI (176304) CHIP[DL]: Write request received for CHIPoBLE RX characteristic con 1 16[0m
+[0;32mI (176319) chip[EM]: >>> [E:47298r S:51943 M:210643991] (S) Msg RX from 1:FFFFFFFB00000000 [1C73] to 0000000000000000 --- Type 0001:02 (IM:ReadRequest) (B:51)[0m
+[0;32mI (176338) chip[EM]: <<< [E:47298r S:51943 M:40039352] (S) Msg TX from 0000000000000000 to 1:FFFFFFFB00000000 [1C73] [BLE] --- Type 0001:05 (IM:ReportData) (B:70)[0m
+[0;32mI (176352) NimBLE: GATT procedure initiated: indicate; [0m
+[0;32mI (176353) NimBLE: att_handle=18[0m
+
+[0;32mI (176391) chip[DL]: Confirm received for CHIPoBLE TX characteristic indication (con 1) status= 14 [0m
+[0;32mI (176394) CHIP[DL]: Write request received for CHIPoBLE RX characteristic con 1 16[0m
+[0;32mI (176409) chip[EM]: >>> [E:47299r S:51943 M:210643992] (S) Msg RX from 1:FFFFFFFB00000000 [1C73] to 0000000000000000 --- Type 0001:02 (IM:ReadRequest) (B:51)[0m
+[0;32mI (176428) chip[EM]: <<< [E:47299r S:51943 M:40039353] (S) Msg TX from 0000000000000000 to 1:FFFFFFFB00000000 [1C73] [BLE] --- Type 0001:05 (IM:ReportData) (B:75)[0m
+[0;32mI (176442) NimBLE: GATT procedure initiated: indicate; [0m
+[0;32mI (176443) NimBLE: att_handle=18[0m
+
+[0;32mI (176481) chip[DL]: Confirm received for CHIPoBLE TX characteristic indication (con 1) status= 14 [0m
+[0;32mI (176484) CHIP[DL]: Write request received for CHIPoBLE RX characteristic con 1 16[0m
+[0;32mI (176499) chip[EM]: >>> [E:47300r S:51943 M:210643993] (S) Msg RX from 1:FFFFFFFB00000000 [1C73] to 0000000000000000 --- Type 0001:02 (IM:ReadRequest) (B:51)[0m
+[0;32mI (176518) chip[EM]: <<< [E:47300r S:51943 M:40039354] (S) Msg TX from 0000000000000000 to 1:FFFFFFFB00000000 [1C73] [BLE] --- Type 0001:05 (IM:ReportData) (B:74)[0m
+[0;32mI (176532) NimBLE: GATT procedure initiated: indicate; [0m
+[0;32mI (176533) NimBLE: att_handle=18[0m
+
+[0;32mI (176571) chip[DL]: Confirm received for CHIPoBLE TX characteristic indication (con 1) status= 14 [0m
+[0;32mI (176574) CHIP[DL]: Write request received for CHIPoBLE RX characteristic con 1 16[0m
+[0;32mI (176589) chip[EM]: >>> [E:47301r S:51943 M:210643994] (S) Msg RX from 1:FFFFFFFB00000000 [1C73] to 0000000000000000 --- Type 0001:02 (IM:ReadRequest) (B:51)[0m
+[0;32mI (176608) chip[EM]: <<< [E:47301r S:51943 M:40039355] (S) Msg TX from 0000000000000000 to 1:FFFFFFFB00000000 [1C73] [BLE] --- Type 0001:05 (IM:ReportData) (B:70)[0m
+[0;32mI (176622) NimBLE: GATT procedure initiated: indicate; [0m
+[0;32mI (176623) NimBLE: att_handle=18[0m
+
+[0;32mI (176661) chip[DL]: Confirm received for CHIPoBLE TX characteristic indication (con 1) status= 14 [0m
+[0;32mI (176664) CHIP[DL]: Write request received for CHIPoBLE RX characteristic con 1 16[0m
+[0;32mI (176679) chip[EM]: >>> [E:47302r S:51943 M:210643995] (S) Msg RX from 1:FFFFFFFB00000000 [1C73] to 0000000000000000 --- Type 0001:02 (IM:ReadRequest) (B:51)[0m
+[0;32mI (176698) chip[EM]: <<< [E:47302r S:51943 M:40039356] (S) Msg TX from 0000000000000000 to 1:FFFFFFFB00000000 [1C73] [BLE] --- Type 0001:05 (IM:ReportData) (B:75)[0m
+[0;32mI (176712) NimBLE: GATT procedure initiated: indicate; [0m
+[0;32mI (176713) NimBLE: att_handle=18[0m
+
+[0;32mI (176751) chip[DL]: Confirm received for CHIPoBLE TX characteristic indication (con 1) status= 14 [0m
+[0;32mI (176754) CHIP[DL]: Write request received for CHIPoBLE RX characteristic con 1 16[0m
+[0;32mI (176769) chip[EM]: >>> [E:47303r S:51943 M:210643996] (S) Msg RX from 1:FFFFFFFB00000000 [1C73] to 0000000000000000 --- Type 0001:02 (IM:ReadRequest) (B:51)[0m
+[0;32mI (176788) chip[EM]: <<< [E:47303r S:51943 M:40039357] (S) Msg TX from 0000000000000000 to 1:FFFFFFFB00000000 [1C73] [BLE] --- Type 0001:05 (IM:ReportData) (B:74)[0m
+[0;32mI (176802) NimBLE: GATT procedure initiated: indicate; [0m
+[0;32mI (176803) NimBLE: att_handle=18[0m
+
+[0;32mI (176841) chip[DL]: Confirm received for CHIPoBLE TX characteristic indication (con 1) status= 14 [0m
+[0;32mI (176844) CHIP[DL]: Write request received for CHIPoBLE RX characteristic con 1 16[0m
+[0;32mI (176859) chip[EM]: >>> [E:47304r S:51943 M:210643997] (S) Msg RX from 1:FFFFFFFB00000000 [1C73] to 0000000000000000 --- Type 0001:02 (IM:ReadRequest) (B:52)[0m
+[0;32mI (176878) chip[EM]: <<< [E:47304r S:51943 M:40039358] (S) Msg TX from 0000000000000000 to 1:FFFFFFFB00000000 [1C73] [BLE] --- Type 0001:05 (IM:ReportData) (B:67)[0m
+[0;32mI (176892) NimBLE: GATT procedure initiated: indicate; [0m
+[0;32mI (176893) NimBLE: att_handle=18[0m
+
+[0;32mI (176931) chip[DL]: Confirm received for CHIPoBLE TX characteristic indication (con 1) status= 14 [0m
+[0;32mI (176934) CHIP[DL]: Write request received for CHIPoBLE RX characteristic con 1 16[0m
+[0;32mI (176949) chip[EM]: >>> [E:47305r S:51943 M:210643998] (S) Msg RX from 1:FFFFFFFB00000000 [1C73] to 0000000000000000 --- Type 0001:02 (IM:ReadRequest) (B:51)[0m
+[0;32mI (176968) chip[EM]: <<< [E:47305r S:51943 M:40039359] (S) Msg TX from 0000000000000000 to 1:FFFFFFFB00000000 [1C73] [BLE] --- Type 0001:05 (IM:ReportData) (B:68)[0m
+[0;32mI (176982) NimBLE: GATT procedure initiated: indicate; [0m
+[0;32mI (176983) NimBLE: att_handle=18[0m
+
+[0;32mI (177021) chip[DL]: Confirm received for CHIPoBLE TX characteristic indication (con 1) status= 14 [0m
+[0;32mI (177292) CHIP[DL]: Write request received for CHIPoBLE RX characteristic con 1 16[0m
+[0;32mI (177296) chip[EM]: >>> [E:47306r S:51943 M:210643999] (S) Msg RX from 1:FFFFFFFB00000000 [1C73] to 0000000000000000 --- Type 0001:02 (IM:ReadRequest) (B:51)[0m
+[0;32mI (177315) chip[EM]: <<< [E:47306r S:51943 M:40039360] (S) Msg TX from 0000000000000000 to 1:FFFFFFFB00000000 [1C73] [BLE] --- Type 0001:05 (IM:ReportData) (B:66)[0m
+[0;32mI (177329) NimBLE: GATT procedure initiated: indicate; [0m
+[0;32mI (177330) NimBLE: att_handle=18[0m
+
+[0;32mI (177381) chip[DL]: Confirm received for CHIPoBLE TX characteristic indication (con 1) status= 14 [0m
+[0;32mI (177384) CHIP[DL]: Write request received for CHIPoBLE RX characteristic con 1 16[0m
+[0;32mI (177399) chip[EM]: >>> [E:47307r S:51943 M:210644000] (S) Msg RX from 1:FFFFFFFB00000000 [1C73] to 0000000000000000 --- Type 0001:0A (IM:TimedRequest) (B:39)[0m
+[0;32mI (177415) chip[EM]: <<< [E:47307r S:51943 M:40039361] (S) Msg TX from 0000000000000000 to 1:FFFFFFFB00000000 [1C73] [BLE] --- Type 0001:01 (IM:StatusResponse) (B:38)[0m
+[0;32mI (177429) NimBLE: GATT procedure initiated: indicate; [0m
+[0;32mI (177430) NimBLE: att_handle=18[0m
+
+[0;32mI (177501) chip[DL]: Confirm received for CHIPoBLE TX characteristic indication (con 1) status= 14 [0m
+[0;32mI (177532) CHIP[DL]: Write request received for CHIPoBLE RX characteristic con 1 16[0m
+[0;32mI (177536) chip[EM]: >>> [E:47307r S:51943 M:210644001] (S) Msg RX from 1:FFFFFFFB00000000 [1C73] to 0000000000000000 --- Type 0001:08 (IM:InvokeCommandRequest) (B:65)[0m
+[0;32mI (180035) NimBLE: GATT procedure initiated: indicate; [0m
+[0;32mI (180036) NimBLE: att_handle=18[0m
+
+[0;32mI (180111) chip[DL]: Confirm received for CHIPoBLE TX characteristic indication (con 1) status= 14 [0m
+[0;32mI (182371) chip[DL]: Posting ESPSystemEvent: Wifi Event with eventId : 1[0m
+[0;32mI (182373) chip[DL]: WIFI_EVENT_SCAN_DONE[0m
+[0;32mI (182379) chip[EM]: <<< [E:47307r S:51943 M:40039362] (S) Msg TX from 0000000000000000 to 1:FFFFFFFB00000000 [1C73] [BLE] --- Type 0001:09 (IM:InvokeCommandResponse) (B:356)[0m
+[0;32mI (182394) NimBLE: GATT procedure initiated: indicate; [0m
+[0;32mI (182395) NimBLE: att_handle=18[0m
+
+[0;32mI (182451) chip[DL]: Confirm received for CHIPoBLE TX characteristic indication (con 1) status= 14 [0m
+[0;32mI (182454) NimBLE: GATT procedure initiated: indicate; [0m
+[0;32mI (182455) NimBLE: att_handle=18[0m
+
+[0;32mI (182511) chip[DL]: Confirm received for CHIPoBLE TX characteristic indication (con 1) status= 14 [0m
+[0;32mI (182601) CHIP[DL]: Write request received for CHIPoBLE RX characteristic con 1 16[0m
+[0;32mI (183802) CHIP[DL]: Write request received for CHIPoBLE RX characteristic con 1 16[0m
+[0;32mI (183806) chip[EM]: >>> [E:47308r S:51943 M:210644002] (S) Msg RX from 1:FFFFFFFB00000000 [1C73] to 0000000000000000 --- Type 0001:0A (IM:TimedRequest) (B:39)[0m
+[0;32mI (183822) chip[EM]: <<< [E:47308r S:51943 M:40039363] (S) Msg TX from 0000000000000000 to 1:FFFFFFFB00000000 [1C73] [BLE] --- Type 0001:01 (IM:StatusResponse) (B:38)[0m
+[0;32mI (183836) NimBLE: GATT procedure initiated: indicate; [0m
+[0;32mI (183837) NimBLE: att_handle=18[0m
+
+[0;32mI (183891) chip[DL]: Confirm received for CHIPoBLE TX characteristic indication (con 1) status= 14 [0m
+[0;32mI (183894) CHIP[DL]: Write request received for CHIPoBLE RX characteristic con 1 16[0m
+[0;32mI (183909) chip[EM]: >>> [E:47308r S:51943 M:210644003] (S) Msg RX from 1:FFFFFFFB00000000 [1C73] to 0000000000000000 --- Type 0001:08 (IM:InvokeCommandRequest) (B:66)[0m
+[0;32mI (183925) chip[FS]: GeneralCommissioning: Received ArmFailSafe (270s)[0m
+[0;32mI (183929) chip[EM]: <<< [E:47308r S:51943 M:40039364] (S) Msg TX from 0000000000000000 to 1:FFFFFFFB00000000 [1C73] [BLE] --- Type 0001:09 (IM:InvokeCommandResponse) (B:66)[0m
+[0;32mI (183943) NimBLE: GATT procedure initiated: indicate; [0m
+[0;32mI (183944) NimBLE: att_handle=18[0m
+
+[0;32mI (183981) chip[DL]: Confirm received for CHIPoBLE TX characteristic indication (con 1) status= 14 [0m
+[0;32mI (184012) CHIP[DL]: Write request received for CHIPoBLE RX characteristic con 1 16[0m
+[0;32mI (184016) chip[EM]: >>> [E:47309r S:51943 M:210644004] (S) Msg RX from 1:FFFFFFFB00000000 [1C73] to 0000000000000000 --- Type 0001:02 (IM:ReadRequest) (B:51)[0m
+[0;32mI (184035) chip[EM]: <<< [E:47309r S:51943 M:40039365] (S) Msg TX from 0000000000000000 to 1:FFFFFFFB00000000 [1C73] [BLE] --- Type 0001:05 (IM:ReportData) (B:66)[0m
+[0;32mI (184050) NimBLE: GATT procedure initiated: indicate; [0m
+[0;32mI (184051) NimBLE: att_handle=18[0m
+
+[0;32mI (184101) chip[DL]: Confirm received for CHIPoBLE TX characteristic indication (con 1) status= 14 [0m
+[0;32mI (184104) CHIP[DL]: Write request received for CHIPoBLE RX characteristic con 1 16[0m
+[0;32mI (184119) chip[EM]: >>> [E:47310r S:51943 M:210644005] (S) Msg RX from 1:FFFFFFFB00000000 [1C73] to 0000000000000000 --- Type 0001:0A (IM:TimedRequest) (B:39)[0m
+[0;32mI (184135) chip[EM]: <<< [E:47310r S:51943 M:40039366] (S) Msg TX from 0000000000000000 to 1:FFFFFFFB00000000 [1C73] [BLE] --- Type 0001:01 (IM:StatusResponse) (B:38)[0m
+[0;32mI (184149) NimBLE: GATT procedure initiated: indicate; [0m
+[0;32mI (184150) NimBLE: att_handle=18[0m
+
+[0;32mI (184191) chip[DL]: Confirm received for CHIPoBLE TX characteristic indication (con 1) status= 14 [0m
+[0;32mI (184194) CHIP[DL]: Write request received for CHIPoBLE RX characteristic con 1 16[0m
+[0;32mI (184209) chip[EM]: >>> [E:47310r S:51943 M:210644006] (S) Msg RX from 1:FFFFFFFB00000000 [1C73] to 0000000000000000 --- Type 0001:08 (IM:InvokeCommandRequest) (B:88)[0m
+[0;32mI (184230) chip[EM]: <<< [E:47310r S:51943 M:40039367] (S) Msg TX from 0000000000000000 to 1:FFFFFFFB00000000 [1C73] [BLE] --- Type 0001:09 (IM:InvokeCommandResponse) (B:66)[0m
+[0;32mI (184245) NimBLE: GATT procedure initiated: indicate; [0m
+[0;32mI (184246) NimBLE: att_handle=18[0m
+
+[0;32mI (184281) chip[DL]: Confirm received for CHIPoBLE TX characteristic indication (con 1) status= 14 [0m
+[0;32mI (184284) CHIP[DL]: Write request received for CHIPoBLE RX characteristic con 1 16[0m
+[0;32mI (184299) chip[EM]: >>> [E:47311r S:51943 M:210644007] (S) Msg RX from 1:FFFFFFFB00000000 [1C73] to 0000000000000000 --- Type 0001:02 (IM:ReadRequest) (B:51)[0m
+[0;33mW (184317) wifi:Haven't to connect to a suitable AP now![0m
+[0;32mI (184321) chip[EM]: <<< [E:47311r S:51943 M:40039368] (S) Msg TX from 0000000000000000 to 1:FFFFFFFB00000000 [1C73] [BLE] --- Type 0001:05 (IM:ReportData) (B:82)[0m
+[0;32mI (184335) NimBLE: GATT procedure initiated: indicate; [0m
+[0;32mI (184336) NimBLE: att_handle=18[0m
+
+[0;32mI (184371) chip[DL]: Confirm received for CHIPoBLE TX characteristic indication (con 1) status= 14 [0m
+[0;32mI (184374) CHIP[DL]: Write request received for CHIPoBLE RX characteristic con 1 16[0m
+[0;32mI (184389) chip[EM]: >>> [E:47312r S:51943 M:210644008] (S) Msg RX from 1:FFFFFFFB00000000 [1C73] to 0000000000000000 --- Type 0001:02 (IM:ReadRequest) (B:51)[0m
+[0;32mI (184408) chip[EM]: <<< [E:47312r S:51943 M:40039369] (S) Msg TX from 0000000000000000 to 1:FFFFFFFB00000000 [1C73] [BLE] --- Type 0001:05 (IM:ReportData) (B:66)[0m
+[0;32mI (184422) NimBLE: GATT procedure initiated: indicate; [0m
+[0;32mI (184423) NimBLE: att_handle=18[0m
+
+[0;32mI (184491) chip[DL]: Confirm received for CHIPoBLE TX characteristic indication (con 1) status= 14 [0m
+[0;32mI (184494) CHIP[DL]: Write request received for CHIPoBLE RX characteristic con 1 16[0m
+[0;32mI (184509) chip[EM]: >>> [E:47313r S:51943 M:210644009] (S) Msg RX from 1:FFFFFFFB00000000 [1C73] to 0000000000000000 --- Type 0001:0A (IM:TimedRequest) (B:39)[0m
+[0;32mI (184525) chip[EM]: <<< [E:47313r S:51943 M:40039370] (S) Msg TX from 0000000000000000 to 1:FFFFFFFB00000000 [1C73] [BLE] --- Type 0001:01 (IM:StatusResponse) (B:38)[0m
+[0;32mI (184539) NimBLE: GATT procedure initiated: indicate; [0m
+[0;32mI (184540) NimBLE: att_handle=18[0m
+
+[0;32mI (184581) chip[DL]: Confirm received for CHIPoBLE TX characteristic indication (con 1) status= 14 [0m
+[0;32mI (184584) CHIP[DL]: Write request received for CHIPoBLE RX characteristic con 1 16[0m
+[0;32mI (184599) chip[EM]: >>> [E:47313r S:51943 M:210644010] (S) Msg RX from 1:FFFFFFFB00000000 [1C73] to 0000000000000000 --- Type 0001:08 (IM:InvokeCommandRequest) (B:74)[0m
+[0;32mI (184616) chip[NP]: ESP NetworkCommissioningDelegate: SSID: PLEPLelle[0m
+[0;33mW (184618) wifi:Haven't to connect to a suitable AP now![0m
+[0;32mI (184619) chip[DL]: WiFi station mode change: Enabled -> Disabled[0m
+[0;33mW (184632) wifi:Password length matches WPA2 standards, authmode threshold changes from OPEN to WPA2[0m
+[0;32mI (184651) chip[DL]: WiFi station mode change: Disabled -> Enabled[0m
+[0;33mW (184653) wifi:Haven't to connect to a suitable AP now![0m
+[0;32mI (184654) chip[DL]: Attempting to connect WiFi station interface[0m
+[0;32mI (184668) chip[DL]: WiFi station state change: NotConnected -> Connecting[0m
+[0;33mW (184670) wifi:Haven't to connect to a suitable AP now![0m
+[1;31mE (184671) chip[DL]: Failed to get configured network when updating network status: Error ESP32:0x0500300F[0m
+[0;32mI (184684) chip[DL]: Done driving station state, nothing else to do...[0m
+[0;33mW (184686) wifi:Haven't to connect to a suitable AP now![0m
+[0;32mI (184698) chip[DL]: Attempting to connect WiFi station interface[0m
+[1;31mE (184699) wifi:sta is connecting, return error[0m
+[1;31mE (184700) chip[DL]: esp_wifi_connect() failed: ESP_ERR_WIFI_CONN[0m
+[0;32mI (187099) NimBLE: GATT procedure initiated: indicate; [0m
+[0;32mI (187100) NimBLE: att_handle=18[0m
+
+[0;32mI (187163) wifi:new:<11,0>, old:<1,0>, ap:<255,255>, sta:<11,0>, prof:1, snd_ch_cfg:0x0[0m
+[0;32mI (187165) wifi:state: init -> auth (0xb0)[0m
+[0;32mI (187169) chip[DL]: Posting ESPSystemEvent: Wifi Event with eventId : 43[0m
+[0;32mI (187182) wifi:state: auth -> assoc (0x0)[0m
+[0;32mI (187192) chip[DL]: Confirm received for CHIPoBLE TX characteristic indication (con 1) status= 14 [0m
+[0;32mI (187195) wifi:state: assoc -> run (0x10)[0m
+[0;32mI (187340) wifi:connected with PLEPLelle, aid = 10, channel 11, BW20, bssid = 3c:52:a1:b4:86:9c[0m
+[0;32mI (187342) wifi:security: WPA2-PSK, phy: bgn, rssi: -53, cipher(pairwise:0x3, group:0x3), pmf:0[0m
+[0;32mI (187361) wifi:pm start, type: 1[0m
+
+[0;32mI (187362) wifi:dp: 1, bi: 102400, li: 3, scale listen interval from 307200 us to 307200 us[0m
+[0;32mI (187364) wifi:set rx beacon pti, rx_bcn_pti: 14, bcn_timeout: 25000, mt_pti: 14, mt_time: 10000[0m
+[0;32mI (187378) chip[DL]: Posting ESPSystemEvent: Wifi Event with eventId : 4[0m
+[0;32mI (187381) chip[DL]: WIFI_EVENT_STA_CONNECTED[0m
+[0;32mI (187381) chip[DL]: I (187381) chip[DL]: Posting ESPSystemEvent: IP Event with eventId : 9WiFi station state change: Connecting -> Connecting_Succeeded[0m
+[0;32mI (187389) wifi:<ba-add>idx:0 (ifx:0, 3c:52:a1:b4:86:9c), tid:0, ssn:3, winSize:64[0m
+
+[0;32mI (187410) chip[DL]: WiFi station state change: Connecting_Succeeded -> Connected[0m
+[0;32mI (187412) chip[DL]: WiFi station interface connected[0m
+[0;32mI (187414) wifi:AP's beacon interval = 102400 us, DTIM period = 1[0m
+[0;32mI (187428) chip[EM]: <<< [E:47313r S:51943 M:40039371] (S) Msg TX from 0000000000000000 to 1:FFFFFFFB00000000 [1C73] [BLE] --- Type 0001:09 (IM:InvokeCommandResponse) (B:65)[0m
+[0;32mI (187443) NimBLE: GATT procedure initiated: indicate; [0m
+[0;32mI (187444) NimBLE: att_handle=18[0m
+
+[0;32mI (187446) chip[DL]: Done driving station state, nothing else to do...[0m
+[0;32mI (187459) chip[DIS]: Advertise operational node 1F8C7BE9AEC61C73-B5CDC016A244EA05[0m
+[0;32mI (187463) chip[SVR]: Operational advertising enabled[0m
+[0;32mI (187464) chip[DL]: Updating advertising data[0m
+[0;32mI (187492) chip[DL]: Confirm received for CHIPoBLE TX characteristic indication (con 1) status= 14 [0m
+[0;32mI (188944) esp_netif_handlers: sta ip: 192.168.1.111, mask: 255.255.255.0, gw: 192.168.1.1[0m
+[0;32mI (188947) chip[DL]: Posting ESPSystemEvent: IP Event with eventId : 0[0m
+[0;32mI (188959) chip[DL]: IP_EVENT_STA_GOT_IP[0m
+[0;32mI (188961) chip[DL]: IPv4 address changed on WiFi station interface: 192.168.1.111/255.255.255.0 gateway 192.168.1.1[0m
+[0;32mI (188963) chip[DL]: IPv4 Internet connectivity ESTABLISHED[0m
+[0;32mI (188976) chip[DIS]: Updating services using commissioning mode 0[0m
+[0;32mI (188978) chip[DIS]: Advertise operational node 1F8C7BE9AEC61C73-B5CDC016A244EA05[0m
+[0;32mI (189387) chip[DL]: Posting ESPSystemEvent: IP Event with eventId : 3[0m
+[0;32mI (189389) chip[DL]: IP_EVENT_GOT_IP6[0m
+[0;32mI (189390) chip[DL]: IPv6 addr available. Ready on WIFI_STA_DEF interface: fe80:0000:0000:0000:1edb:d4ff:fe46:ec98[0m
+[0;32mI (189404) chip[DIS]: Updating services using commissioning mode 0[0m
+[0;32mI (189406) chip[DIS]: Advertise operational node 1F8C7BE9AEC61C73-B5CDC016A244EA05[0m
+[0;32mI (189652) CHIP[DL]: Write request received for CHIPoBLE RX characteristic con 1 16[0m
+[0;32mI (192155) NimBLE: GATT procedure initiated: indicate; [0m
+[0;32mI (192156) NimBLE: att_handle=18[0m
+
+[0;32mI (192202) chip[DL]: Confirm received for CHIPoBLE TX characteristic indication (con 1) status= 14 [0m
+[0;32mI (192387) chip[DL]: Posting ESPSystemEvent: IP Event with eventId : 3[0m
+[0;32mI (192388) chip[DL]: I (192388) chip[DL]: IP_EVENT_GOT_IP6Posting ESPSystemEvent: IP Event with eventId : 3[0m
+
+[0;32mI (192401) chip[DL]: IPv6 addr available. Ready on WIFI_STA_DEF interface: 2a00:1110:0221:c112:1edb:d4ff:fe46:ec98[0m
+[0;32mI (192403) chip[DL]: IPv6 Internet connectivity ESTABLISHED[0m
+[0;32mI (192416) chip[DL]: IP_EVENT_GOT_IP6[0m
+[0;32mI (192417) chip[DL]: IPv6 addr available. Ready on WIFI_STA_DEF interface: fd3a:9f33:2767:a1e3:1edb:d4ff:fe46:ec98[0m
+[0;32mI (192430) chip[DIS]: Updating services using commissioning mode 0[0m
+[0;32mI (192434) chip[DIS]: Advertise operational node 1F8C7BE9AEC61C73-B5CDC016A244EA05[0m
+[0;32mI (192440) chip[DIS]: Updating services using commissioning mode 0[0m
+[0;32mI (192443) chip[DIS]: Advertise operational node 1F8C7BE9AEC61C73-B5CDC016A244EA05[0m
+[0;32mI (193701) chip[EM]: >>> [E:26667r S:0 M:79250575] (U) Msg RX from 0:38D415A254D486A5 [0000] to 0000000000000000 --- Type 0000:30 (SecureChannel:CASE_Sigma1) (B:196)[0m
+[0;32mI (193716) chip[IN]: CASE Server received Sigma1 message . Starting handshake. EC 0x3fcaad38[0m
+[0;32mI (193718) chip[EM]: <<< [E:26667r S:0 M:188520009 (Ack:79250575)] (U) Msg TX from 0000000000000000 to 0:38D415A254D486A5 [0000] [UDP:[fe80::27d:3bff:fef6:7fdc%st1]:36559] --- Type 0000:10 (SecureChannel:StandaloneAck) (B:26)[0m
+[0;32mI (193734) chip[SC]: Received Sigma1 msg[0m
+[0;32mI (193753) chip[SC]: CASE matched destination ID: fabricIndex 1, NodeID 0xB5CDC016A244EA05[0m
+[0;32mI (194404) chip[EM]: <<< [E:26667r S:0 M:188520010 (Ack:79250575)] (U) Msg TX from 0000000000000000 to 0:38D415A254D486A5 [0000] [UDP:[fe80::27d:3bff:fef6:7fdc%st1]:36559] --- Type 0000:31 (SecureChannel:CASE_Sigma2) (B:809)[0m
+[0;32mI (194420) chip[EM]: ??1 [E:26667r S:0 M:188520010] (U) Msg Retransmission to 0:0000000000000000 scheduled for 384ms from now [State:Active II:500 AI:300 AT:4000][0m
+[0;32mI (194435) chip[SC]: Sent Sigma2 msg[0m
+[1;31mE (194435) chip[DL]: Long dispatch time: 737 ms, for event type 3[0m
+[0;32mI (194482) chip[EM]: >>> [E:26667r S:0 M:79250576 (Ack:188520010)] (U) Msg RX from 0:38D415A254D486A5 [0000] to 0000000000000000 --- Type 0000:10 (SecureChannel:StandaloneAck) (B:26)[0m
+[0;32mI (194498) chip[EM]: >>> [E:26667r S:0 M:79250577 (Ack:188520010)] (U) Msg RX from 0:38D415A254D486A5 [0000] to 0000000000000000 --- Type 0000:32 (SecureChannel:CASE_Sigma3) (B:656)[0m
+[0;32mI (194513) chip[EM]: <<< [E:26667r S:0 M:188520011 (Ack:79250577)] (U) Msg TX from 0000000000000000 to 0:38D415A254D486A5 [0000] [UDP:[fe80::27d:3bff:fef6:7fdc%st1]:36559] --- Type 0000:10 (SecureChannel:StandaloneAck) (B:26)[0m
+[0;32mI (194529) chip[SC]: Received Sigma3 msg[0m
+[1;31mE (194534) chip[SC]: The device does not support GetClock_RealTimeMS() API: 6c.  Falling back to Last Known Good UTC Time[0m
+[0;32mI (194692) CHIP[DL]: Write request received for CHIPoBLE RX characteristic con 1 16[0m
+T 193773 509 1 HEALTH 000 1 TIMEOUT
+[1;31mE (195921) chip[DL]: Long dispatch time: 1373 ms, for event type 2[0m
+[0;32mI (195931) chip[EM]: <<< [E:26667r S:0 M:188520012 (Ack:79250577)] (U) Msg TX from 0000000000000000 to 0:38D415A254D486A5 [0000] [UDP:[fe80::27d:3bff:fef6:7fdc%st1]:36559] --- Type 0000:40 (SecureChannel:StatusReport) (B:34)[0m
+[0;32mI (195947) chip[EM]: ??1 [E:26667r S:0 M:188520012] (U) Msg Retransmission to 0:0000000000000000 scheduled for 344ms from now [State:Active II:500 AI:300 AT:4000][0m
+[0;32mI (195964) chip[SC]: SecureSession[0x3fca93f8, LSID:51944]: State change 'kEstablishing' --> 'kActive'[0m
+[0;32mI (195966) chip[IN]: CASE Session established to peer: <88379890035E266C, 1>[0m
+[0;32mI (196014) chip[EM]: >>> [E:26667r S:0 M:79250578 (Ack:188520012)] (U) Msg RX from 0:38D415A254D486A5 [0000] to 0000000000000000 --- Type 0000:10 (SecureChannel:StandaloneAck) (B:26)[0m
+[0;32mI (196031) chip[EM]: >>> [E:26668r S:51944 M:244252474] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0001:03 (IM:SubscribeRequest) (B:59)[0m
+[0;32mI (196051) chip[DMG]: Final negotiated min/max parameters: Min = 2s, Max = 30s[0m
+[0;32mI (196064) chip[EM]: <<< [E:26668r S:51944 M:50317985 (Ack:244252474)] (S) Msg TX from B5CDC016A244EA05 to 1:88379890035E266C [1C73] [UDP:[fe80::27d:3bff:fef6:7fdc%st1]:36559] --- Type 0001:05 (IM:ReportData) (B:75)[0m
+[0;32mI (196080) chip[EM]: ??1 [E:26668r S:51944 M:50317985] (S) Msg Retransmission to 1:88379890035E266C scheduled for 376ms from now [State:Active II:500 AI:300 AT:4000][0m
+[0;32mI (196225) chip[EM]: >>> [E:26668r S:51944 M:244252475 (Ack:50317985)] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0001:01 (IM:StatusResponse) (B:42)[0m
+[0;32mI (196239) chip[IM]: Received status response, status is 0x00[0m
+[0;32mI (196243) chip[EM]: <<< [E:26668r S:51944 M:50317986 (Ack:244252475)] (S) Msg TX from B5CDC016A244EA05 to 1:88379890035E266C [1C73] [UDP:[fe80::27d:3bff:fef6:7fdc%st1]:36559] --- Type 0001:04 (IM:SubscribeResponse) (B:48)[0m
+[0;32mI (196259) chip[EM]: ??1 [E:26668r S:51944 M:50317986] (S) Msg Retransmission to 1:88379890035E266C scheduled for 407ms from now [State:Active II:500 AI:300 AT:4000][0m
+[0;32mI (196273) chip[DMG]: Registered a ReadHandler that will schedule a report between system Timestamp: 0x0000000000030168 and system Timestamp 0x0000000000036EC8.[0m
+[0;32mI (196430) chip[EM]: >>> [E:26668r S:51944 M:244252476 (Ack:50317986)] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0000:10 (SecureChannel:StandaloneAck) (B:34)[0m
+[0;32mI (196447) chip[EM]: >>> [E:26669r S:51944 M:244252477] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0001:02 (IM:ReadRequest) (B:49)[0m
+[0;32mI (196465) chip[EM]: <<< [E:26669r S:51944 M:50317987 (Ack:244252477)] (S) Msg TX from B5CDC016A244EA05 to 1:88379890035E266C [1C73] [UDP:[fe80::27d:3bff:fef6:7fdc%st1]:36559] --- Type 0001:05 (IM:ReportData) (B:41)[0m
+[0;32mI (196481) chip[EM]: ??1 [E:26669r S:51944 M:50317987] (S) Msg Retransmission to 1:88379890035E266C scheduled for 383ms from now [State:Active II:500 AI:300 AT:4000][0m
+[0;32mI (196629) chip[EM]: >>> [E:26669r S:51944 M:244252478 (Ack:50317987)] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0000:10 (SecureChannel:StandaloneAck) (B:34)[0m
+[0;32mI (196646) chip[EM]: >>> [E:26670r S:51944 M:244252479] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0001:08 (IM:InvokeCommandRequest) (B:62)[0m
+[0;32mI (196662) chip[FS]: GeneralCommissioning: Received CommissioningComplete[0m
+[0;32mI (196667) chip[FP]: Metadata for Fabric 0x1 persisted to storage.[0m
+[0;32mI (196679) chip[TS]: Committing Last Known Good Time to storage: 2026-11-28T16:42:50[0m
+[0;32mI (196685) chip[ZCL]: OpCreds: Fabric index 0x1 was committed to storage. Compressed Fabric Id 0x1F8C7BE9AEC61C73, FabricId 45D41E5334B81DCC, NodeId B5CDC016A244EA05, VendorId 0x110A[0m
+[0;32mI (196701) chip[FS]: GeneralCommissioning: Successfully committed pending fabric data[0m
+[0;32mI (196703) chip[FS]: Fail-safe cleanly disarmed[0m
+[0;32mI (196706) chip[EM]: <<< [E:26670r S:51944 M:50317988 (Ack:244252479)] (S) Msg TX from B5CDC016A244EA05 to 1:88379890035E266C [1C73] [UDP:[fe80::27d:3bff:fef6:7fdc%st1]:36559] --- Type 0001:09 (IM:InvokeCommandResponse) (B:73)[0m
+[0;32mI (196734) chip[EM]: ??1 [E:26670r S:51944 M:50317988] (S) Msg Retransmission to 1:88379890035E266C scheduled for 370ms from now [State:Active II:500 AI:300 AT:4000][0m
+[0;32mI (196749) chip[SVR]: Commissioning completed successfully[0m
+[0;32mI (196750) chip[DIS]: Updating services using commissioning mode 0[0m
+[0;32mI (196754) chip[DIS]: Advertise operational node 1F8C7BE9AEC61C73-B5CDC016A244EA05[0m
+[0;32mI (196769) chip[SC]: SecureSession[0x3fca9320, LSID:51943]: State change 'kActive' --> 'kPendingEviction'[0m
+[0;32mI (196771) chip[BLE]: Releasing end point's BLE connection back to application.[0m
+[0;32mI (196784) chip[DL]: Closing BLE GATT connection (con 1)[0m
+[0;32mI (196785) NimBLE: GAP procedure initiated: terminate connection; conn_handle=1 hci_reason=19[0m
+
+[0;32mI (196801) esp_matter_core: Commissioning Complete[0m
+[0;32mI (196803) NimBLE: GAP procedure initiated: stop advertising.[0m
+
+[0;32mI (196823) chip[DL]: Write request/command received for CHIPoBLE TX CCCD characteristic (con 1 ) indicate = 0[0m
+[0;32mI (196825) chip[DL]: CHIPoBLE unsubscribe received[0m
+[0;32mI (196837) chip[DL]: BLE GAP connection terminated (con 1 reason 0x216)[0m
+[0;32mI (196842) chip[DL]: BLE deinit successful and memory reclaimed[0m
+[0;32mI (196844) esp_matter_core: BLE Disconnected[0m
+[0;32mI (197043) chip[EM]: >>> [E:26670r S:51944 M:244252480 (Ack:50317988)] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0000:10 (SecureChannel:StandaloneAck) (B:34)[0m
+[0;32mI (197059) chip[EM]: >>> [E:26671r S:51944 M:244252481] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0001:02 (IM:ReadRequest) (B:49)[0m
+[0;32mI (197078) chip[EM]: <<< [E:26671r S:51944 M:50317989 (Ack:244252481)] (S) Msg TX from B5CDC016A244EA05 to 1:88379890035E266C [1C73] [UDP:[fe80::27d:3bff:fef6:7fdc%st1]:36559] --- Type 0001:05 (IM:ReportData) (B:71)[0m
+[0;32mI (197094) chip[EM]: ??1 [E:26671r S:51944 M:50317989] (S) Msg Retransmission to 1:88379890035E266C scheduled for 355ms from now [State:Active II:500 AI:300 AT:4000][0m
+[0;32mI (197250) chip[EM]: >>> [E:26671r S:51944 M:244252481] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0001:02 (IM:ReadRequest) (B:49)[0m
+[0;32mI (197266) chip[EM]: <<< [E:26671r S:51944 M:50317990 (Ack:244252481)] (S) Msg TX from B5CDC016A244EA05 to 1:88379890035E266C [1C73] [UDP:[fe80::27d:3bff:fef6:7fdc%st1]:36559] --- Type 0000:10 (SecureChannel:StandaloneAck) (B:34)[0m
+[0;32mI (197285) chip[EM]: >>> [E:26671r S:51944 M:244252482 (Ack:50317989)] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0000:10 (SecureChannel:StandaloneAck) (B:34)[0m
+[0;32mI (197301) chip[EM]: >>> [E:26672r S:51944 M:244252483] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0001:02 (IM:ReadRequest) (B:48)[0m
+[0;32mI (197329) chip[EM]: <<< [E:26672r S:51944 M:50317991 (Ack:244252483)] (S) Msg TX from B5CDC016A244EA05 to 1:88379890035E266C [1C73] [UDP:[fe80::27d:3bff:fef6:7fdc%st1]:36559] --- Type 0001:05 (IM:ReportData) (B:725)[0m
+[0;32mI (197347) chip[EM]: ??1 [E:26672r S:51944 M:50317991] (S) Msg Retransmission to 1:88379890035E266C scheduled for 394ms from now [State:Active II:500 AI:300 AT:4000][0m
+[0;32mI (197368) chip[EM]: >>> [E:26672r S:51944 M:244252484 (Ack:50317991)] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0000:10 (SecureChannel:StandaloneAck) (B:34)[0m
+[0;32mI (197384) chip[EM]: >>> [E:26673r S:51944 M:244252485] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0001:02 (IM:ReadRequest) (B:48)[0m
+[0;32mI (197405) chip[EM]: <<< [E:26673r S:51944 M:50317992 (Ack:244252485)] (S) Msg TX from B5CDC016A244EA05 to 1:88379890035E266C [1C73] [UDP:[fe80::27d:3bff:fef6:7fdc%st1]:36559] --- Type 0001:05 (IM:ReportData) (B:147)[0m
+[0;32mI (197421) chip[EM]: ??1 [E:26673r S:51944 M:50317992] (S) Msg Retransmission to 1:88379890035E266C scheduled for 336ms from now [State:Active II:500 AI:300 AT:4000][0m
+[0;32mI (197638) chip[EM]: >>> [E:26673r S:51944 M:244252486 (Ack:50317992)] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0000:10 (SecureChannel:StandaloneAck) (B:34)[0m
+[0;32mI (197655) chip[EM]: >>> [E:26674r S:51944 M:244252487] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0001:02 (IM:ReadRequest) (B:48)[0m
+[0;32mI (197675) chip[EM]: <<< [E:26674r S:51944 M:50317993 (Ack:244252487)] (S) Msg TX from B5CDC016A244EA05 to 1:88379890035E266C [1C73] [UDP:[fe80::27d:3bff:fef6:7fdc%st1]:36559] --- Type 0001:05 (IM:ReportData) (B:162)[0m
+[0;32mI (197691) chip[EM]: ??1 [E:26674r S:51944 M:50317993] (S) Msg Retransmission to 1:88379890035E266C scheduled for 377ms from now [State:Active II:500 AI:300 AT:4000][0m
+[0;32mI (197712) chip[EM]: >>> [E:26674r S:51944 M:244252488 (Ack:50317993)] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0000:10 (SecureChannel:StandaloneAck) (B:34)[0m
+[0;32mI (197729) chip[EM]: >>> [E:26675r S:51944 M:244252489] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0001:02 (IM:ReadRequest) (B:48)[0m
+[0;32mI (197749) chip[EM]: <<< [E:26675r S:51944 M:50317994 (Ack:244252489)] (S) Msg TX from B5CDC016A244EA05 to 1:88379890035E266C [1C73] [UDP:[fe80::27d:3bff:fef6:7fdc%st1]:36559] --- Type 0001:05 (IM:ReportData) (B:122)[0m
+[0;32mI (197765) chip[EM]: ??1 [E:26675r S:51944 M:50317994] (S) Msg Retransmission to 1:88379890035E266C scheduled for 336ms from now [State:Active II:500 AI:300 AT:4000][0m
+[0;32mI (197809) chip[EM]: >>> [E:26675r S:51944 M:244252490 (Ack:50317994)] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0000:10 (SecureChannel:StandaloneAck) (B:34)[0m
+[0;32mI (197825) chip[EM]: >>> [E:26676r S:51944 M:244252491] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0001:02 (IM:ReadRequest) (B:46)[0m
+[0;32mI (197852) chip[EM]: <<< [E:26676r S:51944 M:50317995 (Ack:244252491)] (S) Msg TX from B5CDC016A244EA05 to 1:88379890035E266C [1C73] [UDP:[fe80::27d:3bff:fef6:7fdc%st1]:36559] --- Type 0001:05 (IM:ReportData) (B:559)[0m
+[0;32mI (197869) chip[EM]: ??1 [E:26676r S:51944 M:50317995] (S) Msg Retransmission to 1:88379890035E266C scheduled for 360ms from now [State:Active II:500 AI:300 AT:4000][0m
+[0;32mI (197912) chip[EM]: >>> [E:26676r S:51944 M:244252492 (Ack:50317995)] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0000:10 (SecureChannel:StandaloneAck) (B:34)[0m
+[0;32mI (197928) chip[EM]: >>> [E:26677r S:51944 M:244252493] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0001:02 (IM:ReadRequest) (B:51)[0m
+[0;32mI (197947) chip[EM]: <<< [E:26677r S:51944 M:50317996 (Ack:244252493)] (S) Msg TX from B5CDC016A244EA05 to 1:88379890035E266C [1C73] [UDP:[fe80::27d:3bff:fef6:7fdc%st1]:36559] --- Type 0001:05 (IM:ReportData) (B:70)[0m
+[0;32mI (197964) chip[EM]: ??1 [E:26677r S:51944 M:50317996] (S) Msg Retransmission to 1:88379890035E266C scheduled for 400ms from now [State:Active II:500 AI:300 AT:4000][0m
+[0;32mI (198034) chip[EM]: >>> [E:26677r S:51944 M:244252494 (Ack:50317996)] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0000:10 (SecureChannel:StandaloneAck) (B:34)[0m
+[0;32mI (198050) chip[EM]: >>> [E:26678r S:51944 M:244252495] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0001:02 (IM:ReadRequest) (B:48)[0m
+[0;32mI (198070) chip[EM]: <<< [E:26678r S:51944 M:50317997 (Ack:244252495)] (S) Msg TX from B5CDC016A244EA05 to 1:88379890035E266C [1C73] [UDP:[fe80::27d:3bff:fef6:7fdc%st1]:36559] --- Type 0001:05 (IM:ReportData) (B:126)[0m
+[0;32mI (198086) chip[EM]: ??1 [E:26678r S:51944 M:50317997] (S) Msg Retransmission to 1:88379890035E266C scheduled for 330ms from now [State:Active II:500 AI:300 AT:4000][0m
+[0;32mI (198118) chip[EM]: >>> [E:26678r S:51944 M:244252496 (Ack:50317997)] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0000:10 (SecureChannel:StandaloneAck) (B:34)[0m
+[0;32mI (198134) chip[EM]: >>> [E:26679r S:51944 M:244252497] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0001:08 (IM:InvokeCommandRequest) (B:85)[0m
+[0;32mI (198150) chip[ZCL]: OpCreds: Received an UpdateFabricLabel command[0m
+[0;32mI (198155) chip[FP]: Metadata for Fabric 0x1 persisted to storage.[0m
+[0;32mI (198158) chip[EM]: <<< [E:26679r S:51944 M:50317998 (Ack:244252497)] (S) Msg TX from B5CDC016A244EA05 to 1:88379890035E266C [1C73] [UDP:[fe80::27d:3bff:fef6:7fdc%st1]:36559] --- Type 0001:09 (IM:InvokeCommandResponse) (B:73)[0m
+[0;32mI (198175) chip[EM]: ??1 [E:26679r S:51944 M:50317998] (S) Msg Retransmission to 1:88379890035E266C scheduled for 386ms from now [State:Active II:500 AI:300 AT:4000][0m
+[0;32mI (198220) chip[EM]: >>> [E:26679r S:51944 M:244252498 (Ack:50317998)] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0000:10 (SecureChannel:StandaloneAck) (B:34)[0m
+[0;32mI (198991) chip[EM]: >>> [E:26680r S:51944 M:244252499] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0001:06 (IM:WriteRequest) (B:78)[0m
+[0;32mI (199011) chip[EM]: <<< [E:26680r S:51944 M:50317999 (Ack:244252499)] (S) Msg TX from B5CDC016A244EA05 to 1:88379890035E266C [1C73] [UDP:[fe80::27d:3bff:fef6:7fdc%st1]:36559] --- Type 0001:07 (IM:WriteResponse) (B:62)[0m
+[0;32mI (199027) chip[EM]: ??1 [E:26680r S:51944 M:50317999] (S) Msg Retransmission to 1:88379890035E266C scheduled for 346ms from now [State:Active II:500 AI:300 AT:4000][0m
+[0;32mI (199044) chip[EM]: >>> [E:26681r S:51944 M:244252500] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0001:02 (IM:ReadRequest) (B:48)[0m
+[0;32mI (199061) chip[EM]: >>> [E:26682r S:51944 M:244252501] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0001:03 (IM:SubscribeRequest) (B:64)[0m
+[0;32mI (199076) chip[IM]: Deleting previous active subscription from NodeId: 88379890035E266C, FabricIndex: 1[0m
+[0;32mI (199084) chip[DMG]: Subscription id 0x14eadb2d from node <88379890035E266C, 1> torn down[0m
+[0;32mI (199098) chip[DMG]: Final negotiated min/max parameters: Min = 0s, Max = 30s[0m
+[0;32mI (199106) chip[EM]: >>> [E:26683r S:51944 M:244252502] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0001:02 (IM:ReadRequest) (B:51)[0m
+[0;32mI (199123) chip[EM]: >>> [E:26680r S:51944 M:244252503 (Ack:50317999)] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0000:10 (SecureChannel:StandaloneAck) (B:34)[0m
+[0;32mI (199142) chip[EM]: <<< [E:26682r S:51944 M:50318000 (Ack:244252501)] (S) Msg TX from B5CDC016A244EA05 to 1:88379890035E266C [1C73] [UDP:[fe80::27d:3bff:fef6:7fdc%st1]:36559] --- Type 0001:05 (IM:ReportData) (B:100)[0m
+[0;32mI (199158) chip[EM]: ??1 [E:26682r S:51944 M:50318000] (S) Msg Retransmission to 1:88379890035E266C scheduled for 400ms from now [State:Active II:500 AI:300 AT:4000][0m
+[0;32mI (199182) chip[EM]: <<< [E:26681r S:51944 M:50318001 (Ack:244252500)] (S) Msg TX from B5CDC016A244EA05 to 1:88379890035E266C [1C73] [UDP:[fe80::27d:3bff:fef6:7fdc%st1]:36559] --- Type 0001:05 (IM:ReportData) (B:455)[0m
+[0;32mI (199199) chip[EM]: ??1 [E:26681r S:51944 M:50318001] (S) Msg Retransmission to 1:88379890035E266C scheduled for 403ms from now [State:Active II:500 AI:300 AT:4000][0m
+[0;32mI (199222) chip[EM]: <<< [E:26683r S:51944 M:50318002 (Ack:244252502)] (S) Msg TX from B5CDC016A244EA05 to 1:88379890035E266C [1C73] [UDP:[fe80::27d:3bff:fef6:7fdc%st1]:36559] --- Type 0001:05 (IM:ReportData) (B:190)[0m
+[0;32mI (199238) chip[EM]: ??1 [E:26683r S:51944 M:50318002] (S) Msg Retransmission to 1:88379890035E266C scheduled for 352ms from now [State:Active II:500 AI:300 AT:4000][0m
+[0;32mI (199259) chip[EM]: >>> [E:26682r S:51944 M:244252504 (Ack:50318000)] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0001:01 (IM:StatusResponse) (B:42)[0m
+[0;32mI (199274) chip[IM]: Received status response, status is 0x00[0m
+[0;32mI (199277) chip[EM]: <<< [E:26682r S:51944 M:50318003 (Ack:244252504)] (S) Msg TX from B5CDC016A244EA05 to 1:88379890035E266C [1C73] [UDP:[fe80::27d:3bff:fef6:7fdc%st1]:36559] --- Type 0001:04 (IM:SubscribeResponse) (B:48)[0m
+[0;32mI (199293) chip[EM]: ??1 [E:26682r S:51944 M:50318003] (S) Msg Retransmission to 1:88379890035E266C scheduled for 402ms from now [State:Active II:500 AI:300 AT:4000][0m
+[0;32mI (199308) chip[DMG]: Registered a ReadHandler that will schedule a report between system Timestamp: 0x0000000000030573 and system Timestamp 0x0000000000037AA3.[0m
+[0;32mI (199324) chip[EM]: >>> [E:26681r S:51944 M:244252505 (Ack:50318001)] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0000:10 (SecureChannel:StandaloneAck) (B:34)[0m
+[0;32mI (199340) chip[EM]: >>> [E:26683r S:51944 M:244252506 (Ack:50318002)] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0000:10 (SecureChannel:StandaloneAck) (B:34)[0m
+[0;32mI (199357) chip[EM]: >>> [E:26684r S:51944 M:244252507] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0001:02 (IM:ReadRequest) (B:51)[0m
+[0;32mI (199374) chip[EM]: >>> [E:26682r S:51944 M:244252508 (Ack:50318003)] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0000:10 (SecureChannel:StandaloneAck) (B:34)[0m
+[0;32mI (199394) chip[EM]: <<< [E:26684r S:51944 M:50318004 (Ack:244252507)] (S) Msg TX from B5CDC016A244EA05 to 1:88379890035E266C [1C73] [UDP:[fe80::27d:3bff:fef6:7fdc%st1]:36559] --- Type 0001:05 (IM:ReportData) (B:70)[0m
+[0;32mI (199411) chip[EM]: ??1 [E:26684r S:51944 M:50318004] (S) Msg Retransmission to 1:88379890035E266C scheduled for 385ms from now [State:Active II:500 AI:300 AT:4000][0m
+[0;32mI (199456) chip[EM]: >>> [E:26684r S:51944 M:244252509 (Ack:50318004)] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0000:10 (SecureChannel:StandaloneAck) (B:34)[0m
+[0;32mI (199472) chip[EM]: >>> [E:26685r S:51944 M:244252510] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0001:02 (IM:ReadRequest) (B:49)[0m
+[0;32mI (199491) chip[EM]: <<< [E:26685r S:51944 M:50318005 (Ack:244252510)] (S) Msg TX from B5CDC016A244EA05 to 1:88379890035E266C [1C73] [UDP:[fe80::27d:3bff:fef6:7fdc%st1]:36559] --- Type 0001:05 (IM:ReportData) (B:71)[0m
+[0;32mI (199508) chip[EM]: ??1 [E:26685r S:51944 M:50318005] (S) Msg Retransmission to 1:88379890035E266C scheduled for 374ms from now [State:Active II:500 AI:300 AT:4000][0m
+[0;32mI (199529) chip[EM]: >>> [E:26685r S:51944 M:244252511 (Ack:50318005)] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0000:10 (SecureChannel:StandaloneAck) (B:34)[0m
+[0;32mI (199546) chip[EM]: >>> [E:26687r S:51944 M:244252512] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0001:02 (IM:ReadRequest) (B:48)[0m
+[0;32mI (199563) chip[EM]: >>> [E:26688r S:51944 M:244252513] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0001:02 (IM:ReadRequest) (B:86)[0m
+[0;32mI (199593) chip[EM]: <<< [E:26687r S:51944 M:50318006 (Ack:244252512)] (S) Msg TX from B5CDC016A244EA05 to 1:88379890035E266C [1C73] [UDP:[fe80::27d:3bff:fef6:7fdc%st1]:36559] --- Type 0001:05 (IM:ReportData) (B:742)[0m
+[0;32mI (199610) chip[EM]: ??1 [E:26687r S:51944 M:50318006] (S) Msg Retransmission to 1:88379890035E266C scheduled for 363ms from now [State:Active II:500 AI:300 AT:4000][0m
+[0;32mI (199636) chip[EM]: <<< [E:26688r S:51944 M:50318007 (Ack:244252513)] (S) Msg TX from B5CDC016A244EA05 to 1:88379890035E266C [1C73] [UDP:[fe80::27d:3bff:fef6:7fdc%st1]:36559] --- Type 0001:05 (IM:ReportData) (B:167)[0m
+[0;32mI (199654) chip[EM]: ??1 [E:26688r S:51944 M:50318007] (S) Msg Retransmission to 1:88379890035E266C scheduled for 409ms from now [State:Active II:500 AI:300 AT:4000][0m
+[0;32mI (199675) chip[EM]: >>> [E:26689r S:51944 M:244252514] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0001:03 (IM:SubscribeRequest) (B:77)[0m
+[0;32mI (199690) chip[IM]: Deleting previous active subscription from NodeId: 88379890035E266C, FabricIndex: 1[0m
+[0;32mI (199698) chip[DMG]: Subscription id 0x9c9df0fb from node <88379890035E266C, 1> torn down[0m
+[0;32mI (199712) chip[DMG]: Final negotiated min/max parameters: Min = 0s, Max = 30s[0m
+[0;32mI (199721) chip[EM]: >>> [E:26687r S:51944 M:244252515 (Ack:50318006)] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0000:10 (SecureChannel:StandaloneAck) (B:34)[0m
+[0;32mI (199737) chip[EM]: >>> [E:26692r S:51944 M:244252516] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0001:02 (IM:ReadRequest) (B:48)[0m
+[0;32mI (199754) chip[EM]: >>> [E:26688r S:51944 M:244252517 (Ack:50318007)] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0000:10 (SecureChannel:StandaloneAck) (B:34)[0m
+[0;32mI (199795) chip[EM]: <<< [E:26689r S:51944 M:50318008 (Ack:244252514)] (S) Msg TX from B5CDC016A244EA05 to 1:88379890035E266C [1C73] [UDP:[fe80::27d:3bff:fef6:7fdc%st1]:36559] --- Type 0001:05 (IM:ReportData) (B:1190)[0m
+[0;32mI (199811) chip[EM]: ??1 [E:26689r S:51944 M:50318008] (S) Msg Retransmission to 1:88379890035E266C scheduled for 404ms from now [State:Active II:500 AI:300 AT:4000][0m
+[0;32mI (199831) chip[EM]: <<< [E:26692r S:51944 M:50318009 (Ack:244252516)] (S) Msg TX from B5CDC016A244EA05 to 1:88379890035E266C [1C73] [UDP:[fe80::27d:3bff:fef6:7fdc%st1]:36559] --- Type 0001:05 (IM:ReportData) (B:147)[0m
+[0;32mI (199847) chip[EM]: ??1 [E:26692r S:51944 M:50318009] (S) Msg Retransmission to 1:88379890035E266C scheduled for 382ms from now [State:Active II:500 AI:300 AT:4000][0m
+[0;32mI (199869) chip[EM]: >>> [E:26693r S:51944 M:244252518] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0001:02 (IM:ReadRequest) (B:37)[0m
+[0;32mI (199885) chip[EM]: >>> [E:26689r S:51944 M:244252519 (Ack:50318008)] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0001:01 (IM:StatusResponse) (B:42)[0m
+[0;32mI (199900) chip[IM]: Received status response, status is 0x00[0m
+[0;32mI (199904) chip[EM]: >>> [E:26692r S:51944 M:244252520 (Ack:50318009)] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0000:10 (SecureChannel:StandaloneAck) (B:34)[0m
+[0;32mI (199925) chip[EM]: <<< [E:26689r S:51944 M:50318010 (Ack:244252519)] (S) Msg TX from B5CDC016A244EA05 to 1:88379890035E266C [1C73] [UDP:[fe80::27d:3bff:fef6:7fdc%st1]:36559] --- Type 0001:05 (IM:ReportData) (B:203)[0m
+[0;32mI (199941) chip[EM]: ??1 [E:26689r S:51944 M:50318010] (S) Msg Retransmission to 1:88379890035E266C scheduled for 389ms from now [State:Active II:500 AI:300 AT:4000][0m
+[0;32mI (199959) chip[EM]: <<< [E:26693r S:51944 M:50318011] (S) Msg TX from B5CDC016A244EA05 to 1:88379890035E266C [1C73] [UDP:[fe80::27d:3bff:fef6:7fdc%st1]:36559] --- Type 0001:05 (IM:ReportData) (B:37)[0m
+[0;32mI (199974) chip[EM]: ??1 [E:26693r S:51944 M:50318011] (S) Msg Retransmission to 1:88379890035E266C scheduled for 353ms from now [State:Active II:500 AI:300 AT:4000][0m
+[0;32mI (199995) chip[EM]: >>> [E:26689r S:51944 M:244252521 (Ack:50318010)] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0001:01 (IM:StatusResponse) (B:42)[0m
+[0;32mI (200010) chip[IM]: Received status response, status is 0x00[0m
+[0;32mI (200013) chip[EM]: <<< [E:26689r S:51944 M:50318012 (Ack:244252521)] (S) Msg TX from B5CDC016A244EA05 to 1:88379890035E266C [1C73] [UDP:[fe80::27d:3bff:fef6:7fdc%st1]:36559] --- Type 0001:04 (IM:SubscribeResponse) (B:48)[0m
+[0;32mI (200029) chip[EM]: ??1 [E:26689r S:51944 M:50318012] (S) Msg Retransmission to 1:88379890035E266C scheduled for 402ms from now [State:Active II:500 AI:300 AT:4000][0m
+[0;32mI (200044) chip[DMG]: Registered a ReadHandler that will schedule a report between system Timestamp: 0x0000000000030853 and system Timestamp 0x0000000000037D83.[0m
+[0;32mI (200060) chip[EM]: >>> [E:26693r S:51944 M:244252522 (Ack:50318011)] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0000:10 (SecureChannel:StandaloneAck) (B:34)[0m
+[0;32mI (200076) chip[EM]: >>> [E:26694r S:51944 M:244252523] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0001:02 (IM:ReadRequest) (B:48)[0m
+[0;32mI (200094) chip[EM]: >>> [E:26689r S:51944 M:244252524 (Ack:50318012)] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0000:10 (SecureChannel:StandaloneAck) (B:34)[0m
+[0;32mI (200115) chip[EM]: <<< [E:26694r S:51944 M:50318013 (Ack:244252523)] (S) Msg TX from B5CDC016A244EA05 to 1:88379890035E266C [1C73] [UDP:[fe80::27d:3bff:fef6:7fdc%st1]:36559] --- Type 0001:05 (IM:ReportData) (B:162)[0m
+[0;32mI (200131) chip[EM]: ??1 [E:26694r S:51944 M:50318013] (S) Msg Retransmission to 1:88379890035E266C scheduled for 345ms from now [State:Active II:500 AI:300 AT:4000][0m
+[0;32mI (200173) chip[EM]: >>> [E:26694r S:51944 M:244252525 (Ack:50318013)] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0000:10 (SecureChannel:StandaloneAck) (B:34)[0m
+[0;32mI (200199) chip[EM]: >>> [E:26695r S:51944 M:244252526] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0001:02 (IM:ReadRequest) (B:48)[0m
+[0;32mI (200219) chip[EM]: <<< [E:26695r S:51944 M:50318014 (Ack:244252526)] (S) Msg TX from B5CDC016A244EA05 to 1:88379890035E266C [1C73] [UDP:[fe80::27d:3bff:fef6:7fdc%st1]:36559] --- Type 0001:05 (IM:ReportData) (B:122)[0m
+[0;32mI (200235) chip[EM]: ??1 [E:26695r S:51944 M:50318014] (S) Msg Retransmission to 1:88379890035E266C scheduled for 376ms from now [State:Active II:500 AI:300 AT:4000][0m
+[0;32mI (200262) chip[EM]: >>> [E:26695r S:51944 M:244252527 (Ack:50318014)] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0000:10 (SecureChannel:StandaloneAck) (B:34)[0m
+[0;32mI (200281) chip[EM]: >>> [E:26696r S:51944 M:244252528] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0001:02 (IM:ReadRequest) (B:46)[0m
+[0;32mI (200308) chip[EM]: <<< [E:26696r S:51944 M:50318015 (Ack:244252528)] (S) Msg TX from B5CDC016A244EA05 to 1:88379890035E266C [1C73] [UDP:[fe80::27d:3bff:fef6:7fdc%st1]:36559] --- Type 0001:05 (IM:ReportData) (B:559)[0m
+[0;32mI (200325) chip[EM]: ??1 [E:26696r S:51944 M:50318015] (S) Msg Retransmission to 1:88379890035E266C scheduled for 357ms from now [State:Active II:500 AI:300 AT:4000][0m
+[0;32mI (200346) chip[EM]: >>> [E:26696r S:51944 M:244252529 (Ack:50318015)] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0000:10 (SecureChannel:StandaloneAck) (B:34)[0m
+[0;32mI (200485) chip[EM]: >>> [E:26697r S:51944 M:244252530] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0001:02 (IM:ReadRequest) (B:46)[0m
+[0;32mI (200512) chip[EM]: <<< [E:26697r S:51944 M:50318016 (Ack:244252530)] (S) Msg TX from B5CDC016A244EA05 to 1:88379890035E266C [1C73] [UDP:[fe80::27d:3bff:fef6:7fdc%st1]:36559] --- Type 0001:05 (IM:ReportData) (B:559)[0m
+[0;32mI (200529) chip[EM]: ??1 [E:26697r S:51944 M:50318016] (S) Msg Retransmission to 1:88379890035E266C scheduled for 330ms from now [State:Active II:500 AI:300 AT:4000][0m
+[0;32mI (200551) chip[EM]: >>> [E:26697r S:51944 M:244252531 (Ack:50318016)] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0000:10 (SecureChannel:StandaloneAck) (B:34)[0m
+[0;32mI (200567) chip[EM]: >>> [E:26698r S:51944 M:244252532] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0001:02 (IM:ReadRequest) (B:46)[0m
+[0;32mI (200598) chip[EM]: <<< [E:26698r S:51944 M:50318017 (Ack:244252532)] (S) Msg TX from B5CDC016A244EA05 to 1:88379890035E266C [1C73] [UDP:[fe80::27d:3bff:fef6:7fdc%st1]:36559] --- Type 0001:05 (IM:ReportData) (B:1040)[0m
+[0;32mI (200613) chip[EM]: ??1 [E:26698r S:51944 M:50318017] (S) Msg Retransmission to 1:88379890035E266C scheduled for 354ms from now [State:Active II:500 AI:300 AT:4000][0m
+[0;32mI (200689) chip[EM]: >>> [E:26698r S:51944 M:244252533 (Ack:50318017)] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0000:10 (SecureChannel:StandaloneAck) (B:34)[0m
+[0;32mI (200705) chip[EM]: >>> [E:26699r S:51944 M:244252534] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0001:02 (IM:ReadRequest) (B:46)[0m
+[0;32mI (200733) chip[EM]: <<< [E:26699r S:51944 M:50318018 (Ack:244252534)] (S) Msg TX from B5CDC016A244EA05 to 1:88379890035E266C [1C73] [UDP:[fe80::27d:3bff:fef6:7fdc%st1]:36559] --- Type 0001:05 (IM:ReportData) (B:651)[0m
+[0;32mI (200749) chip[EM]: ??1 [E:26699r S:51944 M:50318018] (S) Msg Retransmission to 1:88379890035E266C scheduled for 353ms from now [State:Active II:500 AI:300 AT:4000][0m
+[0;32mI (200791) chip[EM]: >>> [E:26699r S:51944 M:244252535 (Ack:50318018)] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0000:10 (SecureChannel:StandaloneAck) (B:34)[0m
+[0;32mI (200807) chip[EM]: >>> [E:26700r S:51944 M:244252536] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0001:02 (IM:ReadRequest) (B:46)[0m
+[0;32mI (200835) chip[EM]: <<< [E:26700r S:51944 M:50318019 (Ack:244252536)] (S) Msg TX from B5CDC016A244EA05 to 1:88379890035E266C [1C73] [UDP:[fe80::27d:3bff:fef6:7fdc%st1]:36559] --- Type 0001:05 (IM:ReportData) (B:605)[0m
+[0;32mI (200851) chip[EM]: ??1 [E:26700r S:51944 M:50318019] (S) Msg Retransmission to 1:88379890035E266C scheduled for 357ms from now [State:Active II:500 AI:300 AT:4000][0m
+[0;32mI (200894) chip[EM]: >>> [E:26700r S:51944 M:244252537 (Ack:50318019)] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0000:10 (SecureChannel:StandaloneAck) (B:34)[0m
+[0;32mI (200911) chip[EM]: >>> [E:26701r S:51944 M:244252538] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0001:02 (IM:ReadRequest) (B:51)[0m
+[0;32mI (200930) chip[EM]: <<< [E:26701r S:51944 M:50318020 (Ack:244252538)] (S) Msg TX from B5CDC016A244EA05 to 1:88379890035E266C [1C73] [UDP:[fe80::27d:3bff:fef6:7fdc%st1]:36559] --- Type 0001:05 (IM:ReportData) (B:87)[0m
+[0;32mI (200947) chip[EM]: ??1 [E:26701r S:51944 M:50318020] (S) Msg Retransmission to 1:88379890035E266C scheduled for 349ms from now [State:Active II:500 AI:300 AT:4000][0m
+[0;32mI (200996) chip[EM]: >>> [E:26701r S:51944 M:244252539 (Ack:50318020)] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0000:10 (SecureChannel:StandaloneAck) (B:34)[0m
+[0;32mI (201013) chip[EM]: >>> [E:26702r S:51944 M:244252540] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0001:02 (IM:ReadRequest) (B:48)[0m
+[0;32mI (201033) chip[EM]: <<< [E:26702r S:51944 M:50318021 (Ack:244252540)] (S) Msg TX from B5CDC016A244EA05 to 1:88379890035E266C [1C73] [UDP:[fe80::27d:3bff:fef6:7fdc%st1]:36559] --- Type 0001:05 (IM:ReportData) (B:126)[0m
+[0;32mI (201049) chip[EM]: ??1 [E:26702r S:51944 M:50318021] (S) Msg Retransmission to 1:88379890035E266C scheduled for 354ms from now [State:Active II:500 AI:300 AT:4000][0m
+[0;32mI (201100) chip[EM]: >>> [E:26702r S:51944 M:244252541 (Ack:50318021)] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0000:10 (SecureChannel:StandaloneAck) (B:34)[0m
+[0;32mI (204839) chip[EM]: >>> [E:26706r S:51944 M:244252542] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0001:02 (IM:ReadRequest) (B:37)[0m
+[0;32mI (204856) chip[EM]: <<< [E:26706r S:51944 M:50318022] (S) Msg TX from B5CDC016A244EA05 to 1:88379890035E266C [1C73] [UDP:[fe80::27d:3bff:fef6:7fdc%st1]:36559] --- Type 0001:05 (IM:ReportData) (B:37)[0m
+[0;32mI (204872) chip[EM]: ??1 [E:26706r S:51944 M:50318022] (S) Msg Retransmission to 1:88379890035E266C scheduled for 344ms from now [State:Active II:500 AI:300 AT:4000][0m
+[0;32mI (204893) chip[EM]: >>> [E:26706r S:51944 M:244252543 (Ack:50318022)] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0000:10 (SecureChannel:StandaloneAck) (B:34)[0m
+[0;32mI (208821) chip[EM]: >>> [E:26710r S:51944 M:244252544] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0001:02 (IM:ReadRequest) (B:37)[0m
+[0;32mI (208838) chip[EM]: <<< [E:26710r S:51944 M:50318023] (S) Msg TX from B5CDC016A244EA05 to 1:88379890035E266C [1C73] [UDP:[fe80::27d:3bff:fef6:7fdc%st1]:36559] --- Type 0001:05 (IM:ReportData) (B:37)[0m
+[0;32mI (208854) chip[EM]: ??1 [E:26710r S:51944 M:50318023] (S) Msg Retransmission to 1:88379890035E266C scheduled for 411ms from now [State:Active II:500 AI:300 AT:4000][0m
+[0;32mI (208875) chip[EM]: >>> [E:26710r S:51944 M:244252545 (Ack:50318023)] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0000:10 (SecureChannel:StandaloneAck) (B:34)[0m
+[0;32mI (214567) chip[EM]: >>> [E:26714r S:51944 M:244252546] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0001:02 (IM:ReadRequest) (B:37)[0m
+[0;32mI (214584) chip[EM]: <<< [E:26714r S:51944 M:50318024] (S) Msg TX from B5CDC016A244EA05 to 1:88379890035E266C [1C73] [UDP:[fe80::27d:3bff:fef6:7fdc%st1]:36559] --- Type 0001:05 (IM:ReportData) (B:37)[0m
+[0;32mI (214600) chip[EM]: ??1 [E:26714r S:51944 M:50318024] (S) Msg Retransmission to 1:88379890035E266C scheduled for 408ms from now [State:Active II:500 AI:300 AT:4000][0m
+[0;32mI (214621) chip[EM]: >>> [E:26714r S:51944 M:244252547 (Ack:50318024)] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0000:10 (SecureChannel:StandaloneAck) (B:34)[0m
+[0;32mI (219074) chip[EM]: >>> [E:26718r S:51944 M:244252548] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0001:02 (IM:ReadRequest) (B:37)[0m
+[0;32mI (219091) chip[EM]: <<< [E:26718r S:51944 M:50318025] (S) Msg TX from B5CDC016A244EA05 to 1:88379890035E266C [1C73] [UDP:[fe80::27d:3bff:fef6:7fdc%st1]:36559] --- Type 0001:05 (IM:ReportData) (B:37)[0m
+[0;32mI (219107) chip[EM]: ??1 [E:26718r S:51944 M:50318025] (S) Msg Retransmission to 1:88379890035E266C scheduled for 349ms from now [State:Active II:500 AI:300 AT:4000][0m
+[0;32mI (219128) chip[EM]: >>> [E:26718r S:51944 M:244252549 (Ack:50318025)] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0000:10 (SecureChannel:StandaloneAck) (B:34)[0m
+[0;32mI (225615) chip[EM]: >>> [E:26721r S:51944 M:244252550] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0001:02 (IM:ReadRequest) (B:37)[0m
+[0;32mI (225632) chip[EM]: <<< [E:26721r S:51944 M:50318026] (S) Msg TX from B5CDC016A244EA05 to 1:88379890035E266C [1C73] [UDP:[fe80::27d:3bff:fef6:7fdc%st1]:36559] --- Type 0001:05 (IM:ReportData) (B:37)[0m
+[0;32mI (225648) chip[EM]: ??1 [E:26721r S:51944 M:50318026] (S) Msg Retransmission to 1:88379890035E266C scheduled for 371ms from now [State:Active II:500 AI:300 AT:4000][0m
+[0;32mI (225682) chip[EM]: >>> [E:26721r S:51944 M:244252551 (Ack:50318026)] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0000:10 (SecureChannel:StandaloneAck) (B:34)[0m
+T 224282 509 1 HEALTH 000 1 TIMEOUT
+[0;32mI (230049) chip[EM]: <<< [E:56220i S:51944 M:50318027] (S) Msg TX from B5CDC016A244EA05 to 1:88379890035E266C [1C73] [UDP:[fe80::27d:3bff:fef6:7fdc%st1]:36559] --- Type 0001:05 (IM:ReportData) (B:41)[0m
+[0;32mI (230065) chip[EM]: ??1 [E:56220i S:51944 M:50318027] (S) Msg Retransmission to 1:88379890035E266C scheduled for 581ms from now [State:Idle II:500 AI:300 AT:4000][0m
+[0;32mI (230082) chip[EM]: >>> [E:56220i S:51944 M:244252552 (Ack:50318027)] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0001:01 (IM:StatusResponse) (B:42)[0m
+[0;32mI (230097) chip[IM]: Received status response, status is 0x00[0m
+[0;32mI (230100) chip[EM]: <<< [E:56220i S:51944 M:50318028 (Ack:244252552)] (S) Msg TX from B5CDC016A244EA05 to 1:88379890035E266C [1C73] [UDP:[fe80::27d:3bff:fef6:7fdc%st1]:36559] --- Type 0000:10 (SecureChannel:StandaloneAck) (B:34)[0m
+[0;32mI (234115) chip[EM]: >>> [E:26723r S:51944 M:244252553] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0001:06 (IM:WriteRequest) (B:63)[0m
+[0;33mW (234131) thermostat_ep: rejected external write to attribute 0x00000011[0m
+[0;32mI (234135) chip[EM]: <<< [E:26723r S:51944 M:50318029 (Ack:244252553)] (S) Msg TX from B5CDC016A244EA05 to 1:88379890035E266C [1C73] [UDP:[fe80::27d:3bff:fef6:7fdc%st1]:36559] --- Type 0001:07 (IM:WriteResponse) (B:63)[0m
+[0;32mI (234151) chip[EM]: ??1 [E:26723r S:51944 M:50318029] (S) Msg Retransmission to 1:88379890035E266C scheduled for 337ms from now [State:Active II:500 AI:300 AT:4000][0m
+[0;32mI (234168) chip[EM]: >>> [E:26723r S:51944 M:244252554 (Ack:50318029)] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0000:10 (SecureChannel:StandaloneAck) (B:34)[0m
+[0;32mI (235155) chip[EM]: >>> [E:26727r S:51944 M:244252555] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0001:02 (IM:ReadRequest) (B:37)[0m
+[0;32mI (235172) chip[EM]: <<< [E:26727r S:51944 M:50318030] (S) Msg TX from B5CDC016A244EA05 to 1:88379890035E266C [1C73] [UDP:[fe80::27d:3bff:fef6:7fdc%st1]:36559] --- Type 0001:05 (IM:ReportData) (B:37)[0m
+[0;32mI (235188) chip[EM]: ??1 [E:26727r S:51944 M:50318030] (S) Msg Retransmission to 1:88379890035E266C scheduled for 397ms from now [State:Active II:500 AI:300 AT:4000][0m
+[0;32mI (235208) chip[EM]: >>> [E:26727r S:51944 M:244252556 (Ack:50318030)] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0000:10 (SecureChannel:StandaloneAck) (B:34)[0m
+[0;32mI (235225) chip[EM]: >>> [E:26728r S:51944 M:244252557] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0001:06 (IM:WriteRequest) (B:63)[0m
+[0;33mW (235241) thermostat_ep: rejected external write to attribute 0x00000011[0m
+[0;32mI (235245) chip[EM]: <<< [E:26728r S:51944 M:50318031 (Ack:244252557)] (S) Msg TX from B5CDC016A244EA05 to 1:88379890035E266C [1C73] [UDP:[fe80::27d:3bff:fef6:7fdc%st1]:36559] --- Type 0001:07 (IM:WriteResponse) (B:63)[0m
+[0;32mI (235261) chip[EM]: ??1 [E:26728r S:51944 M:50318031] (S) Msg Retransmission to 1:88379890035E266C scheduled for 385ms from now [State:Active II:500 AI:300 AT:4000][0m
+[0;32mI (235278) chip[EM]: >>> [E:26728r S:51944 M:244252558 (Ack:50318031)] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0000:10 (SecureChannel:StandaloneAck) (B:34)[0m
+[0;32mI (239030) chip[EM]: >>> [E:26732r S:51944 M:244252559] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0001:02 (IM:ReadRequest) (B:37)[0m
+[0;32mI (239047) chip[EM]: <<< [E:26732r S:51944 M:50318032] (S) Msg TX from B5CDC016A244EA05 to 1:88379890035E266C [1C73] [UDP:[fe80::27d:3bff:fef6:7fdc%st1]:36559] --- Type 0001:05 (IM:ReportData) (B:37)[0m
+[0;32mI (239063) chip[EM]: ??1 [E:26732r S:51944 M:50318032] (S) Msg Retransmission to 1:88379890035E266C scheduled for 335ms from now [State:Active II:500 AI:300 AT:4000][0m
+[0;32mI (239085) chip[EM]: >>> [E:26732r S:51944 M:244252560 (Ack:50318032)] (S) Msg RX from 1:88379890035E266C [1C73] to B5CDC016A244EA05 --- Type 0000:10 (SecureChannel:StandaloneAck) (B:34)[0m
+
+
+Script done on 2026-11-28 17:44:04+01:00 [COMMAND_EXIT_CODE="0"]

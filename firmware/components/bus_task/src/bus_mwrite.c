@@ -2,6 +2,7 @@
  * (spec 021b). Runs in the bus_task task only. */
 
 #include "bus_mwrite.h"
+#include "bus_mwrite_gate.h"
 #include "log_out.h"
 #include "mb_link_write.h"
 
@@ -11,19 +12,21 @@ static struct {
     poll_sched_t *sched;
     reg_model_t *model;
     bus_mwrite_emit_fn emit;
-    bool tx_allowed;        /* write_guard_matter_may_transmit at the start of the current step */
+    mwrite_gate_t gate;
 } s_mw;
 
-/* The only FC06 call site. do_write has already recorded this frame's start in the guard when it calls us, so
- * the guard's spacing term can no longer be asked here: bus_mwrite_step asked it at the start of the same step
- * (tx_allowed). The live health check is repeated: no path leads to the bus while the bus is not ONLINE. */
+static ps_res_t tx_fc06(uint8_t addr, uint16_t reg, uint16_t value, uint8_t *exc)
+{
+    return bus_task_map_result(mb_link_write(addr, reg, value, exc));
+}
+
+/* The only FC06 call site. The decisions (step permission, health, own 15 s spacing) are in the gate; ctx is the
+ * step's ps_env_t, for the clock. */
 static ps_res_t link_write(void *ctx, uint8_t addr, uint16_t reg, uint16_t value, uint8_t *exc)
 {
-    (void)ctx;
-    if (!s_mw.tx_allowed || poll_sched_health(s_mw.sched) != PS_ONLINE) {
-        return PS_RES_ERROR;
-    }
-    return bus_task_map_result(mb_link_write(addr, reg, value, exc));
+    const ps_env_t *env = ctx;
+    return mwrite_gate_write(&s_mw.gate, poll_sched_health(s_mw.sched) == PS_ONLINE, env->clock(env->clock_ctx),
+                             tx_fc06, addr, reg, value, exc);
 }
 
 esp_err_t bus_mwrite_init(poll_sched_t *sched, reg_model_t *model, const mb_link_config_t *link,
@@ -51,8 +54,8 @@ bool bus_mwrite_emit_events(void)
 
 bool bus_mwrite_step(const ps_env_t *env, ps_txn_t *txn, int64_t *wait_until_ms)
 {
-    const wg_env_t wg_env = { .ps = *env, .write = link_write, .write_ctx = NULL };
-    s_mw.tx_allowed = write_guard_matter_may_transmit(&s_mw.guard, s_mw.sched, env->clock(env->clock_ctx));
+    const wg_env_t wg_env = { .ps = *env, .write = link_write, .write_ctx = (void *)env };
+    s_mw.gate.tx_allowed = write_guard_matter_may_transmit(&s_mw.guard, s_mw.sched, env->clock(env->clock_ctx));
     return write_guard_matter_step(&s_mw.guard, s_mw.sched, s_mw.model, &wg_env, txn, &s_mw.events, wait_until_ms);
 }
 
@@ -66,24 +69,14 @@ void bus_mwrite_intent(uint32_t target, uint32_t value, int64_t now_ms)
     bus_mwrite_emit_events();
 }
 
-static wgm_bus_event_t bus_event_of(wg_reason_t reason)
-{
-    switch (reason) {
-    case WG_DISARM_POLL_OFF: return WGM_BUS_POLL_OFF;
-    case WG_DISARM_SILENCE:  return WGM_BUS_SILENCE;
-    case WG_DISARM_ADDR:     return WGM_BUS_ADDR;
-    case WG_DISARM_LATCHED:  return WGM_BUS_LATCHED;
-    default:                 return WGM_BUS_LINK;   /* LINK, and the most conservative reading of any other reason */
-    }
-}
-
 void bus_mwrite_bus_event(wg_reason_t reason, int64_t now_ms)
 {
-    write_guard_matter_bus_event(&s_mw.guard, bus_event_of(reason), now_ms, &s_mw.events);
+    write_guard_matter_bus_event(&s_mw.guard, mwrite_bus_event_of(reason), now_ms, &s_mw.events);
     bus_mwrite_emit_events();
 }
 
 void bus_mwrite_get_status(int64_t now_ms, wgm_status_t *out)
 {
     write_guard_matter_get_status(&s_mw.guard, now_ms, out);
+    mwrite_mark_run_pending(&s_mw.guard.run, out);
 }

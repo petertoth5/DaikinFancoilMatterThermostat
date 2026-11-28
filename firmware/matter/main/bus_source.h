@@ -46,8 +46,9 @@ void bus_source_write_view(reg_model_t *model, ps_health_t *health, wgm_status_t
 /** Queues a write intent to bus_task; never blocks. ESP_ERR_TIMEOUT: the queue is full. */
 esp_err_t bus_source_intent(const wgm_intent_t *intent);
 
-/** The final-outcome counters of the three write targets, indexed by wgm_target_t (bridge_outcomes_fn_t). */
-void bus_source_outcomes(uint32_t outcome_seq[WGM_T_COUNT]);
+/** The final-outcome counters of the three write targets, indexed by wgm_target_t, and the mask (1u << target) of
+ * the targets with an intent queued or running (bridge_outcomes_fn_t). */
+void bus_source_outcomes(uint32_t outcome_seq[WGM_T_COUNT], uint32_t *pending_mask);
 #endif
 
 #ifdef __cplusplus

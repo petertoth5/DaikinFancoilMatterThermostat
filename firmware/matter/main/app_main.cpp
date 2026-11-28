@@ -117,7 +117,10 @@ esp_err_t attribute_cb(attribute::callback_type_t type, uint16_t endpoint_id, ui
 #if CONFIG_DMT_SOURCE_BUS
 #if CONFIG_DMT_MATTER_WRITE
 constexpr const char *kSourceLog = "dmt-matter source=bus writes=matter";
-void source_outcomes(uint32_t outcome_seq[BRIDGE_HOLD_GROUPS]) { bus_source_outcomes(outcome_seq); }
+void source_outcomes(uint32_t outcome_seq[BRIDGE_HOLD_GROUPS], uint32_t *pending_mask)
+{
+    bus_source_outcomes(outcome_seq, pending_mask);
+}
 constexpr bridge_outcomes_fn_t kOutcomes = source_outcomes;
 #else
 constexpr const char *kSourceLog = "dmt-matter source=bus writes=none";

@@ -102,12 +102,16 @@ esp_err_t bus_source_intent(const wgm_intent_t *intent)
     return bus_task_command(BT_CMD_MATTER_INTENT, (uint32_t)intent->target, intent->value);
 }
 
-void bus_source_outcomes(uint32_t outcome_seq[WGM_T_COUNT])
+void bus_source_outcomes(uint32_t outcome_seq[WGM_T_COUNT], uint32_t *pending_mask)
 {
+    *pending_mask = 0;
     xSemaphoreTake(s_snapshot_lock, portMAX_DELAY);
     bus_task_get_snapshot(&s_snapshot);
     for (int t = 0; t < WGM_T_COUNT; t++) {
         outcome_seq[t] = s_snapshot.matter_write.target[t].outcome_seq;
+        if (s_snapshot.matter_write.target[t].pending) {
+            *pending_mask |= 1u << t;
+        }
     }
     xSemaphoreGive(s_snapshot_lock);
 }

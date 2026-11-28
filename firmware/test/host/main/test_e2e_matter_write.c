@@ -10,6 +10,7 @@
 #include <string.h>
 #include "unity.h"
 #include "daikin_regs.h"
+#include "bus_mwrite_gate.h"
 #include "fake_slave.h"
 #include "poll_sched.h"
 #include "reg_model.h"
@@ -505,6 +506,8 @@ static const check_row_t k_check_rows[] = {
     { "sp stale 202", {{ REG_SPL, INIT_SPL, true }}, ONLINE_ST, PS_ONLINE, SP_IN(215), REJECT(WGM_REJ_STALE, REG_SPL, 0, 0) },
     { "sp stale 203", {{ REG_SPH, INIT_SPH, true }}, ONLINE_ST, PS_ONLINE, SP_IN(215), REJECT(WGM_REJ_STALE, REG_SPH, 0, 0) },
     { "sp stale 247", {{ REG_WEB, 0, true }}, ONLINE_ST, PS_ONLINE, SP_IN(215), REJECT(WGM_REJ_STALE, REG_WEB, 0, 0) },
+    { "mode stale 247", {{ REG_WEB, 0, true }}, ONLINE_ST, PS_ONLINE, MODE_IN(WGM_MODE_OFF), REJECT(WGM_REJ_STALE, REG_WEB, 0, 0) },
+    { "fan stale 247", {{ REG_WEB, 0, true }}, ONLINE_ST, PS_ONLINE, FAN_IN(WGM_FAN_LOW), REJECT(WGM_REJ_STALE, REG_WEB, 0, 0) },
     { "sp stale 245 ignored without bit 5", {{ REG_SPL_W, INIT_SPL_W, true }}, ONLINE_ST, PS_ONLINE, SP_IN(215), ACCEPT },
     { "sp stale 246 ignored without bit 5", {{ REG_SPH_W, INIT_SPH_W, true }}, ONLINE_ST, PS_ONLINE, SP_IN(215), ACCEPT },
     { "sp stale 245 with bit 5", {{ REG_WEB, WEB_FLAG(5) }, { REG_SPL_W, INIT_SPL_W, true }}, ONLINE_ST, PS_ONLINE,
@@ -1271,4 +1274,69 @@ TEST_CASE("e2e matter o: a pending intent expires after 60 s while polling is de
     expect_sequence(r, "");
     TEST_ASSERT_EQUAL_UINT32(0, fake_write_count(&r->fake));
     rig_finish(r);
+}
+
+/* ------------------------------------------------------------ the FC06 adapter gate in the policy loop */
+
+/* The production adapter shape: the step permission is taken like bus_mwrite_step does, the gate decides at the
+ * call. The gate's tx function has no context, so it reaches the fake through the static rig. */
+static mwrite_gate_t g_gate;
+
+static ps_res_t gate_tx(uint8_t addr, uint16_t reg, uint16_t value, uint8_t *exc)
+{
+    return fake_write(&g_rig.fake, addr, reg, value, exc);
+}
+
+static ps_res_t gated_write(void *ctx, uint8_t addr, uint16_t reg, uint16_t value, uint8_t *exc)
+{
+    mrig_t *r = ctx;
+    return mwrite_gate_write(&g_gate, true, r->clock_ms, gate_tx, addr, reg, value, exc);
+}
+
+static void gated_rig_ready(mrig_t *r)
+{
+    rig_ready(r);
+    g_gate = (mwrite_gate_t){0};
+    r->env.write = gated_write;
+    r->env.write_ctx = r;
+}
+
+static void gated_run_until_quiet(mrig_t *r)
+{
+    for (int i = 0; policy_busy(r); i++) {
+        TEST_ASSERT_LESS_THAN_INT(STEP_LIMIT, i);
+        ps_txn_t txn;
+        int64_t wait_ms;
+        g_gate.tx_allowed = write_guard_matter_may_transmit(&r->g, &r->sched, r->clock_ms);
+        if (!mstep(r, &txn, &wait_ms)) {
+            advance(r, wait_ms, INT64_MAX);
+        }
+    }
+}
+
+TEST_CASE("e2e matter g1: legitimate intents 15 s apart pass the adapter gate", "[e2e_matter]")
+{
+    mrig_t *r = &g_rig;
+    gated_rig_ready(r);
+    intent_ok(r, WGM_T_SP, 215);
+    intent_ok(r, WGM_T_FAN, WGM_FAN_LOW);
+    gated_run_until_quiet(r);
+    TEST_ASSERT_EQUAL_UINT32(2, fake_write_count(&r->fake));
+    TEST_ASSERT_EQUAL_UINT16(0, status(r).failures);
+    expect_line(r, 'W', "DONE 231 00d2 -> 00d7 hour 1 day 1");
+    rig_finish(r);
+}
+
+TEST_CASE("e2e matter g2: an adapter that refuses sends no FC06 and the policy counts a failure", "[e2e_matter]")
+{
+    mrig_t *r = &g_rig;
+    gated_rig_ready(r);
+    g_gate.have_tx = true;   /* the adapter believes it sent a frame a moment ago: its own spacing refuses */
+    g_gate.last_tx_ms = r->clock_ms;
+    intent_ok(r, WGM_T_SP, 215);
+    gated_run_until_quiet(r);
+    TEST_ASSERT_EQUAL_UINT32(0, fake_write_count(&r->fake));
+    TEST_ASSERT_EQUAL_UINT16(1, status(r).failures);
+    TEST_ASSERT_EQUAL_INT(WGM_OUT_FAILED, status(r).target[WGM_T_SP].last_outcome);
+    TEST_ASSERT_EQUAL_UINT16(INIT_SP, fake_raw(r, REG_SP));
 }

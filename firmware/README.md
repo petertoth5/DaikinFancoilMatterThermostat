@@ -150,8 +150,8 @@ and `bus_mwrite.c` (the one FC06 call site of a Matter image).
 Write path of the production image: PRE_UPDATE of EP1/EP2 (`matter_writes.cpp`, Matter context) -> inverse mapping ->
 `write_guard_matter_check` on a fresh snapshot -> `bus_task` command queue -> `bus_mwrite.c` (policy: 2 s debounce,
 FC06 at least 15 s apart, verify after settle, no resend, 60/h and 500/day caps, latch after 3 consecutive failures)
--> FC06. The attribute keeps the written value until the write's final outcome or 60 s, then the bridge pushes the bus
-value (`bridge_hold`). `mb poll off` stops all transmission, writes included. `mb status` of the production image adds
+-> FC06. The attribute keeps the written value until its target is idle and the write's final outcome is in (or 2 s after a
+write that bus_task dropped without an outcome; 150 s at most), then the bridge pushes the bus value (`bridge_hold`). `mb poll off` stops all transmission, writes included. `mb status` of the production image adds
 `write: matter, failures <k>/3[, latched], hour <n>/60, day <n>/500, pending <sp|mode|fan|none>, settling <yes|no>`.
 
 The `dmt>` console is created once (`dmt_console`). `map show` prints the EP1/EP2 mapping of a fresh snapshot and the

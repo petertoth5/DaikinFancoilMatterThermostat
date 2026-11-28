@@ -29,11 +29,12 @@ typedef esp_err_t (*bridge_update_fn_t)(uint32_t attribute_id, esp_matter_attr_v
 typedef esp_err_t (*bridge_fan_apply_fn_t)(const map_fan_t *fan);
 
 /* Fills the final-outcome counters of the Matter write targets, indexed by bridge_hold group (setpoints, SystemMode,
- * fan). Optional (nullptr in the read-only image); called from the bridge cycle in the Matter context. */
-typedef void (*bridge_outcomes_fn_t)(uint32_t outcome_seq[BRIDGE_HOLD_GROUPS]);
+ * fan), and the mask (1u << group) of the targets with a write queued or running. Optional (nullptr in the read-only image); called from the bridge cycle in the Matter context. */
+typedef void (*bridge_outcomes_fn_t)(uint32_t outcome_seq[BRIDGE_HOLD_GROUPS], uint32_t *pending_mask);
 
 /** Starts the republish hold of a group after an accepted external write (task 021b R1): the bridge does not push
- * the group until the outcome counter differs from outcome_seq or 60 s passed, then pushes it forcibly from the bus
+ * the group until its target is idle and the outcome counter differs from outcome_seq (or the bus side dropped the
+ * intent without an outcome: a short margin; 150 s backstop), then pushes it forcibly from the bus
  * mapping. Call in the Matter context only, after matter_bridge_start(). now_ms is the esp_timer ms clock. */
 void matter_bridge_hold(unsigned group, uint32_t outcome_seq, int64_t now_ms);
 

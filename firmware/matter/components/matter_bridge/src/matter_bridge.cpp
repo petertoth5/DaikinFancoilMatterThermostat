@@ -190,10 +190,11 @@ void run_cycle(intptr_t)
     int64_t now_ms = 0;
     b.get_snapshot(&b.snapshot, &now_ms);
     uint32_t outcome_seq[BRIDGE_HOLD_GROUPS] = {};
+    uint32_t pending_mask = 0;
     if (b.get_outcomes) {
-        b.get_outcomes(outcome_seq);
+        b.get_outcomes(outcome_seq, &pending_mask);
     }
-    const uint32_t released = bridge_hold_update(&b.hold, outcome_seq, now_ms);
+    const uint32_t released = bridge_hold_update(&b.hold, outcome_seq, pending_mask, now_ms);
     const uint32_t held = bridge_hold_active(&b.hold);
     map_thermostat_t cur;
     mapping_thermostat(&b.map, &b.snapshot, now_ms, &cur);
