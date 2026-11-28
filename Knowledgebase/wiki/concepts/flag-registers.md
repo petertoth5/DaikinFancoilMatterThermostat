@@ -1,7 +1,7 @@
 ---
 title: Status and configuration flag registers
 type: concept
-sources: ["EKWHCTRL0.EKWHCTRL1.EKRTCTRL1_Installation manual_N420384A_English.pdf", "EKWHCTRL1,EKRTCTRL1,EKWHCTRL0_Installation manual_N420384A ModBus RTU_English.pdf"]
+sources: ["EKWHCTRL0.EKWHCTRL1.EKRTCTRL1_Installation manual_N420384A_English.pdf", "EKWHCTRL1,EKRTCTRL1,EKWHCTRL0_Installation manual_N420384A ModBus RTU_English.pdf", "phase1-probe-2026-11-28-b-read-image.log", "phase1-probe-2026-11-28-c-write-image.log", "phase1-probe-2026-11-28-measurement-log.md"]
 updated: 2026-11-28
 ---
 
@@ -68,7 +68,7 @@ Label nuance: the table cells read "Mod. Risc." / "Mod. Raff."; the legend reads
 **Conflicts table vs legend (recorded, not resolved):** bit 8 "SW GRL" vs "GRID"; bit 11 "2 AIR M5" vs "2 AIR M4"; bit 10 Filter/Filtro is a language difference only. Legend for bit 11 (visually verified by `datasheet-reader`, p5): "2 AIR M4 (only for M4 control panel): Communication error with fancoil with remote air probe or presence of more than one board with air probe ('E2' displayed)".
 
 ## Observed values (on site 2026-11-28, D.2 / D.3)
-Source: **session observation**, not in raw (user's console output, `mb regs`, via EKWHCTRL1 "A A B B -", FC03 qty 1, address 1; [[concepts/register-map]] "First live values", [[concepts/firmware-architecture]] section 7). The decoding below is **derived**: it applies the p5 bit tables above with bit 0 = LSB (the p5 tables number bits 0–15) to the raw value; it is not checked against the panel display, except the standby bits (see "Standby transition observed" below).
+Source: [[sources/phase1-probe-2026-11-28-b]] (`mb regs` lines 423–454, SWEEP lines 257–300), via EKWHCTRL1 "A A B B -", FC03 qty 1, address 1; [[concepts/register-map]] "First live values", [[concepts/firmware-architecture]] section 7). The decoding below is **derived**: it applies the p5 bit tables above with bit 0 = LSB (the p5 tables number bits 0–15) to the raw value; it is not checked against the panel display, except the standby bits (see "Standby transition observed" below).
 
 | Reg | Raw | Bits set | Decoding (derived, from the tables above) |
 |---|---|---|---|
@@ -81,18 +81,18 @@ Source: **session observation**, not in raw (user's console output, `mb regs`, v
 - 104 bit 11 "stby" and 201 bit 7 "Stby" are both 1, i.e. both say standby (derived, consistent with each other). ~~Whether the panel was actually in standby during D.3 is an open question for the user.~~ Answered: yes, see "Standby transition" below.
 
 ### Standby transition observed (on site 2026-11-28, D.6 / D.7)
-Source: session observation, not in raw (user report relayed by the orchestrator; poll lines in `docs/phase1-probe/site-2026-11-28-d.log`, project file, to go to raw after the trip; the lines below were spot-checked by the wiki agent, local inspection of that file).
+Source: poll lines in [[sources/phase1-probe-2026-11-28-b]] (lines 745–759, 1948–2000; re-checked at capture 2026-11-28); panel state and key presses = user report relayed by the orchestrator.
 - During D.3 the panel was in **standby**: the user left it there after checklist C.5 (address read needs standby). At the start of D.7 the user reports the panel **ON**, fan shown as "two fan symbols = high fan speed" (user's reading of the display), setpoint 22. The panel state before C.5 is unknown to the user.
 - Poll lines: 104 `8802` at t = 450532 ms, `8002` at 455532 ms; 201 `0083` at 450752 ms, `0003` at 455762 ms. So 104 bit 11 and 201 bit 7 cleared together, between ≈ 450.5 s and ≈ 455.5 s, and stayed cleared (`8002` / `0003` at 460762 / 460982 ms). The exact time of the user's keypress was not timed (orchestrator asked the user).
 - **Confirmed by observation (one transition, standby -> on):** 201 bit 7 "Stby" = 1 means standby, 104 bit 11 "stby" = 1 means standby, with bit 0 = LSB numbering. This matches the p5 tables and supports bit 0 = LSB for these two registers. ~~The reverse transition (on -> standby) is still to be seen in D.7.~~ Seen, see the next bullet.
-- **Both directions confirmed (D.7, 2026-11-28):** on -> standby `T 1336882 130 1 MANUAL 201 1 OK 0083` (bit 7 set); standby -> on `T 1354200 122 1 MANUAL 201 1 OK 0003` (bit 7 cleared). POLL lines (local inspection of the capture by the wiki agent): 201 `0003` -> `0083` and 104 `8002` -> `8802` together between 1320.5 s and 1325.5 s; back to `0003` / `8002` at 1355.5 s. **201 bit 7 = standby confirmed in both directions; 104 bit 11 also follows in both directions** in the capture. Note: the orchestrator's relay said 104 bit 11 was seen in the first transition only; the capture POLL 104 lines show it in this second pair too (recorded; capture taken as the measured value). Bits 0–2 stayed `011` (high) through standby.
+- **Both directions confirmed (D.7, 2026-11-28):** on -> standby `T 1336882 130 1 MANUAL 201 1 OK 0083` (bit 7 set); standby -> on `T 1354200 122 1 MANUAL 201 1 OK 0003` (bit 7 cleared). POLL lines ([[sources/phase1-probe-2026-11-28-b]] lines 1948–2000): 201 `0003` -> `0083` and 104 `8002` -> `8802` together between 1320.5 s and 1325.5 s; back to `0003` / `8002` at 1355.5 s. **201 bit 7 = standby confirmed in both directions; 104 bit 11 also follows in both directions** in the capture. Note: the orchestrator's relay said 104 bit 11 was seen in the first transition only; the capture POLL 104 lines show it in this second pair too (recorded; capture taken as the measured value). Bits 0–2 stayed `011` (high) through standby.
 - **201 bits 0–2 = `011` (3)** both in standby and after switching on, while the panel shows "high fan speed" (user): consistent with p5 "011 Maximum" — ~~one data point only; the full order of the fan modes comes from the D.7 fan-mode steps.~~ full mapping now observed, see "Fan mode observed" below. Whether the p5 "PRG mode" names (Automatic / Silent / Night / Maximum) are the fan speeds shown on the display is *(inferred)*, not stated in p5.
 - Unchanged across the transition: 104 bit 15 = 1 (the printed-"0" conflict above stays) and 104 bit 1 = 1.
-- 104 bit 12 "Com err" = 0 and 105 bit 0 "Com" = 0 while polled (observed; relevance to this port unchanged, see 300 s note above). **After a polling pause (D.9, 2026-11-28, write capture):** 104 `0x8002` (bit 12 = 0) and 105 `0x0000` (bit 0 = 0) after `mb poll on`; pause ≈ 137 s in the capture (user reported > 300 s; conflict recorded in [[concepts/firmware-architecture]] section 7 "On-site after E"). Neither bit set; by the capture the pause stayed below the 300 s of the bit-12 legend, so this does not test that timeout *(inferred)*.
+- 104 bit 12 "Com err" = 0 and 105 bit 0 "Com" = 0 while polled (observed; relevance to this port unchanged, see 300 s note above). **After a polling pause (D.9, 2026-11-28, [[sources/phase1-probe-2026-11-28-c]] lines 810–833):** 104 `0x8002` (bit 12 = 0) and 105 `0x0000` (bit 0 = 0) after `mb poll on`; pause ≈ 137 s in the capture (the measurement; user: "the 5 min pause" per the orchestrator, "> 300 s" in [[sources/phase1-probe-2026-11-28-measurement-log]] line 131; conflict kept, [[concepts/firmware-architecture]] section 7 "On-site after E"). Neither bit set; by the capture the pause stayed below the 300 s of the bit-12 legend, so this does not test that timeout *(inferred)*.
 - Reserved / "-" bits observed: 201 bits 3, 5, 6, 8–15 = 0; 104 bits 7 ("0"), 3, 2 (empty) = 0; 105 bits 15–12 ("0") = 0.
 
 ### Fan mode observed, PRG bits 0–2 (on site 2026-11-28, D.7)
-Source: session observation, not in raw (user's panel reading and `mb read 201 1` after each change, relayed by the orchestrator; each change confirmed in the POLL 201 lines of `docs/phase1-probe/site-2026-11-28-d.log`, project file, to go to raw after the trip; times are the orchestrator's reading of that capture).
+Source: `mb read 201 1` (MANUAL) and POLL 201 lines in [[sources/phase1-probe-2026-11-28-b]] (lines 1305–1659, "D.6 / D.7" table; times re-checked at capture 2026-11-28); panel display and which control was used = user statements relayed by the orchestrator.
 
 | 201 raw | Bits 2–0 | Panel display (user) | How reached | When (capture) |
 |---|---|---|---|---|
@@ -106,26 +106,26 @@ Source: session observation, not in raw (user's panel reading and `mb read 201 1
 - **Comparison with p5** (000 Automatic, 001 Silent, 010 Night, 011 Maximum): bit values for auto (0) and night (2) match the printed names; 1 and 3 match **if** "Silent" = displayed "low" and "Maximum" = displayed "high" *(inferred naming match, not stated in p5)*. Recorded, not resolved further.
 - Not observed: values 100–111 (p5 undefined). ~~Whether a write of 2 (night) behaves like the panel's night control (no writes on this trip).~~ Write of 2 done 2026-11-28, see "Fan writes" below.
 - **Use in the Matter mapping (user decision 2026-11-28, PR3, not in raw):** Low = 001, High = 011, Auto = 000; night (010) is read as Low with a console flag; codes 4–7 keep the last value. Details: [[concepts/firmware-architecture]] section 5 EP2 / section 6 "Combined 2b+3 plan".
-- **Restore night -> high (D.7):** `T 1092210 122 1 MANUAL 201 1 OK 0003`. POLL 201 (local inspection): `0002` -> `0000` (auto) at ≈ 1040.8 s, then `0003` at ≈ 1085.8 s. Which control set and cleared night: still not stated by the user.
+- **Restore night -> high (D.7):** `T 1092210 122 1 MANUAL 201 1 OK 0003`. POLL 201 ([[sources/phase1-probe-2026-11-28-b]] lines 1589, 1643): `0002` -> `0000` (auto) at ≈ 1040.8 s, then `0003` at ≈ 1085.8 s. Which control set and cleared night: still not stated by the user.
 
 ### Fan writes, PRG bits 0–2 via FC06 (on site 2026-11-28, control test E.5)
-Source: session observation, not in raw (write image `fw=f5f78f5-dirty`; user's console output relayed by the orchestrator, lines checked by the orchestrator; capture `docs/phase1-probe/site-2026-11-28-w.log`, to go to raw later). Sequence and log lines: [[concepts/firmware-architecture]] section 7 "On-site write image".
+Source: [[sources/phase1-probe-2026-11-28-c]] lines 660–699 (write image `fw=f5f78f5-dirty`); panel reactions = user-reported ("followed", [[sources/phase1-probe-2026-11-28-measurement-log]] lines 148–163). Sequence and log lines: [[concepts/firmware-architecture]] section 7 "On-site write image".
 
 | Command | 201 before -> after | Result |
 |---|---|---|
 | `fan silent` | `0003` -> `0001` | DONE (WRITE / VERIFY ≈ 130 ms OK) |
 | `fan night` | `0001` -> `0002` | DONE |
 | `fan auto` | `0002` -> `0000` | DONE |
-| `fan max` | `0000` -> (`0003` intended) | PRE OK `0000`; WRITE **BADFRAME** (530 ms), VERIFY **BADFRAME** (520 ms) -> FAIL, disarmed; ~~write most likely landed (inferred)~~ landed or not: **undetermined**, conflict below |
-| `fan auto` (second arm `A 853783`) | `0003` -> `0000` | PRE OK `0003` at 860135 ms, WRITE / VERIFY OK, `W 860722 DONE 201 0003 -> 0000 budget 39` (capture, local inspection; not in the relay) |
+| `fan max` | `0000` -> (`0003` intended) | PRE OK `0000`; WRITE **BADFRAME** (530 ms), VERIFY **BADFRAME** (520 ms) -> FAIL, disarmed; ~~write most likely landed (inferred)~~ ~~landed or not: **undetermined**~~ **landed** (resolved 2026-11-28, see below); echo and VERIFY garbled by a burst |
+| `fan auto` (second arm `A 853783`) | `0003` -> `0000` | PRE OK `0003` at 860135 ms, WRITE / VERIFY OK, `W 860722 DONE 201 0003 -> 0000 budget 39` ([[sources/phase1-probe-2026-11-28-c]] lines 693–699; not in the relay) |
 
 - The panel accepts FC06 on 201; the read-modify-write kept all other bits (bit 7 = 0 = on, bits 3–15 unchanged); the user saw the panel follow every step. Writing 2 sets night mode, i.e. night can be set via Modbus even though the panel's fan button does not cycle to it (observed).
 - `fan max` failure likely from a line burst when the fan starts at high speed *(inferred)*, same family as the read-image bursts at operation start ([[concepts/firmware-architecture]] section 7 "On-site D.8 read-image result").
 - 201 bit 7 (standby) was **not written** (E.4 not run).
-- **Conflict on `fan max` (2026-11-28, not resolved):** the user states `fan max` did **not** land (relayed correction: `mb regs` showed 201 = `0x0000` after the FAIL; one panel fan-button press from auto then gave `0x0003`, panel back to ON / high / 22.0 / heating, no `mb write restore`). The capture shows 201 = `0003` in the PRE read of a second console `fan auto` ≈ 121 s after the FAIL, and that `fan auto` (DONE `0003` -> `0000`) precedes the `mb regs` with `0x0000`. POLL lines are off in that span (`mb log off`), so an unreported panel press cannot be excluded. Details: [[concepts/firmware-architecture]] section 7 "On-site after E".
+- ~~**Conflict on `fan max` (2026-11-28, not resolved):** the user states `fan max` did **not** land (...)~~ **Resolved 2026-11-28: `fan max` landed.** The "did not land" was **not a user statement** but an orchestrator inference relayed by mistake (orchestrator correction, session 2026-11-28, not in raw); the user only said the panel "followed the steps". The relay error is also carried in [[sources/phase1-probe-2026-11-28-measurement-log]] lines 163, 173. Authoritative: the capture, 201 = `0003` in the PRE read of the second console `fan auto` ≈ 121 s after the FAIL (`T 860135 127 1 PRE 201 1 OK 0003`, [[sources/phase1-probe-2026-11-28-c]] lines 695–699); that `fan auto` (DONE `0003` -> `0000`) explains the later `mb regs` 201 = `0x0000`; one panel fan-button press (auto -> high) then gave `0x0003` (user-reported, [[sources/phase1-probe-2026-11-28-measurement-log]] line 143). So the WRITE echo and the VERIFY reply were garbled by a burst while the write itself was applied (a WRITE BADFRAME does not mean the write was lost). Details: [[concepts/firmware-architecture]] section 7 "On-site after E".
 
 ### Season and STAT bit 1 (on site 2026-11-28, D.7)
-Source: session observation, not in raw (POLL 104 / 233 lines in `docs/phase1-probe/site-2026-11-28-d.log`, local inspection by the wiki agent).
+Source: POLL 104 / 233 lines in [[sources/phase1-probe-2026-11-28-b]] (lines 1739–1831).
 - With 233 = 5 (cooling, [[concepts/register-map]] "Local keypress correlation") 104 read `8000` (bit 1 = 0) from 1155512 ms to 1215532 ms; with 233 = 3 (heating) it reads `8002` (bit 1 = 1), also in standby (`8802`). p5 bit 1 "Mod. Risc." = heating mode *(Italian reading, inferred)* is **consistent with this observation** (one heating -> cooling -> heating cycle).
 - The first POLL 233 = `0005` (1151192 ms) precedes the first 104 = `8000` (1155512 ms), and 104 = `8002` (1220522 ms) precedes 233 = `0003` (1221212 ms); both within one 5 s poll cycle, so no order between the two registers can be derived *(inferred)*.
 

@@ -53,9 +53,21 @@ Gate exceptions: 2b-P1 (2b-A before the probe log, bench only with A/B open) and
 
 | # | Task | Depends on | Model | Bus-touching | Status |
 |---|---|---|---|---|---|
-| 018 | [Bus stack in the Matter image, read-only, shared console (2b-A)](018-bus-in-matter-readonly.md) | 006, 011, 014, 015, 016, 017 | sonnet | yes | spec written 2026-11-27, **paused** (OS6); Part B (P4 backport) dropped here, done in 019b (W11, f65f465); to be revised after the trip into the combined 2b+3 plan per the spec-019 roadmap |
+| 018 | [Bus stack in the Matter image, read-only, shared console (2b-A)](018-bus-in-matter-readonly.md) | 006, 011, 014, 015, 016, 017 | sonnet | yes | **superseded by 020 (2026-11-28, PR14)**, not implemented; was paused (OS6); Part B (P4 backport) done in 019b (W11, f65f465) |
 | 019a | [Console writes, pure part: FC06 codec, `write_guard`, poll_sched kinds, fake slave, lint/ELF modes](019-probe-console-writes.md) | 010, 011, 012, 013 | sonnet | yes (write logic, lint) | done (committed 2d8ec44, incl. A6 fix-up; amendments "019a review" recorded in 0075304) |
 | 019b | [Console writes, target part: `mb_link_write`, `bus_write`, `mb write` console, write build variant, P4 race backport, checklist B.W/E](019-probe-console-writes.md) | 019a, 006, 014 | sonnet | yes (first FC06 TX code) | done (committed f65f465; review fixes B1-B4 applied; full `firmware-reviewer` review of 019a+019b GO; `build-verifier` all pass; host tests 201/0/0). **019 acceptance pending:** bench B.W run with the write image, then the on-site E run |
+
+## Production: combined 2b+3 plan (user decisions PR1-PR14, 2026-11-28)
+Wiki: architecture sec. 6 "Combined 2b+3 plan". One production image = Matter BUS image with writes (PR1); one site install (PR14). Specs written 2026-11-28 by `architect`, **not approved**; batched user decisions B1-B7 (020), V1-V9 (021a), R1-R3 + P13 (021b), I1-I5 (022) are listed at the end of each spec. Gate: open for 020, 021a, 022 (site logs in `raw/`, facts in the wiki); 021b spec written, its never-tested items (standby, season writes) are accepted by 022 section W at the first install.
+
+| # | Task | Depends on | Model | Bus-touching | Status |
+|---|---|---|---|---|---|
+| 020 | [Matter BUS image: bus stack, real read mapping, Fan EP2 read, fixed end-of-frame window, `G` line](020-matter-bus-image-read-mapping.md) | 006, 011, 014, 015-017, 019 | sonnet | yes (`rs485_port` window, `bus_task`, boot order) | spec written 2026-11-28, decisions pending; full review |
+| 021a | [Matter write policy, pure: intents, caps, verify-after-settle, inverse mapping, fake-slave burst tests](021a-matter-write-policy-pure.md) | 019a, 011 (part B: 020 Design 8 constants) | sonnet | yes (write logic, host only) | spec written 2026-11-28, decisions pending; parallel with 020; reviewed with 021b |
+| 021b | [Matter write integration: PRE_UPDATE, intent path, SetpointRaiseLower, bus glue, guard modes](021b-matter-write-integration.md) | 020, 021a | sonnet | yes (first Matter FC06 path) | spec written 2026-11-28, decisions pending; full review of 021a+021b; hardware acceptance = 022 W |
+| 022 | [Production install and acceptance checklist (document)](022-install-acceptance-checklist.md) | - (string re-sync after 021b) | haiku | yes (procedure) | spec written 2026-11-28, decisions pending |
+
+Order: 020 and 021a in parallel (021a part B after 020's mapping constants); 022 any time, re-sync after 021b; 021b after 020 + 021a. Build: `build/` production, `build_ro/` read-only fallback (= 020), `build_sim/` dev.
 
 ## Retired (files kept as short notes so numbering and history stay clear)
 - 002 esp-modbus master spike / `mb_link` (2026-11-24, user decision E2 on escalation S3) -> replaced by 012 (`mb_rtu`), 013 (lint + ELF check), 014 (`rs485_port` + `mb_link`); spike evidence in `docs/spikes/002-esp-modbus.md`; the esp-modbus route survives only as the documented fallback E1b in 014 (amended 2026-11-24, user decision)

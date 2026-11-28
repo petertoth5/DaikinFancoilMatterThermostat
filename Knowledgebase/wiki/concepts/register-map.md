@@ -1,7 +1,7 @@
 ---
 title: Modbus register map
 type: concept
-sources: ["EKWHCTRL0.EKWHCTRL1.EKRTCTRL1_Installation manual_N420384A_English.pdf", "EKWHCTRL1,EKRTCTRL1,EKWHCTRL0_Installation manual_N420384A ModBus RTU_English.pdf"]
+sources: ["EKWHCTRL0.EKWHCTRL1.EKRTCTRL1_Installation manual_N420384A_English.pdf", "EKWHCTRL1,EKRTCTRL1,EKWHCTRL0_Installation manual_N420384A ModBus RTU_English.pdf", "phase1-probe-2026-11-28-a-bench-c.log", "phase1-probe-2026-11-28-b-read-image.log", "phase1-probe-2026-11-28-c-write-image.log"]
 updated: 2026-11-28
 ---
 
@@ -49,13 +49,13 @@ Source: [[sources/n420384a-english]] p4 (values identical in [[sources/n420384a-
 | 247 | WEB | – | Supervisor flags ([[concepts/web-restriction-flags]]) | R/W | flag | 0 |
 
 ## First live values (on site 2026-11-28)
-Source: **session observation**, not in raw (user's console output on site, D.2 poll lines and D.3 `mb probe` / `mb regs` in `docs/phase1-probe/site-2026-11-28.log` / `site-2026-11-28-d.log`, to go to raw after the trip; relayed by the orchestrator). Read via [[entities/ekwhctrl1]] "A A B B -", crossed wiring, FC03 qty 1, address 1 ([[concepts/firmware-architecture]] section 7). Raw = register content as polled (hex, unscaled). "Scaled" = as the firmware scaled it (raw × mlt from the table above), **derived** (not checked against the panel display).
+Source: console captures [[sources/phase1-probe-2026-11-28-a]] (first wired boot) and [[sources/phase1-probe-2026-11-28-b]] (D.2 poll lines, D.3 `mb probe` SWEEP lines 257–300 and `mb regs` lines 423–454); values re-checked against the capture 2026-11-28. Wiring and address setting are user statements. Read via [[entities/ekwhctrl1]] "A A B B -", crossed wiring, FC03 qty 1, address 1 ([[concepts/firmware-architecture]] section 7). Raw = register content as polled (hex, unscaled). "Scaled" = as the firmware scaled it (raw × mlt from the table above), **derived** (not checked against the panel display).
 
 **D.3 sweep result (2026-11-28):** every documented register (32: 14 starred, 18 unstarred) answered, either OK or **exception 02** (illegal data address); **no TIMEOUT, no BADFRAME**. `dur_ms` 120–130. Answers exit item 4 ([[concepts/firmware-architecture]] section 1, [[concepts/bus-topology]] item 4). Registers outside the documented list (e.g. 208) were not swept.
 
 | Reg | Raw | Scaled (derived) | Printed default | Note |
 |---|---|---|---|---|
-| 000 T1 | `00b3` (D.2), `00b4` | 17.9, 18.0 °C | – | |
+| 000 T1 | `00b3` (first wired boot, [[sources/phase1-probe-2026-11-28-a]]), `00b4` (D.2 / D.3, [[sources/phase1-probe-2026-11-28-b]]) | 17.9, 18.0 °C | – | *corrected 2026-11-28: `00b3` was labelled "D.2"; it appears only in the first wired boot* |
 | 008 SP | `00dc` | 22.0 °C | – | |
 | 104* STAT | `8802` (bits `1000100000000010`) | flag | – | starred, answered; bits: [[concepts/flag-registers]] |
 | 105 ALR_STAT | `0000` | flag | – | no bit set |
@@ -63,17 +63,17 @@ Source: **session observation**, not in raw (user's console output on site, D.2 
 | 201 PRG | `0083` (bits `0000000010000011`) | flag | 0 | bits: [[concepts/flag-registers]] |
 | 202 SPL | `00a0` | 16.0 °C | 16.0 | |
 | 203 SPH | `0118` | 28.0 °C | 28.0 | |
-| 209 E_SAVING | – | 0 | 0 | |
-| 210* MVV5 | – | 400 | 400 | starred, answered |
-| 211* MVV4 | – | 550 | 550 | starred, answered |
-| 212* MVV3 | – | 680 | 680 | starred, answered |
-| 213* MVV2 | – | 1100 | 1100 | starred, answered |
-| 214* MVV1 | – | 1500 | 1500 | starred, answered |
-| 215* MVVP1 | – | 1700 | 1700 | starred, answered |
+| 209 E_SAVING | `0000` | 0 | 0 | |
+| 210* MVV5 | `0190` | 400 | 400 | starred, answered |
+| 211* MVV4 | `0226` | 550 | 550 | starred, answered |
+| 212* MVV3 | `02a8` | 680 | 680 | starred, answered |
+| 213* MVV2 | `044c` | 1100 | 1100 | starred, answered |
+| 214* MVV1 | `05dc` | 1500 | 1500 | starred, answered |
+| 215* MVVP1 | `06a4` | 1700 | 1700 | starred, answered |
 | 218* LLO | `012c` | 30.0 °C | 30.0 | starred, answered |
 | 219* LHI | `00c8` | 20.0 °C | 20.0 | starred, answered |
-| 221 ACL | – | 0 | 0 | |
-| 222 ACL_TIM | – | 0 | – | |
+| 221 ACL | `0000` | 0 | 0 | |
+| 222 ACL_TIM | `0000` | 0 | – | |
 | 231 SP | `00dc` | 22.0 °C | 20.0 | same raw value as 008 |
 | 233 Man | `0003` | 3 | 3 | the printed "3 (inv)" value |
 | 242 OS1 | `ffec` | −2.0 K | 0 | firmware treats it as signed 16-bit; p4 gives only "±12.0 K", the encoding is not stated in the table above |
@@ -81,7 +81,7 @@ Source: **session observation**, not in raw (user's console output on site, D.2 
 | 246 SPH_W | `00f0` | 24.0 °C | 24.0 | |
 | 247 WEB | `0000` | flag | 0 | all flags 0 ([[concepts/web-restriction-flags]]) |
 
-"–" in the Raw column: the relayed summary gave only the scaled value.
+Raw values for 209–222 were filled in from the SWEEP lines of [[sources/phase1-probe-2026-11-28-b]] at capture 2026-11-28 (the earlier relay gave only scaled values).
 
 **Exception 02 (illegal data address):** 001* T2, 009* OUT, 015* MOT_SET, **230 MVVP3**, **234 MVVP2**, 243* OS2, 244* OS3.
 
@@ -93,7 +93,7 @@ Observations (recorded, not interpreted):
 - Bit decoding of 104 / 201: [[concepts/flag-registers]] section "Observed values" (derived).
 
 ### Block reads (D.5, on site 2026-11-28)
-Source: session observation, not in raw (user's console output, `docs/phase1-probe/site-2026-11-28-d.log`, to go to raw after the trip; relayed by the orchestrator). Crossed wiring, address 1. Answers exit item 5 ([[concepts/firmware-architecture]] section 1, [[concepts/bus-topology]] item 1b).
+Source: [[sources/phase1-probe-2026-11-28-b]] lines 582, 590, 601. Crossed wiring (user statement), address 1. Answers exit item 5 ([[concepts/firmware-architecture]] section 1, [[concepts/bus-topology]] item 1b).
 
 | Command | Result | Note |
 |---|---|---|
@@ -104,27 +104,27 @@ Source: session observation, not in raw (user's console output, `docs/phase1-pro
 Observed: FC03 qty > 1 works for a fully supported contiguous range; a range containing **any** unsupported register is answered with exception 02 for the **whole** request (no partial data). That this is the usual Modbus slave behaviour is external knowledge (Modbus specification, not in raw), not checked against a source. Consequence for mapping *(inferred)*: block reads are possible only over contiguous runs of registers that each answer OK (e.g. 200–203, 210–215, 218–219, 245–247 per the D.3 table); runs containing 001, 009, 015, 230, 234, 243 or 244 must be split. Only 200 qty 4 was tested OK; other runs and larger quantities are untested.
 
 ### Local keypress correlation (D.7, on site 2026-11-28, complete)
-Source: session observation, not in raw (user's `mb regs` output and panel reading, relayed by the orchestrator; capture `docs/phase1-probe/site-2026-11-28-d.log`, to go to raw after the trip). Start state (user): panel ON, high fan, setpoint 22 (= 008 / 231 `0x00DC` = 22.0 since D.2).
+Source: register values from [[sources/phase1-probe-2026-11-28-b]] (POLL / MANUAL / `mb regs` lines, "D.6 / D.7" table); panel readings and key presses = user statements, relayed by the orchestrator. Start state (user): panel ON, high fan, setpoint 22 (= 008 / 231 `0x00DC` = 22.0 since D.2).
 - **Setpoint up, once, on the panel:** panel shows **22.5**; the next `mb regs` shows **008 SP `0x00E1` = 22.5** and **231 SP `0x00E1` = 22.5**. Both registers follow the local keypress (observed); step 0.5 °C per press (one data point). ~~Setpoint down: not yet done.~~
 - **Setpoint down, once, on the panel:** panel 22.5 -> **22.0**; `mb regs` shows **008 SP `0x00DC` = 22.0** and **231 SP `0x00DC` = 22.0**. With the up press: 008 and 231 both follow local setpoint changes in either direction, 0.5 °C per press (raw tenths, ± 5 counts) (observed, two presses).
 - 000 T1 drifted `0x00B4` -> `0x00B7` (18.0 -> 18.3 °C) over the same period; not a keypress effect *(inferred)*.
 - Standby -> on (201 bit 7, 104 bit 11) and fan modes (201 bits 0–2: 0 auto, 1 low, 2 night, 3 high): [[concepts/flag-registers]] "Standby transition observed" and "Fan mode observed".
 - 233 read `0x0003` at t ≈ 941 s (unchanged since D.2; no season change made yet). ~~Season change and on -> standby: pending.~~ Done, see below.
 - **Season (233), panel control (D.7):** panel in heating -> `T 1142896 126 1 MANUAL 233 1 OK 0003`; user switched to **cooling** -> `T 1182231 131 1 MANUAL 233 1 OK 0005`; switched back to **heating** -> `T 1293158 124 1 MANUAL 233 1 OK 0003`. **Observed on this panel: 3 = heating, 5 = cooling**, consistent with the printed "0/3 (inv)/5 (est)" under the Italian reading inv = inverno (winter), est = estate (summer) *(reading inferred)*. 233 follows the local season change (observed). **Meaning of 0 still not observed** (never seen). No anomaly reported by the user.
-  - Duration in cooling: user estimate ≈ 1.5–2 min; the POLL 233 lines (local inspection of the capture by the wiki agent) show `0005` from 1151192 ms to 1216222 ms and `0003` again at 1221212 ms, i.e. ≈ 65–75 s. **Discrepancy (user estimate vs capture timestamps), not resolved**; the capture timestamps are the measured value.
-  - Side effect seen in 104 (local inspection of the capture): 104 `8002` -> `8000` (bit 1 "Mod. Risc." cleared) while 233 = 5, back to `8002` at 1220522 ms. See [[concepts/flag-registers]] "Season and STAT bit 1".
-- **Fan restored night -> high:** `T 1092210 122 1 MANUAL 201 1 OK 0003` (POLL 201 lines: `0002` -> `0000` at ≈ 1040.8 s, `0003` at ≈ 1085.8 s, local inspection). Which control set / cleared night: still not stated by the user.
+  - Duration in cooling: user estimate ≈ 1.5–2 min; the POLL 233 lines ([[sources/phase1-probe-2026-11-28-b]] lines 1739–1831) show `0005` from 1151192 ms to 1216222 ms and `0003` again at 1221212 ms, i.e. ≈ 65–75 s. **Discrepancy (user estimate vs capture timestamps), not resolved**; the capture timestamps are the measured value.
+  - Side effect seen in 104 ([[sources/phase1-probe-2026-11-28-b]] lines 1742, 1828): 104 `8002` -> `8000` (bit 1 "Mod. Risc." cleared) while 233 = 5, back to `8002` at 1220522 ms. See [[concepts/flag-registers]] "Season and STAT bit 1".
+- **Fan restored night -> high:** `T 1092210 122 1 MANUAL 201 1 OK 0003` (POLL 201 lines: `0002` -> `0000` at ≈ 1040.8 s, `0003` at ≈ 1085.8 s, [[sources/phase1-probe-2026-11-28-b]] lines 1589, 1643). Which control set / cleared night: still not stated by the user.
 - **Standby on/off:** both directions seen in 201 bit 7 (and 104 bit 11): [[concepts/flag-registers]] "Standby transition observed".
 - **End state of D.7 (user):** ON, heating (233 = 3), fan high (201 = 3), setpoint 22.0 = the D.7 start state.
 
 ### FC06 writes (control test E, write image, on site 2026-11-28)
-Source: session observation, not in raw (user's console output relayed by the orchestrator, lines checked by the orchestrator; capture `docs/phase1-probe/site-2026-11-28-w.log`, project file, to go to raw later). Write image `fw=f5f78f5-dirty`, crossed wiring, address 1. Full sequence: [[concepts/firmware-architecture]] section 7 "On-site write image".
+Source: [[sources/phase1-probe-2026-11-28-c]] (lines 70–88 start state, 627–699 writes, 705–858 after E); panel reactions = user statements. Write image `fw=f5f78f5-dirty`, crossed wiring, address 1. Full sequence: [[concepts/firmware-architecture]] section 7 "On-site write image".
 - **Start state at the write-image boot:** 000 `00d0` (20.8 °C), 008 `00dc` (22.0), 104 `8002`, 105 0, 201 `0003`, 202 `00a0` (16.0), 203 `0118` (28.0), 231 `00dc` (22.0), 233 `0003`, 245 `00c8` (20.0), 246 `00f0` (24.0), 247 0; 001 / 009 exception 02 (as in D.3).
 - **231 SP accepts FC06** (E.3): 22.0 -> 22.5 (`00dc` -> `00e1`) and back, twice. WRITE echo exact, VERIFY (FC03) read back the written value, each transaction ≈ 120–130 ms (same as reads). The panel followed (user). Only 0.5 °C steps inside 16.0–28.0 were written; **0.1 °C steps and out-of-range values (clamping / refusal) untested**, so p4 Note 2 behaviour outside the scale is still unknown.
 - **201 PRG accepts FC06** with read-modify-write of bits 0–2: see [[concepts/flag-registers]] "Fan writes".
 - 233 (season) and 201 bit 7 (standby) **not written** (E.4 / E.6 not run).
-- One write (`fan max`, 201) got BADFRAME on WRITE and VERIFY ~~while the panel most likely applied it (inferred)~~; whether it landed is **undetermined** (user 2026-11-28: it did not; capture: PRE 201 = `0003` ≈ 121 s later, before a second console `fan auto`; conflict recorded in [[concepts/firmware-architecture]] section 7 "On-site after E"). Echo and read-back can be corrupted at fan start, see [[concepts/firmware-architecture]] section 8 (verify-after-settle).
-- **After E (write capture, local inspection):** `mb regs` 231 once `timeout ... stale age_ms 28093` (one failed poll), then ok / fresh 22.0 again; after D.9 all polled registers ok / fresh, 000 `0x00CA` (20.2 °C), 008 / 231 `0x00DC`, 201 `0x0003`, 233 3, 105 0, 247 0.
+- One write (`fan max`, 201) got BADFRAME on WRITE and VERIFY ~~while the panel most likely applied it (inferred)~~; ~~whether it landed is **undetermined**~~ **it landed** (resolved 2026-11-28: capture PRE 201 = `0003` ≈ 121 s later, before a second console `fan auto`, [[sources/phase1-probe-2026-11-28-c]] lines 695–699; the earlier "user: it did not" was an orchestrator relay error; [[concepts/firmware-architecture]] section 7 "On-site after E"). Echo and read-back can be corrupted at fan start, see [[concepts/firmware-architecture]] section 8 (verify-after-settle).
+- **After E ([[sources/phase1-probe-2026-11-28-c]] lines 718–858):** `mb regs` 231 once `timeout ... stale age_ms 28093` (one failed poll), then ok / fresh 22.0 again; after D.9 all polled registers ok / fresh, 000 `0x00CA` (20.2 °C), 008 / 231 `0x00DC`, 201 `0x0003`, 233 3, 105 0, 247 0.
 
 ### Production use (user decisions 2026-11-28, combined 2b+3 plan PR1–PR5, not in raw)
 Polled set in the production Matter image: fast 5 s 000, 008, 104, 201, 231, 233; slow 60 s 105, 202, 203, 245, 246, 247; 001 / 009 dropped after their first exception 02 (both answered exception 02 in D.3 above); block read 200–203 deferred. Setpoint writes go to 231 only (008 diagnostic), rounded to 0.5 °C; limits [202, 203] ∩ [245, 246 if 247 bit 5] ∩ [5, 40] °C, today 16.0–28.0. 233 = 0 is never written from Matter. Details and the full decision list: [[concepts/firmware-architecture]] sections 5 and 6 "Combined 2b+3 plan".
