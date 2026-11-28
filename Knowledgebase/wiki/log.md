@@ -681,3 +681,9 @@ User report (session 2026-11-28, on site, 020 image, not in raw), relayed by the
 - concepts/firmware-architecture s7 entry "020 on site + SmartThings commissioning 2026-11-28": new bullet "Read checks from the SmartThings app": (1) panel setpoint +0.5 and back appeared, (2) panel fan High -> Low -> High appeared, (3) panel standby -> app Off, ON -> Heat, (4) app setpoint write rejected, panel unchanged; all OK; update delays not reported; read path panel -> Modbus -> Matter -> SmartThings verified end to end (user-reported). Exit item 10 > 300 s re-check skipped by the user. "Next" bullet updated.
 - s8: on-device checks for 020 (EP2 FeatureMap and EP2 write rejection still open); 0x0011 writes item: still not answered; D.9 duration item: re-check skipped, open; "Matter controller on site": read checks done, step (7) details still not recorded.
 - index.md: firmware-architecture summary. Not changed: `raw/`, `firmware/`, `tasks/`, `docs/`. Not committed.
+
+## [2026-11-28] sync | 021a Part B + 021b on branch, review findings
+Session facts relayed by the orchestrator (not in raw).
+- concepts/firmware-architecture s7: task rows 021a (Part B on `wip/021b` `8aafafa`) and 021b (implemented on branch, build-verifier partial PASS, reviewer CONDITIONAL GO, not flashed); new entry "021a Part B + 021b on branch 2026-11-28" (verifier results, reviewer conditions, findings F1–F5/F8/F9, partial fixes branch `541b8ab`, on-site build worktree `~/dmt-021b`, flash commands, expected boot lines).
+- s8: new open item (second verifier run, unfinished fixes, F3 amends R1, F4 amends 021a MW2, flash + 022 W tests, merge, logs to raw).
+- index.md: firmware-architecture summary. Not changed: `raw/`, `firmware/`, `tasks/`, `docs/`. Not committed.
