@@ -640,3 +640,11 @@ New raw file: the filled measurement log, reviewed by the user and copied from `
 - **Open point answered:** no final read-image D.8 snapshot: the monitor was killed (`kill 487279`, port lock) before a final `mb poll off` / snapshot; last counters at T ≈ 2996 s (`mb stats`) and T ≈ 3021–3307 s (`mb status`); polling ran to ≈ T 3907 s without further errors in the POLL lines (orchestrator, session). Recorded on source b and firmware-architecture s7.
 - Measurement log vs wiki: no value conflicts beyond the two above; new details (D.7 / E wall-clock times, E.0 snapshots ≤ 5.2 min apart, on-site write build not separately verified, DE not measured at B.W.6, fancoil after D.11 not recorded) recorded on the source page.
 - index.md: new source entry; summaries of source c, bus-topology, flag-registers, firmware-architecture. Not changed: `raw/`, `firmware/`, `tasks/`, `docs/`. Not committed.
+
+## [2026-11-28] sync | user decisions on specs 020 / 021a, task status, site controller
+User decisions (session 2026-11-28, not in raw; decision texts from `tasks/020-matter-bus-image-read-mapping.md` and `tasks/021a-matter-write-policy-pure.md`, approved as recommended, relayed by the orchestrator).
+- concepts/firmware-architecture s6: new subsections "Spec 020 decisions B1–B7" and "Spec 021a decisions V1–V9 + minor defaults"; PR6 row marked amended by V1–V3 (≥ 15 s spacing, verify-after-settle +15 / +20 / +25 s, latch after 3 consecutive failures). Reason recorded with capture c lines 672–687 (`H 744432 ONLINE`). B6 / B7 linked to s8 016 (b) / (a) as *inferred*.
+- s7: 020 and 021a Part A being implemented in parallel by `firmware-dev`; 021b (R1–R3) and 022 (P13, I1–I5) specs written, decisions not yet taken.
+- s8: verify-after-settle item marked decided (V1 / V2); new open item: Matter controller on site (Home Assistant not on the fancoil site's network, user); user wants to test on site today.
+- Minor discrepancy recorded, not resolved: orchestrator "fan max written 5.6 s after fan auto" vs capture c WRITE-to-WRITE 5.77 s (DONE-to-WRITE 5.41 s), local inspection.
+- index.md: firmware-architecture summary. Not changed: `raw/`, `firmware/`, `tasks/`, `docs/`. Not committed.
