@@ -707,3 +707,9 @@ User decisions and session facts (session 2026-11-29, not in raw), relayed by th
 - concepts/firmware-architecture s7: task row 021b (committed + pushed `wip/021b-fixes` = `9f5edea` on `541b8ab` on `8aafafa`; user chose the fixes build); entry "021a Part B + 021b on branch 2026-11-28": old status bullet struck, new bullet "Session 2026-11-29, user decisions + commit" (decisions, commit, `541b8ab` / `wip/021b-fixes-partial` warning scope, `8aafafa` 2nd verifier run superseded not verified, flash source `~/dmt-021b-fix` with build / flash commands and expected boot / header lines, extra on-site observations m2 + `link_write` wiring, merge after acceptance).
 - s8: 021b open item (2nd verifier run superseded, not verified; commit / image choice done; merge target `wip/021b-fixes`).
 - index.md: firmware-architecture summary. Not changed: `raw/`, `firmware/`, `tasks/`, `docs/`. Not committed.
+
+## [2026-11-29] sync | 021b fixes builds OK, on-site flash postponed
+Session facts (session 2026-11-29, not in raw), relayed by the orchestrator.
+- concepts/firmware-architecture s7: new bullet "Session 2026-11-29, builds + postponement" in entry "021a Part B + 021b on branch 2026-11-28" (read-only worktree check `~/dmt-021b-fix` at `9f5edea`, clean, managed_components present, sdkconfig has `CONFIG_DMT_SOURCE_BUS=y` + `CONFIG_DMT_MATTER_WRITE=y`; both images built, guards `bus-write` / `bus`; flash + control tests postponed, user off site, board still on 020; remaining steps unchanged); task row 021b status updated.
+- s8: 021b open item (builds done, flash + tests postponed).
+- index.md: firmware-architecture summary. Not changed: `raw/`, `firmware/`, `tasks/`, RESUME.md (already consistent, commit `fa1af2a`). Not committed.
