@@ -24,6 +24,7 @@
 #define STAT_BIT_HEAT  0x0002u    /* 104 bit 1 */
 #define FULL_WORD      0xFFFFu
 #define SP_STEP_RAW    5u         /* 0.5 C in raw tenths */
+#define SP_CENTI_PER_RAW 10       /* raw tenths of a degree to 0.01 C */
 #define MS_PER_HOUR    3600000
 #define MS_PER_DAY     86400000
 
@@ -152,6 +153,13 @@ static bool check_setpoint(const reg_model_t *m, const wgm_intent_t *in, int64_t
         return reject_with(why, WGM_REJ_LIMIT, 0);
     }
     return true;
+}
+
+bool write_guard_matter_setpoint_centi_in_limits(const reg_model_t *m, int16_t centi)
+{
+    uint16_t lo, hi;
+    setpoint_range(m, model_raw_or_zero(m, REG_WEB), &lo, &hi);
+    return centi >= (int32_t)lo * SP_CENTI_PER_RAW && centi <= (int32_t)hi * SP_CENTI_PER_RAW;
 }
 
 static bool mode_undefined(uint16_t prg)

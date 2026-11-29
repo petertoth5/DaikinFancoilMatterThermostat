@@ -49,12 +49,16 @@ esp_err_t reject_by_check(uint32_t attribute_id, const wgm_intent_t &intent, con
 }
 
 // Steps 2-5 of the write path: snapshot, policy check, queue to bus_task, republish hold.
-esp_err_t submit(uint32_t attribute_id, const wgm_intent_t &intent)
+// unrounded_centi: the setpoint as requested (0.01 degC), nullptr for the other targets.
+esp_err_t submit(uint32_t attribute_id, const wgm_intent_t &intent, const int16_t *unrounded_centi = nullptr)
 {
     bus_source_write_view(&s_view.model, &s_view.health, &s_view.status, &s_view.now_ms);
     wgm_reject_info_t why;
     if (!write_guard_matter_check(&s_view.status, s_view.health, &s_view.model, &intent, s_view.now_ms, &why)) {
         return reject_by_check(attribute_id, intent, why);
+    }
+    if (unrounded_centi && !write_guard_matter_setpoint_centi_in_limits(&s_view.model, *unrounded_centi)) {
+        return reject(attribute_id, "limit (unrounded)");   // rounding must not bring a request inside the limits
     }
     if (bus_source_intent(&intent) != ESP_OK) {
         return reject(attribute_id, "busy");
@@ -63,12 +67,13 @@ esp_err_t submit(uint32_t attribute_id, const wgm_intent_t &intent)
     return ESP_OK;
 }
 
-esp_err_t submit_decoded(uint32_t attribute_id, mapinv_res_t res, const wgm_intent_t &intent)
+esp_err_t submit_decoded(uint32_t attribute_id, mapinv_res_t res, const wgm_intent_t &intent,
+                         const int16_t *unrounded_centi = nullptr)
 {
     if (res != MAPINV_OK) {
         return reject(attribute_id, mapping_inverse_reject_name(res));
     }
-    return submit(attribute_id, intent);
+    return submit(attribute_id, intent, unrounded_centi);
 }
 
 esp_err_t submit_setpoint(uint32_t attribute_id, const esp_matter_attr_val_t &val)
@@ -77,7 +82,7 @@ esp_err_t submit_setpoint(uint32_t attribute_id, const esp_matter_attr_val_t &va
         return reject(attribute_id, "type");
     }
     wgm_intent_t intent = {};
-    return submit_decoded(attribute_id, mapping_inverse_setpoint(val.val.i16, &intent), intent);
+    return submit_decoded(attribute_id, mapping_inverse_setpoint(val.val.i16, &intent), intent, &val.val.i16);
 }
 
 esp_err_t submit_system_mode(uint32_t attribute_id, const esp_matter_attr_val_t &val)

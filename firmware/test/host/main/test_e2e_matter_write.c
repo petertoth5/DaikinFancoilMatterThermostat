@@ -574,6 +574,26 @@ TEST_CASE("e2e matter b: write_guard_matter_check reports every reject reason, t
     }
 }
 
+TEST_CASE("e2e matter b2: the unrounded request is tested against the limits, not only its rounded value", "[e2e_matter]")
+{
+    const int64_t now_ms = 1000 * SECOND_MS;
+    reg_model_t m;
+    reg_model_init(&m, STALE_FAST_MS, STALE_SLOW_MS);
+    reg_model_set_ok(&m, REG_SPL, INIT_SPL, now_ms);
+    reg_model_set_ok(&m, REG_SPH, INIT_SPH, now_ms);
+    reg_model_set_ok(&m, REG_WEB, 0, now_ms);
+    TEST_ASSERT_TRUE(write_guard_matter_setpoint_centi_in_limits(&m, 1600));    /* lower limit, exact */
+    TEST_ASSERT_FALSE(write_guard_matter_setpoint_centi_in_limits(&m, 1599));   /* rounds up to 16.0, still refused */
+    TEST_ASSERT_TRUE(write_guard_matter_setpoint_centi_in_limits(&m, 2800));    /* upper limit, exact */
+    TEST_ASSERT_FALSE(write_guard_matter_setpoint_centi_in_limits(&m, 2801));
+    reg_model_set_ok(&m, REG_SPL_W, INIT_SPL_W, now_ms);
+    reg_model_set_ok(&m, REG_SPH_W, INIT_SPH_W, now_ms);
+    reg_model_set_ok(&m, REG_WEB, WEB_FLAG(5), now_ms);   /* web limits 20.0-24.0 apply */
+    TEST_ASSERT_FALSE(write_guard_matter_setpoint_centi_in_limits(&m, 1999));
+    TEST_ASSERT_TRUE(write_guard_matter_setpoint_centi_in_limits(&m, 2400));
+    TEST_ASSERT_FALSE(write_guard_matter_setpoint_centi_in_limits(&m, 2401));
+}
+
 /* ------------------------------------------------------------ (c) setpoint happy path */
 
 TEST_CASE("e2e matter c: setpoint intent waits the 2 s debounce, then PRE WRITE VERIFY, DONE, caps counted", "[e2e_matter]")
@@ -1281,6 +1301,9 @@ TEST_CASE("e2e matter o: a pending intent expires after 60 s while polling is de
 /* The production adapter shape: the step permission is taken like bus_mwrite_step does, the gate decides at the
  * call. The gate's tx function has no context, so it reaches the fake through the static rig. */
 static mwrite_gate_t g_gate;
+/* >= 0: just before the call, the gate's last transmit is made exactly this old (the adapter takes the write's own
+ * start time as the reference, so the age at the call is the spacing it measures). */
+static int64_t g_gate_age_ms;
 
 static ps_res_t gate_tx(uint8_t addr, uint16_t reg, uint16_t value, uint8_t *exc)
 {
@@ -1290,6 +1313,10 @@ static ps_res_t gate_tx(uint8_t addr, uint16_t reg, uint16_t value, uint8_t *exc
 static ps_res_t gated_write(void *ctx, uint8_t addr, uint16_t reg, uint16_t value, uint8_t *exc)
 {
     mrig_t *r = ctx;
+    if (g_gate_age_ms >= 0) {
+        g_gate.have_tx = true;
+        g_gate.last_tx_ms = r->clock_ms - g_gate_age_ms;
+    }
     return mwrite_gate_write(&g_gate, true, r->clock_ms, gate_tx, addr, reg, value, exc);
 }
 
@@ -1297,6 +1324,7 @@ static void gated_rig_ready(mrig_t *r)
 {
     rig_ready(r);
     g_gate = (mwrite_gate_t){0};
+    g_gate_age_ms = -1;
     r->env.write = gated_write;
     r->env.write_ctx = r;
 }
@@ -1339,4 +1367,34 @@ TEST_CASE("e2e matter g2: an adapter that refuses sends no FC06 and the policy c
     TEST_ASSERT_EQUAL_UINT16(1, status(r).failures);
     TEST_ASSERT_EQUAL_INT(WGM_OUT_FAILED, status(r).target[WGM_T_SP].last_outcome);
     TEST_ASSERT_EQUAL_UINT16(INIT_SP, fake_raw(r, REG_SP));
+}
+
+TEST_CASE("e2e matter gate a: a write whose start is exactly the spacing after the gate's last transmit is not refused", "[e2e_matter]")
+{
+    mrig_t *r = &g_rig;
+    gated_rig_ready(r);
+    g_gate_age_ms = WGM_FC06_SPACING_MS;
+    intent_ok(r, WGM_T_SP, 215);
+    gated_run_until_quiet(r);
+    TEST_ASSERT_EQUAL_UINT32(1, fake_write_count(&r->fake));
+    TEST_ASSERT_EQUAL_UINT16(0, status(r).failures);
+    TEST_ASSERT_EQUAL_INT64(r->g.last_write_ms, g_gate.last_tx_ms);   /* both spacings share the write's start time */
+    rig_finish(r);
+}
+
+TEST_CASE("e2e matter gate b: a gate refusal 1 ms short is one failed write, no resend, no extra FC06 frame", "[e2e_matter]")
+{
+    mrig_t *r = &g_rig;
+    gated_rig_ready(r);
+    g_gate_age_ms = WGM_FC06_SPACING_MS - 1;
+    intent_ok(r, WGM_T_SP, 215);
+    gated_run_until_quiet(r);
+    TEST_ASSERT_EQUAL_UINT32(0, fake_write_count(&r->fake));
+    TEST_ASSERT_EQUAL_UINT16(1, status(r).failures);
+    TEST_ASSERT_EQUAL_INT(WGM_OUT_FAILED, status(r).target[WGM_T_SP].last_outcome);
+    TEST_ASSERT_EQUAL_UINT16(INIT_SP, fake_raw(r, REG_SP));
+    g_gate_age_ms = -1;   /* the gate's record is not touched by the refusal; let any resend through to see it */
+    run_for(r, WGM_FC06_SPACING_MS * 2);
+    TEST_ASSERT_EQUAL_UINT32(0, fake_write_count(&r->fake));   /* no resend of the failed write */
+    TEST_ASSERT_EQUAL_UINT16(1, status(r).failures);
 }

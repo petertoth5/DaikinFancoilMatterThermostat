@@ -21,11 +21,11 @@ static ps_res_t tx_fc06(uint8_t addr, uint16_t reg, uint16_t value, uint8_t *exc
 }
 
 /* The only FC06 call site. The decisions (step permission, health, own 15 s spacing) are in the gate; ctx is the
- * step's ps_env_t, for the clock. */
+ * step's ps_txn_t: its t_start_ms is the instant the write guard books as the write, so both spacings share it. */
 static ps_res_t link_write(void *ctx, uint8_t addr, uint16_t reg, uint16_t value, uint8_t *exc)
 {
-    const ps_env_t *env = ctx;
-    return mwrite_gate_write(&s_mw.gate, poll_sched_health(s_mw.sched) == PS_ONLINE, env->clock(env->clock_ctx),
+    const ps_txn_t *txn = ctx;
+    return mwrite_gate_write(&s_mw.gate, poll_sched_health(s_mw.sched) == PS_ONLINE, txn->t_start_ms,
                              tx_fc06, addr, reg, value, exc);
 }
 
@@ -54,7 +54,7 @@ bool bus_mwrite_emit_events(void)
 
 bool bus_mwrite_step(const ps_env_t *env, ps_txn_t *txn, int64_t *wait_until_ms)
 {
-    const wg_env_t wg_env = { .ps = *env, .write = link_write, .write_ctx = (void *)env };
+    const wg_env_t wg_env = { .ps = *env, .write = link_write, .write_ctx = txn };
     s_mw.gate.tx_allowed = write_guard_matter_may_transmit(&s_mw.guard, s_mw.sched, env->clock(env->clock_ctx));
     return write_guard_matter_step(&s_mw.guard, s_mw.sched, s_mw.model, &wg_env, txn, &s_mw.events, wait_until_ms);
 }

@@ -84,6 +84,7 @@ TEST_CASE("gate: its own 15 s spacing refuses even with step permission, boundar
     TEST_ASSERT_EQUAL_INT64(T0, gate.last_tx_ms);   /* refusals do not move the spacing reference */
     TEST_ASSERT_EQUAL_INT(PS_RES_OK, write_at(&gate, true, T0 + WGM_FC06_SPACING_MS));
     TEST_ASSERT_EQUAL_UINT(2, s_tx.calls);
+    TEST_ASSERT_EQUAL_INT64(T0 + WGM_FC06_SPACING_MS, gate.last_tx_ms);   /* the time passed in is the reference */
 }
 
 TEST_CASE("gate: bus event reasons map to the policy events, anything else reads as LINK", "[bus_mwrite_gate]")

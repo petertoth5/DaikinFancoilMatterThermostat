@@ -141,6 +141,11 @@ void write_guard_matter_init(write_guard_matter_t *g);
 bool write_guard_matter_check(const wgm_status_t *st, ps_health_t h, const reg_model_t *m,
                               const wgm_intent_t *in, int64_t now_ms, wgm_reject_info_t *why);
 
+/* Whether a setpoint as requested, in 0.01 degC before the 0.5 degC rounding, lies inside the limits that
+ * write_guard_matter_check applies to the rounded value (same registers and flags). Used by 021b to refuse a request
+ * that only rounding would bring inside. Meaningful after the check accepted the intent (limits fresh). */
+bool write_guard_matter_setpoint_centi_in_limits(const reg_model_t *m, int16_t centi);
+
 /* Check, then fill or refill the slot of the target (newest wins, debounce restarts). true: accepted
  * (event INTENT). false: rejected (event REJECT), or malformed (no event). */
 bool write_guard_matter_intent(write_guard_matter_t *g, const poll_sched_t *s, const reg_model_t *m,
