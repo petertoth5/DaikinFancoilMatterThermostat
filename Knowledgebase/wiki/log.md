@@ -687,3 +687,23 @@ Session facts relayed by the orchestrator (not in raw).
 - concepts/firmware-architecture s7: task rows 021a (Part B on `wip/021b` `8aafafa`) and 021b (implemented on branch, build-verifier partial PASS, reviewer CONDITIONAL GO, not flashed); new entry "021a Part B + 021b on branch 2026-11-28" (verifier results, reviewer conditions, findings F1–F5/F8/F9, partial fixes branch `541b8ab`, on-site build worktree `~/dmt-021b`, flash commands, expected boot lines).
 - s8: new open item (second verifier run, unfinished fixes, F3 amends R1, F4 amends 021a MW2, flash + 022 W tests, merge, logs to raw).
 - index.md: firmware-architecture summary. Not changed: `raw/`, `firmware/`, `tasks/`, `docs/`. Not committed.
+
+## [2026-11-28] sync | 021b fixes F1–F5 + F9, delta review, decisions F5 / m1 / m2
+Session facts and user decisions (session 2026-11-28, not in raw), relayed by the orchestrator.
+- concepts/firmware-architecture s6: new subsection "021b fix decisions F5, m1, m2" (F5 strict reject of unrounded out-of-limit setpoints kept; m1 align gate spacing reference with the guard timestamp + e2e gate-refusal test; m2 flicker window accepted, observe on site).
+- s7: task row 021b annotated; entry "021a Part B + 021b on branch 2026-11-28" extended (user had not built `~/dmt-021b` at session start, build commands given, board on 020; F1–F5 + F9 on local `wip/021b-fixes` in `~/dmt-021b-fix` from `541b8ab`, uncommitted, dev-reported tests 262/0/0, 104/0/0, guards bus-write / bus, self-tests 407 / 186; F1–F5 details; reviewer delta GO with minors m1 / m2 + nit; build-verifier BLOCKED by tooling, deps registry-only by file read; next steps).
+- s8: 021b open item updated (remaining: m1 fix, verifier re-run, m1 delta check, image choice, commit; m2 observation; nit).
+- index.md: firmware-architecture summary. Not changed: `raw/`, `firmware/`, `tasks/`, `docs/`. Not committed.
+
+## [2026-11-29] sync | 021b m1 fix, reviewer m1 delta, build-verifier re-run
+Session facts (session 2026-11-29, not in raw), relayed by the orchestrator.
+- concepts/firmware-architecture s6 "021b fix decisions F5, m1, m2": m1 row marked implemented 2026-11-29.
+- s7: task row 021b (m1 implemented, verifier full PASS, still uncommitted); entry "021a Part B + 021b on branch 2026-11-28": old "Next" struck, new bullet "Session 2026-11-29" (m1 change `link_write` -> `txn->t_start_ms` to `mwrite_gate_write`, gate a/b e2e tests via test hook `g_gate_age_ms`, dev deviation; reviewer m1 delta GO + minors; build-verifier full re-run PASS: guards bus-write / bus, bins 0x1bc950 / 0x1b9c80 57 % free, flash_args, nm, host 264/0/0 + 104/0/0, lint 407 / 186, failure proofs, deps registry-only, diff scope 19 files +457/-60; clang-tidy not run; build_ro dir-name deviation; tooling note; status).
+- s8: 021b open item updated (m1 / verifier / reviewer check done; remaining: image choice, commit / push, m1 reviewer minors, m2 observation, rest unchanged).
+- index.md: firmware-architecture summary. Not changed: `raw/`, `firmware/`, `tasks/`, `docs/`. Not committed.
+
+## [2026-11-29] sync | 021b fixes committed 9f5edea, fixes build chosen for flashing
+User decisions and session facts (session 2026-11-29, not in raw), relayed by the orchestrator.
+- concepts/firmware-architecture s7: task row 021b (committed + pushed `wip/021b-fixes` = `9f5edea` on `541b8ab` on `8aafafa`; user chose the fixes build); entry "021a Part B + 021b on branch 2026-11-28": old status bullet struck, new bullet "Session 2026-11-29, user decisions + commit" (decisions, commit, `541b8ab` / `wip/021b-fixes-partial` warning scope, `8aafafa` 2nd verifier run superseded not verified, flash source `~/dmt-021b-fix` with build / flash commands and expected boot / header lines, extra on-site observations m2 + `link_write` wiring, merge after acceptance).
+- s8: 021b open item (2nd verifier run superseded, not verified; commit / image choice done; merge target `wip/021b-fixes`).
+- index.md: firmware-architecture summary. Not changed: `raw/`, `firmware/`, `tasks/`, `docs/`. Not committed.
