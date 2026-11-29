@@ -2,7 +2,7 @@
 title: EKWHCTRL1 wall control
 type: entity
 sources: ["EKWHCTRL0.EKWHCTRL1.EKRTCTRL1_Installation manual_N420384A_English.pdf", "EKWHCTRL1,EKRTCTRL1,EKWHCTRL0_Installation manual_N420384A ModBus RTU_English.pdf", "phase1-probe-2026-11-28-a-bench-c.log", "phase1-probe-2026-11-28-b-read-image.log", "phase1-probe-2026-11-28-c-write-image.log", "phase1-probe-2026-11-28-measurement-log.md"]
-updated: 2026-11-28
+updated: 2026-11-29
 ---
 
 # EKWHCTRL1
@@ -12,7 +12,7 @@ Wall control with two serial terminal blocks ([[sources/n420384a-english]] p3, s
 - **"A A B B -"** = legend **A "ModBus RTU Serial Connection"**.
 
 (An earlier wiki version had these two roles reversed; corrected 2026-11-07 after the visual check.)
-Also has a CP presence terminal and L/N supply. Hosts [[entities/ekwhctrl0]] as on-board PCB. EKWHCTRL1 has "a specific serial port to connect", so a connection from the INN-FR-B32 board is not needed in that case (p1). Wiring rules: [[concepts/modbus-rs485-link]]. Related: [[entities/ekrtctrl1]], [[entities/inn-fr-b32]].
+Also has a CP presence terminal and L/N supply. **Note (2026-11-29):** the L/N claim is not supported by raw: `datasheet-reader` (2026-11-29, both manuals, visually verified) found no L/N terminal and no mains rating on the panel; L/N goes to the fancoil PCB in the p3 figure. The user reports mains L/N in the wall box (2026-11-29, user-reported, not in raw). Conflict recorded, not resolved: [[concepts/node-power-supply]] Conflict D1. Hosts [[entities/ekwhctrl0]] as on-board PCB. EKWHCTRL1 has "a specific serial port to connect", so a connection from the INN-FR-B32 board is not needed in that case (p1). Wiring rules: [[concepts/modbus-rs485-link]]. Related: [[entities/ekrtctrl1]], [[entities/inn-fr-b32]].
 
 ## p3 lower diagram (visually verified)
 Legend: "1. Terminal block for device connection", "2. The terminal block for CP presence contact connection", "3. PCB". Item 1 is the panel "+ A B -"; item 2 points at the block that also carries "A A B B -" (see below). Four wires run from the panel "+ A B -" to the "+ A B -" plug of PCB #1 (N540022B = [[entities/inn-fr-b32]], inferred); a dashed 2-wire "RS485" line daisy-chains to PCB #2 and ends in "120 Ω". No star. The diagram does not say who polls whom on "+ A B -". The only drawn 120 Ω and the "RS485" dashed chain are on this fancoil link (board 1 -> board 2), **not** on "A A B B -" (`datasheet-reader`, p3 rendered at 600 dpi, 2026-11-08).
@@ -33,6 +33,9 @@ Legend: "1. Terminal block for device connection", "2. The terminal block for CP
 - **2026-11-08 (user, second round):** **nothing is connected to "A A B B -" today.** The node will be the **sole Modbus master** on "A A B B -" (FC03 polling, FC06 only on Matter commands; amended 2026-11-27, OS6 / W1: plus console-only writes in the phase-1 write image, [[concepts/firmware-architecture]] section 1); staged phasing read probe -> read-only mirror -> writes ([[concepts/bus-topology]]). The user's "-AB+" meant "+ A B -" (panel <-> fancoil, untouched by the node).
 - **2026-11-08 (user decision):** the new node connects to the **"A A B B -"** ModBus RTU port, **not** to "+ A B -". User: "I found out that the -AB+ connector is really for the direct connection of the fancoil to the thermostat. So this connector is not the modbus we shall use but we have to use the AABB connector instead. This needs a redesign [...]" (full quote in [[concepts/bus-topology]]). Agrees with the manual p3 legend (A = Modbus RTU, B = fancoil). Redesign recorded as architecture v0.3, approved by the user 2026-11-08 ([[concepts/firmware-architecture]]).
 - 2026-11-07: the fancoil pair is physically on the **"+ A B -"** block (still valid). *(Superseded 2026-11-08: "the new node is to tap in on that pair".)* This **agrees** with the manual ("+ A B -" = serial connection for fancoil). No source-vs-user conflict exists here.
+
+## Node power (hw-power track)
+How the node is powered in the final hidden installation is tracked separately: [[concepts/node-power-supply]].
 
 ## Open questions
 - (a) *(Not relevant for the node since 2026-11-08; the node does not touch "+ A B -".)* The manual calls "+ A B -" the "serial connection for fancoil", not Modbus RTU. Is the panel <-> fancoil link actually Modbus RTU 9600 8N1? p1 says the INN-FR-B32 "+AB-" terminal connects to a Modbus RTU network and p3 draws the line as "RS485", so likely yes *(inferred, unverified)*.

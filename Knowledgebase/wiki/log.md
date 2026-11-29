@@ -713,3 +713,17 @@ Session facts (session 2026-11-29, not in raw), relayed by the orchestrator.
 - concepts/firmware-architecture s7: new bullet "Session 2026-11-29, builds + postponement" in entry "021a Part B + 021b on branch 2026-11-28" (read-only worktree check `~/dmt-021b-fix` at `9f5edea`, clean, managed_components present, sdkconfig has `CONFIG_DMT_SOURCE_BUS=y` + `CONFIG_DMT_MATTER_WRITE=y`; both images built, guards `bus-write` / `bus`; flash + control tests postponed, user off site, board still on 020; remaining steps unchanged); task row 021b status updated.
 - s8: 021b open item (builds done, flash + tests postponed).
 - index.md: firmware-architecture summary. Not changed: `raw/`, `firmware/`, `tasks/`, RESUME.md (already consistent, commit `fa1af2a`). Not committed.
+
+## [2026-11-29] capture | hw-power: new track page node-power-supply, D1 conflict
+Tag: `hw-power` (separate hardware track, not SW). Facts from the `datasheet-reader` report 2026-11-29 (visually verified, PDF pages read as images) on existing raw files; user answers 2026-11-29 (user-reported, not in raw), relayed by the orchestrator.
+- concepts/node-power-supply: new page (goal / scope, user constraints and answers, facts from WROOM datasheet, board schematic, MAX485 datasheet, both N420384A manuals; conflict D1; gaps / open questions; options: architect evaluation pending; decisions: none).
+- entities/ekwhctrl1: note on the "L/N supply" claim (not supported by raw, D1), user report kept; link to node-power-supply.
+- entities/yd-esp32-s3-coreboard: link to node-power-supply from Power path.
+- index.md: node-power-supply added under Concepts; ekwhctrl1 summary notes D1.
+- RESUME.md: new section "Hardware track: node power (hw-power)" with own start prompt; pointer line to the two tracks. Firmware "Next" / start prompt unchanged. Not changed: `raw/`, `firmware/`, `tasks/`. Not committed.
+
+## [2026-11-29] sync | hw-power: architect options evaluation recorded
+Tag: `hw-power`. Architect evaluation 2026-11-29 (proposal, not decided), relayed by the orchestrator (not in raw). Standards / products marked *(external)*, derived values *(inferred)*.
+- concepts/node-power-supply: "Options" placeholder replaced (input choice: USB-C COM preferred, J1-21 fallback without soldering (inferred, bench test open), 3V3 rejected; supply sizing, CC, heat; options table A / A' / B / C / D / E; batteries, Wi-Fi, separation; ranking per location a / b / c; risks). Gaps items 11–17 added (on-site / bench checks). Clarification: the orchestrator's brief had wrongly said J1-21 needs "IN-OUT" closed; the wiki was right, no conflict.
+- index.md: node-power-supply summary. RESUME.md: hw-power section only. Not changed: `raw/`, `firmware/`, `tasks/`. Not committed.
+- Correction (2026-11-29): option (c) "never from the fancoil PCB terminals" was wrongly labelled a user decision; reworded as architect recommendation (proposal), label removed, Gaps item 18 added (open user decision: does tapping the fancoil mains feed upstream count as "touching the fancoil"?).

@@ -2,7 +2,7 @@
 title: YD-ESP32-S3-COREBOARD (dev board carrying the ESP32-S3-WROOM-1)
 type: entity
 sources: ["ESP32-S3-DEV-N16R8-US_EN_10048120 (1).pdf", "ESP32-S3-DEV-N16R8-US_EN_10048120.pdf", "project-brief.md"]
-updated: 2026-11-28
+updated: 2026-11-29
 ---
 
 # YD-ESP32-S3-COREBOARD
@@ -23,6 +23,7 @@ Dev board (VCC-GND studio, schematic dated 2022/6/1, revision "*") carrying the 
 - **J1-21 is an input only**: with "IN-OUT" open, D3 blocks the board's 5V net from the pin, so the pin shows no 5 V when the board is powered from USB *(inferred from the diode direction)*.
 - **5 V pin observation explained (inferred):** the user's report (bench 2026-11-27) that the 5 V pin "seems not working" while powered from the UART USB port fits an unpopulated "IN-OUT" link. **Correction:** the earlier wiki hypothesis "the 5 V pin is only fed from the other USB connector" is wrong per the schematic: neither USB port feeds J1-21 through D3. ~~To confirm on the board: is the "IN-OUT" 0 Ω pad empty?~~ **Confirmed by user observation 2026-11-28 (physical board, not in raw):** the "IN-OUT" bridge on the front of the board is **empty** (user: "seems to be an empty bridge there", labelled "inout"). Together with the schematic this explains the observation: J1-21 is input-only behind D3 and is not fed from either USB port. (Still *inferred*: that the user's board is this YD-ESP32-S3-COREBOARD.)
 - **Consequence:** the header 5 V pin cannot power the MAX485 module unless the "IN-OUT" bridge is closed (soldering; the user cannot solder, 2026-11-28). The module stays on the 3V3 pin, as already decided (OS4, [[concepts/firmware-architecture]] section 4).
+- **Final installation power** (hw-power track, separate from SW): [[concepts/node-power-supply]] (J1-1/2 3V3 tied directly to the AMS1117 output without protection; no input ratings in the schematic).
 
 ## On-board peripherals (schematic p2)
 - WS2812B RGB LED on **GPIO48** via 0 Ω "RGB".

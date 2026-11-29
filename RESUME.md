@@ -2,6 +2,8 @@
 
 Update after EVERY step. Keep short.
 
+**Two tracks:** SW (firmware; sections "Next" + "Start prompt" below) and **hw-power** (node power in the final hidden installation; own section "Hardware track: node power (hw-power)" at the end, own start prompt).
+
 ## Project
 Matter-over-Wi-Fi thermostat on ESP32-S3-WROOM-1-N16R8-M + MAX485-M breakout (bench + on-site phase-1 run; MAX3485 3.3 V module for deployment, D23 amended), connected to the Daikin EKWHCTRL1 **"A A B B -" Modbus RTU port** (nothing else there). Node = **sole Modbus master** (FC03 polling; FC06 on Matter commands in phase 3). Phasing: 1 on-site read probe -> 2 Matter read-only mirror -> 3 Matter writes; **amended (OS6, W1–W14):** console-only writes in a separately built phase-1 **write image** (task 019) for an on-site control test; read image and Matter image stay write-free until phase 3. Knowledge: `Knowledgebase/wiki/` (agent-maintained, start at `index.md`; design and decisions in `concepts/firmware-architecture.md`), sources `Knowledgebase/raw/` (read-only for agents). Rules: root `CLAUDE.md`. Agents: `.claude/agents/README.md`. Tasks: `tasks/README.md`, spec `tasks/019-probe-console-writes.md`.
 
@@ -39,4 +41,17 @@ Matter-over-Wi-Fi thermostat on ESP32-S3-WROOM-1-N16R8-M + MAX485-M breakout (be
 ## Start prompt (copy/paste into a fresh session in this repo; orchestrator is the default agent, else `claude --agent orchestrator`)
 ```
 Read RESUME.md and CLAUDE.md, then continue the DaikinFancoilMatterThermostat project from "Next". Use the wiki (Knowledgebase/wiki/index.md, design in concepts/firmware-architecture.md, esp. s7 "021a Part B + 021b on branch 2026-11-28") as the source of truth. Decided: D1-D23, 2a-1..10, 2b-P1..P10, OS1-OS6, W1-W14 (W4 amended), PR1-PR14 (PR6 amended by 021a V1/V2), spec 019 A1-A10/B1-B4, 020 B1-B7, 021a V1-V9, 021b R1-R3, 022 P13. State (2026-11-29, user off site): main = 4d528c3 (wiki commits, pushed) on 8a643a6 (020 + 021a Part A, GO). The board runs the 020 image (~/dmt-020), commissioned in SmartThings, read checks passed. Branch wip/021b = 8aafafa (021a Part B + 021b, reviewer CONDITIONAL GO; its 2nd verifier run is superseded, not verified). Fixes F1-F5 + F9 + m1 committed + pushed as wip/021b-fixes = 9f5edea (on 541b8ab on 8aafafa): build-verifier full PASS, firmware-reviewer GO. wip/021b-fixes-partial = 541b8ab alone: never build/flash (superseded). User decided: flash the fixes build 9f5edea from worktree ~/dmt-021b-fix/firmware/matter (not ~/dmt-021b). Both 9f5edea builds are done (guards bus-write / bus OK); on-site flash + control tests were POSTPONED 2026-11-29 (user off site, not flashed, board on 020). First ask the user whether they are back on site and ready to flash, then follow Next step 1; flash/test rules unchanged; also observe the m2 flicker and confirm the link_write wiring (writes >= 15 s apart succeed). Open: m2 flicker observation on site, 022 I1-I5, Abs limits (a)/(b), 020 reviewer minors (1)-(4). Respect the hard rules in RESUME.md (A/B only with node unpowered and mains off; flash only with A/B disconnected). Update RESUME.md after every step.
+```
+
+## Hardware track: node power (hw-power) — separate from SW
+- **Scope:** how to power the node when it is built in hidden in the final installation. Separate from the firmware work; does not change firmware. Wiki page `Knowledgebase/wiki/concepts/node-power-supply.md`; log entries tagged `hw-power`.
+- **Last step (2026-11-29):** architect options evaluation recorded on the wiki page (Options: input choice, options A–E, ranking per location, risks; on-site checks added to Gaps items 11–17). Conflict D1 still open; item 18 corrected 2026-11-29 to an open user decision (was mislabelled as decided).
+- **Status:** options evaluated (proposal); **nothing decided**.
+- **Next:**
+  1. User does the on-site / bench checks (wiki Gaps items 11–18; item 18 = open user decision: may a node near the fancoil (location c) be fed from the fancoil's mains line upstream of the fancoil? (the hard rule covers only "+ A B -" / CP); mains off; "+ A B -" / CP untouched).
+  2. User picks location + option; record in Decisions.
+
+### hw-power start prompt (copy/paste into a fresh session in this repo)
+```
+Read RESUME.md, CLAUDE.md and Knowledgebase/wiki/concepts/node-power-supply.md. Continue ONLY the hw-power track (how to power the Matter node hidden in the final installation), from the section "Hardware track: node power (hw-power)" in RESUME.md. Do not touch firmware/, tasks/ or the SW "Next" / start prompt. Respect the hard rules in RESUME.md (never touch "+ A B -" or CP; mains off for any wiring). Conflict D1 and the open questions are on the wiki page; nothing is decided yet. Tag every log.md entry for this track with hw-power. Update the hw-power section of RESUME.md after every step.
 ```
