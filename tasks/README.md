@@ -69,6 +69,29 @@ Wiki: architecture sec. 6 "Combined 2b+3 plan". One production image = Matter BU
 
 Order: 020 and 021a in parallel (021a part B after 020's mapping constants); 022 any time, re-sync after 021b; 021b after 020 + 021a. Build: `build/` production, `build_ro/` read-only fallback (= 020), `build_sim/` dev.
 
+## Production track P1-P5 (user decisions PD1-PD13, 2026-11-30)
+The wiki page is `concepts/productization`. Specs were written 2026-11-30 by `architect` and **approved by the user 2026-11-30**. The answers are recorded at the end of each spec: V1-V5 (023), F1-F6 (024), D1-D3 (025), H1-H4 (026), E1-E3 (027). All recommended defaults, except: 023 V1 as recommended with explicit numbers (`v1.0.0` tag on the 021b-fixes merge commit, first release `v1.0.1`, P2 = `v1.1.0`); 024 F1 `qrencode` approved for the label image only; 024 F3 commissioning data only, no device-info strings (narrows the wiki target settings, see 024 A1). Writers follow PD13:
+- `firmware-dev` writes `firmware/` only;
+- `product-dev` (`.claude/agents/product-dev.md`, created 2026-11-30) writes `production/`, `docs/` (except `docs/phase1-probe/`), `hardware/`, `enclosure/` and `CHANGELOG.md`; never `firmware/`.
+
+Facts come from the wiki only, and unknowns are `TBD`. WireViz, OpenSCAD and `qrencode` (024 F1) are host tools for docs, CAD and labels only. No new IDF component.
+
+| # | Task | Depends on / gate | Writer | Model | Bus-touching | Status |
+|---|---|---|---|---|---|---|
+| 023 | [P1 release packaging, board profile overlay, bin rename, `flash.sh`](023-release-packaging-board-profile.md) | 021b on-site acceptance + merge `wip/021b-fixes` + tag `v1.0.0` (PD10) | firmware-dev (A), product-dev (B) | sonnet | yes (pins move into the overlay; flashing gate) | approved 2026-11-30 (V1-V5); **gate closed** (021b on-site acceptance + merge + tag); build-verifier + full firmware-reviewer |
+| 024 | [P2 factory data `fctry`, per-device codes, QR label, bench test plan](024-factory-data-qr.md) | 023; unit 001 only after 021b acceptance (PD12) | firmware-dev (A), product-dev (B) | sonnet | yes (boot order / early DE hold must stay unchanged) | approved 2026-11-30 (F1-F6; F3 = commissioning data only); **gate closed** (after 023); build-verifier + full firmware-reviewer |
+| 025 | [P3 user, installer, commissioning, flashing docs; release notes + changelog templates](025-product-docs.md) | drafts now; final + re-sync after 024; hw-power values TBD | product-dev | sonnet | no (procedure; hard rules) | approved 2026-11-30 (D1-D3); **drafts may start now**; orchestrator fact check |
+| 026 | [P4 hardware pages, BOM move, wiring tables + WireViz, measurement worksheet](026-hardware-bom-wiring.md) | partial now; final after the user's measurements + hw-power decision + MAX3485 choice | product-dev | sonnet | no (docs; pin table safety-relevant) | approved 2026-11-30 (H1-H4); **partial may start now**, final gated; orchestrator check + firmware-reviewer read of pin tables (H3) |
+| 027 | [P5 parametric OpenSCAD enclosure + print/test acceptance](027-enclosure.md) | 026 final + hw-power location (scope re-check at the gate) | product-dev | sonnet | no | approved 2026-11-30 (E1-E3); **gate closed** (skeleton draft allowed); user print/fit acceptance |
+
+Order:
+1. 025 drafts and 026 partial may start now (`product-dev` exists).
+2. 023 after the gate.
+3. 024 after 023.
+4. 025 re-sync after 024.
+5. 026 final after the measurements.
+6. 027 last.
+
 ## Retired (files kept as short notes so numbering and history stay clear)
 - 002 esp-modbus master spike / `mb_link` (2026-11-24, user decision E2 on escalation S3) -> replaced by 012 (`mb_rtu`), 013 (lint + ELF check), 014 (`rs485_port` + `mb_link`); spike evidence in `docs/spikes/002-esp-modbus.md`; the esp-modbus route survives only as the documented fallback E1b in 014 (amended 2026-11-24, user decision)
 - 003 `rtu_sniff` (v0.3, 2026-11-08) -> was replaced by 002, now by 012/014
