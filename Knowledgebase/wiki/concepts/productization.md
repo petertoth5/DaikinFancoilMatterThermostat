@@ -1,0 +1,180 @@
+---
+title: Productization (production track)
+type: concept
+sources: ["MAX485-M_EN_10035508.pdf"]
+updated: 2026-11-30
+---
+
+# Productization (production track)
+
+**Provenance of this page:** unless stated otherwise, the content is the architect's productization proposal of 2026-11-30, approved by the user on 2026-11-30 (the user picked the recommended option everywhere). It is session material relayed by the orchestrator, **not in raw**. Facts from the orchestrator's local inspection are labelled *(local inspection)*; facts about third-party tools / services are labelled *(external)*; derived statements are marked *(inferred)*.
+
+## Goal / scope
+- Turn the working node into a reproducible small product: release packaging, per-device commissioning data, labels, docs, hardware / BOM / wiring, enclosure.
+- **Hobby / small batch. Explicitly not certified and not audited** (no Matter certification, no safety / EMC approval).
+- **Separate track** (tag `production` in [log.md](../log.md), own section and start prompt in `RESUME.md`, PD9). It sits next to:
+  - the SW firmware work ([[concepts/firmware-architecture]]), which it does not change except through gated phases P1 / P2 below;
+  - the hw-power track ([[concepts/node-power-supply]]), whose decision (location + supply) it consumes.
+- Production firmware candidate: `9f5edea` (`wip/021b-fixes`), treated as such by the user 2026-11-30; **still untested on hardware** (built, not flashed; [[concepts/firmware-architecture]] s7 / s8).
+- Work with the current MAX485-M now and keep the 3.3 V (MAX3485) option open. New board types must be easy to add (user, 2026-11-30). Recorded as **D23 amended 2026-11-30** in [[concepts/firmware-architecture]] s6 (MAX485-M = current build module; MAX3485 = kept 3.3 V option, no longer the committed deployment module).
+
+## Approved plan (A–G)
+
+### A. Folder structure
+- `production/`:
+  - `README.md`.
+  - `flash.sh`: one command; refuses to run until the user types an `AB-OFF` confirmation (A/B disconnected). `--first` = erase + bins + fctry; `--update` = no erase.
+  - `provision.sh`: per device fctry.bin, codes, label, one `devices.csv` row.
+  - `releases/vX.Y.Z/`: bins, ~~`flash_args` / `flash_args.first`~~ one `flash_args` per variant (spec 023 V4, approved 2026-11-30; differs from this plan's two files, see "Task specs 023–027"), `manifest.json` (version, git hash, board id, sha256, IDF / esp_matter versions), `RELEASE-NOTES.md`. Release bins are in git (PD8).
+  - `devices/`: **git-ignored secrets** (fctry.bin, codes, QR PNG).
+  - `devices.csv`: in git, no secrets.
+  - `labels/label-template.svg`.
+- Elsewhere:
+  - `CHANGELOG.md`.
+  - `docs/`: user-guide, installer-guide, commissioning, flashing; `docs/hardware/BOM.md` + `wiring.md` + `wiring.yml` (WireViz). The existing `docs/BOM.md` moves to `docs/hardware/`. **Wiki follow-up:** spec 026 will `git mv docs/BOM.md docs/hardware/BOM.md`; when 026 lands, the wiki references to `docs/BOM.md` ([[concepts/firmware-architecture]] s1 roadmap item 4 and the s8 D23 note) must be updated to the new path.
+  - `hardware/boards/<id>/board.md`; `hardware/rs485/max485-m.md` + `max3485.md`.
+  - `enclosure/dmt-case.scad` + `params/<board>-<module>.scad` + `stl/`.
+  - `firmware/matter/version.txt`; `firmware/matter/boards/<id>/sdkconfig.board` (board overlay); `tools/make_release.sh`.
+- Board variant = sdkconfig overlay + hardware page. The RS485 module type needs no firmware change (PR10, [[concepts/firmware-architecture]] s6).
+- Changing a pin overlay counts as **bus-touching** and needs a `firmware-reviewer` pass.
+
+### B. Commissioning
+- **Per-device unique passcode + discriminator** in a factory NVS partition `fctry` at **0x16000, size 0x6000**, in the free gap of the current partition table (PD2, PD4).
+- Current state *(local inspection by the orchestrator 2026-11-30 in `~/dmt-021b-fix` at `9f5edea`, not in raw)*:
+  - `partitions.csv`: nvs 0x9000 / 0xC000, phy_init 0x15000 / 0x1000, factory app 0x20000 / 0x400000.
+  - sdkconfig: `EXAMPLE_COMMISSIONABLE_DATA_PROVIDER=y`, `ENABLE_TEST_SETUP_PARAMS=y` (20202021 / 3840), `EXAMPLE_DAC_PROVIDER=y`, `NONE_DEVICE_INFO_PROVIDER=y`, `CHIP_FACTORY_NAMESPACE_PARTITION_LABEL="nvs"`.
+  - The gap claim: nvs ends at 0x15000 (0x9000 + 0xC000) *(inferred)*. ~~the phy partition size was not relayed, so the phy end vs 0x16000 is **not checked on the wiki** (open question Q1).~~ **Q1 answered 2026-11-30** *(local inspection, not in raw)*: `partitions.csv` has `phy_init 0x15000 size 0x1000`, ending at 0x16000, so **0x16000–0x1FFFF is free**. Checked by the orchestrator in `~/dmt-021b-fix` at `9f5edea` and by the architect on `main`; spec 024 step A0.1 re-checks it on the merged tree (and stops if anything lies in 0x16000–0x1BFFF, `tasks/024-factory-data-qr.md`).
+- Target settings (plan B as approved): `ENABLE_ESP32_FACTORY_DATA_PROVIDER=y`, `FACTORY_COMMISSIONABLE_DATA_PROVIDER=y`, ~~`FACTORY_DEVICE_INSTANCE_INFO_PROVIDER=y`~~ (superseded by 024 F3 2026-11-30), partition label `"fctry"`, `ENABLE_TEST_SETUP_PARAMS=n`.
+- **Target settings after 024 F3 (narrowed 2026-11-30; user decision F3 "commissioning data only"; table in `tasks/024-factory-data-qr.md` A1; Kconfig file:line = architect code-read of the local esp_matter 1.6.1 / CHIP tree *(external, not in raw; not yet built or run; 024 A0.2a re-checks on the merged tree)*):**
+  - `CONFIG_ENABLE_ESP32_FACTORY_DATA_PROVIDER=y`.
+  - `CONFIG_FACTORY_COMMISSIONABLE_DATA_PROVIDER=y`, written explicitly.
+  - `CONFIG_EXAMPLE_DAC_PROVIDER=y`, **must be written explicitly**: once the factory provider is on, the choice default switches to `FACTORY_PARTITION_DAC_PROVIDER` (esp_matter `components/esp_matter/Kconfig:30-40`). Keeps the shared test DAC (below).
+  - `CONFIG_ENABLE_ESP32_DEVICE_INSTANCE_INFO_PROVIDER` not set; `EXAMPLE_DEVICE_INSTANCE_INFO_PROVIDER` stays the choice default (CHIP generic provider, as today).
+  - `NONE_DEVICE_INFO_PROVIDER=y` unchanged.
+  - `CONFIG_CHIP_FACTORY_NAMESPACE_PARTITION_LABEL="fctry"`.
+  - `CONFIG_ENABLE_TEST_SETUP_PARAMS` not set.
+  - `CONFIG_USE_TEST_SERIAL_NUMBER` unchanged (default `"TEST_SN"`).
+  - Consequence: `fctry` holds the **commissioning data only**; no vendor / product / hardware-version / serial string is added. The local serial `NNN` (PD12; dev boards 900+, F4) is only on the label and in `devices.csv`, not in `fctry`, and the node does not report it.
+  - **TBD (024 A0.2c2):** the serial a controller shows is expected to stay `"TEST_SN"` *(inferred from the Kconfig help text; not checked)*.
+  - **TBD (024 A0.2c3):** verify that no runtime-written `chip-factory` key lives in `nvs` today, so moving the factory-namespace label to `fctry` does not hide one (spec 024 stops if one exists).
+- Keep the **shared test DAC** and VID/PID **0xFFF1 / 0x8000**. Per the architect, the esp_matter 1.6.1 Kconfig allows this combination (code reading, *not yet run on a device*).
+- Generator (PD3): own script using IDF-bundled tools only (`nvs_partition_gen.py`, the IDF Python env); no esp-matter-mfg-tool; chip-cert not needed while the test DAC is kept.
+- Label (PD11): QR + 11-digit manual code + serial + fw version on a paper sticker in a case recess, plus a card copy.
+- Factory reset: BOOT held 5 s (D6; **untested on a device**, [[concepts/firmware-architecture]] s8) erases the fabrics, keeps fctry.
+- **New hazard** *(inferred)*: BOOT held during power-up = download mode; the MAX485-M driver may stay enabled on a wired bus (OS2 boot-window risk, [[concepts/firmware-architecture]] s4). The user guide must say: **press BOOT only while the node is running.**
+- **Safety finding: factory reset restarts with BOOT held (2026-11-30; *inferred*, open; architect finding in spec 024, relayed by the orchestrator, not in raw):** `reset_button.c` calls the factory-reset action at 5 s **while BOOT (GPIO0) is still held**, so the restart happens with GPIO0 low.
+  - **TBD:** whether that software restart re-samples the GPIO0 strapping pin and enters download mode, with the MAX485-M driver possibly enabled on a wired bus (OS2). Measured on the bench by spec 024 **T1.5** (first D6 run on a device, A/B disconnected).
+  - **Provisional rule until T1.5:** every factory reset is done **with A/B disconnected** (also in the `RESUME.md` hard rules, marked provisional).
+  - If T1.5 ends in download mode: a small **separate firmware fix** is needed (trigger the reset on BOOT release instead of at 5 s while held); spec 024 F6 escalates it. Also an open item in [[concepts/firmware-architecture]] s8.
+- Flash encryption / secure boot: **deferred explicitly** (PD5). OTA: out of scope (it would need a repartition + erase + re-commissioning; PD4).
+- **Unit 001** (the existing board, PD12): add fctry without erase (writes 0x8000, 0x16000, 0x20000); the fabric should survive *(inferred, verify on the bench)*; only after 021b acceptance.
+
+### C. End-to-end process (8 steps)
+1. `make_release`.
+2. `provision`.
+3. Flash with A/B off.
+4. Label.
+5. Bench self-test: boot line, fw, codes match the label, D6 reset, silence with A/B open.
+6. Site install per the hard rules (`RESUME.md`) + hw-power ([[concepts/node-power-supply]]).
+7. Commission by QR (SmartThings, [[concepts/dev-environment]]).
+8. User-guide checks.
+
+### D. Hardware / BOM
+- **Current build:** YD board ([[entities/yd-esp32-s3-coreboard]]) + MAX485-M ([[entities/max485]]) at **3.3 V**, outside the chip's 5 V ±5 % supply rating ([[sources/max485-datasheet]] p2) if U1 is a 5 V part *(inferred; OS4 / PR10)*. Wiring per [[concepts/firmware-architecture]] s4: GPIO5 -> DI, RO direct to GPIO4, GPIO6 -> DE + /RE with a single 10k to GND, A/B crossed, R7 120 Ω fitted. Power per [[concepts/node-power-supply]] (**not decided**).
+- **3.3 V variant:** MAX3485 module kept as an option, same wiring, no firmware change. Per **D23 amended 2026-11-30** (user: "Currently we are working with the MAX485 board, there is no 3.3V compatible one. Work with this currently, keep the 3.3V option."; [[concepts/firmware-architecture]] s6): the MAX485-M is the current build module, the MAX3485 module is a kept 3.3 V option and no longer the committed deployment module.
+- **No soldering:** a screw-terminal breakout for the board (fit to confirm), the 10k between terminals, Dupont leads, a pluggable 2-pole A/B terminal at the case wall.
+- **User measurements needed:** board outline, holes, USB / BOOT / RST / LED positions, module dimensions, MAX3485 product choice.
+
+### E. Enclosure (PD7)
+- OpenSCAD, parametric.
+- Antenna end at a wall, away from metal. Vents (≈ 1 W).
+- Label recess ≥ 25 × 25 mm, BOOT pin-hole, LED window, cable entries + strain relief.
+- **Never mains inside the printed case** (not flame-rated). PETG / ASA, not PLA.
+- Fit-test print, then RSSI with the lid closed (target better than −70 dBm).
+
+### F. Docs
+
+| Doc | Audience |
+|---|---|
+| user-guide | end user (daily use, factory reset, BOOT warning) |
+| installer-guide (hard rules first) | installer (wiring, power, A/B with mains off) |
+| commissioning | whoever adds the node to the controller (QR / manual code) |
+| flashing | maintainer (`flash.sh`, A/B off) |
+| BOM / wiring (`docs/hardware/`) | builder |
+| RELEASE-NOTES / CHANGELOG | maintainer, user |
+
+Markdown; PDF later, optional. The audience column is the orchestrator's relay of the architect table, condensed *(wording inferred)*.
+
+### G. Phases
+
+| Phase | Content | Gate | Checks |
+|---|---|---|---|
+| P1 | release packaging + board profile + bin rename `dmt-matter-bus` (fixes 020 reviewer minor (4), the OS5 hazard "SIM/BUS same bin name") | 021b on-site acceptance + merge | build-verifier + firmware-reviewer |
+| P2 | factory data + QR | P1 | build-verifier + firmware-reviewer (boot order / early DE hold unchanged); host tests for the verifier / base38 / Verhoeff |
+| P3 | docs | drafts now, finalised after P2 | — |
+| P4 | hardware / BOM / wiring | partly now; finished after the user's measurements + the hw-power decision + the MAX3485 choice | — |
+| P5 | enclosure | after P4 + the hw-power location | — |
+
+## Decisions PD1–PD13 (user, 2026-11-30, all as recommended; not in raw)
+- **PD1** Folder `production/` with `releases/`.
+- **PD2** Per-device unique codes in fctry; keep the test DAC.
+- **PD3** Generator = own script using IDF-bundled tools only (`nvs_partition_gen.py`, the IDF Python env); no esp-matter-mfg-tool; chip-cert not needed while the test DAC is kept.
+- **PD4** fctry in the 0x16000 gap without erase; no repartition / OTA now.
+- **PD5** Flash encryption / secure boot deferred.
+- **PD6** Wiring = markdown pin table + WireViz (host tool from PyPI *(external)*, used only for docs rendering; user-approved); no KiCad unless a custom PCB ever comes.
+- **PD7** Enclosure = OpenSCAD.
+- **PD8** Release bins in git.
+- **PD9** Own wiki page (this one) + log tag `production` + own RESUME section.
+- **PD10** Keep `wip/021b-fixes` until on-site acceptance, then merge and tag `v1.0.0`.
+- **PD11** Paper QR sticker in a recess + card.
+- **PD12** Provision unit 001 after acceptance.
+- **PD13** A new `product-dev` agent writes `production/`, `docs/`, `hardware/`, `enclosure/`; `firmware-dev` keeps `firmware/` only. ~~The agent definition is **not yet created**.~~ **Done 2026-11-30** (orchestrator, user-approved; session fact, not in raw): `.claude/agents/product-dev.md`, registered in the orchestrator's Agent list and team table and in `.claude/agents/README.md`; writes `production/`, `docs/`, `hardware/`, `enclosure/` and `CHANGELOG.md`, never `firmware/`. Agent changes take effect in a **new session**.
+- Also recorded (user, 2026-11-30): `9f5edea` = production firmware candidate (untested on hardware); work with the MAX485 now, keep the 3.3 V option; new board types must be easy to add.
+
+## Task specs 023–027 (architect; approved by the user 2026-11-30; session facts, not in raw)
+
+| Spec | Phase | Content | Gate (as approved) |
+|---|---|---|---|
+| `tasks/023-release-packaging-board-profile.md` | P1 | release packaging + board profile | 021b on-site acceptance + merge |
+| `tasks/024-factory-data-qr.md` | P2 | factory data (fctry) + QR | 021b on-site acceptance + merge (and P1) |
+| `tasks/025-product-docs.md` | P3 | product docs | may start now (drafts) |
+| `tasks/026-hardware-bom-wiring.md` | P4 | hardware / BOM / wiring | partial may start now; final after the user's measurements + the hw-power decision |
+| `tasks/027-enclosure.md` | P5 | enclosure | after the user's measurements + the hw-power decision |
+
+User decisions on the specs (2026-11-30):
+- **024 F1:** `qrencode` approved as a **host tool for the label image only**; never a web QR generator.
+- **024 F3:** commissioning data only for now; **no vendor / product / hardware-version strings** yet. Narrows the B target settings (see "Target settings after 024 F3" in B).
+- **023 V1:** tag **`v1.0.0`** on the merge of the accepted 021b fixes; `version.txt` = **1.0.1**; first release folder **`v1.0.1`**; P2 = **`v1.1.0`**.
+- All other spec decisions accepted as recommended: 023 V2–V5, 024 F2 / F4–F6, 025 D1–D3, 026 H1–H4, 027 E1–E3. Notable:
+  - **024 F2:** the full bench plan (T1.5–T1.6) is run; unit 001 is **re-paired in SmartThings** (the current SmartThings entry is lost).
+  - **024 F4:** dev boards get serials **900+**.
+  - **023 V4:** **one `flash_args` file** per variant (the erase is a `flash.sh` mode). This **differs from plan A** (`flash_args` + `flash_args.first`); the approved spec decision supersedes plan A on this point.
+  - **024 F6:** no firmware change now for the BOOT-reset timing; T1.5 measures it (see B, safety finding).
+
+## Gates
+- **Spec gates as approved 2026-11-30:** 023 / 024 wait for the 021b on-site acceptance + merge; 025 and 026-partial may start now; 026-final / 027 wait for the user's measurements + the hw-power decision.
+- P1 starts only after **021b on-site acceptance + merge** of `wip/021b-fixes` (PD10; [[concepts/firmware-architecture]] s7 / s8).
+- P2 starts only after P1.
+- Unit 001 provisioning only after 021b acceptance (PD12).
+- P3 final only after P2; P4 final only after user measurements + hw-power decision + MAX3485 choice; P5 only after P4 + hw-power location. (Plan wording; the approved spec gates above name only the user's measurements + the hw-power decision for 026-final / 027, consistent with the MAX3485 now being an option, D23 amended 2026-11-30 *(inferred)*.)
+- Any pin-overlay change = bus-touching -> `firmware-reviewer`.
+- All flashing per the hard rules in `RESUME.md` (A/B disconnected, mains off for (dis)connecting).
+
+## Risks / open items
+- MAX485-M at 3.3 V is out of spec ([[sources/max485-datasheet]] p2; *inferred* for U1).
+- `9f5edea` is untested on hardware.
+- Controller behaviour with uncertified devices may change *(external)*.
+- Google Home needs a developer-console project for uncertified devices *(external)*.
+- Fabric survival across the partition-table change (unit 001) is unverified.
+- D6 factory reset is untested on a device.
+- Screw-terminal breakout fit and Dupont reliability.
+- Dimensions / power / location open (hw-power, [[concepts/node-power-supply]]).
+- Node GND to "-" and the `gap_bytes` origin (PR13) open ([[concepts/bus-topology]], [[concepts/firmware-architecture]] s6 / s8); re-run D.9x with the final supply.
+- The secrets backup policy (paper labels + `devices/`) is the user's responsibility.
+- ~~Q1 (open, for the caller): phy partition size at 0x15000 (does it end at or before 0x16000?). Not relayed; check before P2.~~ **Answered 2026-11-30:** phy_init ends at 0x16000; 0x16000–0x1FFFF free (B above); 024 A0.1 re-checks on the merged tree.
+- **Open (safety, *inferred*):** factory reset restarts with GPIO0 held low -> possible download mode with the MAX485-M driver enabled on a wired bus; factory reset only with A/B disconnected until 024 T1.5 (B above).
+- Unit 001 loses its SmartThings entry with the full bench plan (024 F2) and must be re-paired.
+
+## Status
+- 2026-11-30: plan approved (A–G, PD1–PD13). ~~Architect is writing the specs P1–P5. `product-dev` agent not yet created.~~ No production files exist yet. Nothing flashed.
+- 2026-11-30 (later): specs 023–027 written by the architect and **approved by the user** (decisions above); **`product-dev` agent created** (PD13 done; active from a new session); Q1 answered; reset-button safety finding recorded (open); D23 amended (MAX485-M = current build). Next: in a new session `product-dev` drafts 025 (docs) and 026-partial (BOM / wiring / measurement worksheet), each followed by an orchestrator check; then the user fills the measurement worksheet; 023 / 024 after the 021b acceptance + merge.

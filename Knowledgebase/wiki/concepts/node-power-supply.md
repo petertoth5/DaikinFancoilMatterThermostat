@@ -2,7 +2,7 @@
 title: Node power supply (hw-power track)
 type: concept
 sources: ["EKWHCTRL0.EKWHCTRL1.EKRTCTRL1_Installation manual_N420384A_English.pdf", "EKWHCTRL1,EKRTCTRL1,EKWHCTRL0_Installation manual_N420384A ModBus RTU_English.pdf", "ESP32-S3-DEV-N16R8-US_EN_10048120.pdf", "ESP32-S3-DEV-N16R8-US_EN_10048120 (1).pdf", "MAX485-M_EN_10035508.pdf"]
-updated: 2026-11-29
+updated: 2026-11-30
 ---
 
 # Node power supply (hw-power track)
@@ -11,6 +11,8 @@ updated: 2026-11-29
 How to power the Matter node (dev board [[entities/yd-esp32-s3-coreboard]] with [[entities/esp32-s3-wroom-1]] + RS485 module [[entities/max485]]) when it is built in, hidden, in the final installation next to the [[entities/ekwhctrl1]] panel.
 
 This is a **separate hardware track ("hw-power")**, kept apart from the software work at the user's request (2026-11-29, user-reported, not in raw). It does **not** change the firmware or the firmware design ([[concepts/firmware-architecture]]). Log entries for this track are tagged `hw-power` in [log.md](../log.md); the track has its own section and start prompt in `RESUME.md`.
+
+The production track [[concepts/productization]] (2026-11-30) consumes this track's decision: installer guide, BOM, enclosure (P4 / P5) wait for the location + supply choice.
 
 ## User constraints and answers (user-reported, not in raw)
 - **2026-11-29:** hiding location **not decided yet**.
