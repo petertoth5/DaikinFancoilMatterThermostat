@@ -21,6 +21,7 @@ Agents read knowledge from `Knowledgebase/wiki/`, never write to `raw/`, and mus
 | `orchestrator` (opus) | Entry point: reads the request, decides which workflow steps/agents run (full pipeline or a single step), delegates, enforces gates. Run as main agent: `claude --agent orchestrator` | nothing itself |
 | `architect` (opus) | Proposes layered architecture and Modbus<->Matter mapping, needs user approval, then writes task specs to `tasks/` | `tasks/` only |
 | `firmware-dev` (sonnet; haiku for small tasks) | Implements one approved task spec; readable, testable code with unit tests | `firmware/` |
+| `product-dev` (sonnet; haiku for small tasks) | Implements one approved production-track spec (PD1–PD13): release/provisioning scripts, docs, BOM/wiring (WireViz), OpenSCAD case; never firmware | `production/`, `docs/`, `hardware/`, `enclosure/` |
 | `build-verifier` (haiku) | Independent build, lint, registry-only dependency check | nothing |
 | `firmware-reviewer` (sonnet) | Independent review vs spec, architecture, wiki, bus safety | nothing |
 
