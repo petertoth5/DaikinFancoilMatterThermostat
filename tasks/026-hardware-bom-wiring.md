@@ -1,6 +1,6 @@
 # 026 Production P4: hardware pages, BOM, wiring (pin table + WireViz), measurement worksheet
 
-Status: **approved 2026-11-30** (user; decisions H1-H4 answered, see the end). It implements phase P4 of the productization plan (wiki `concepts/productization` A, D, G; PD6, PD13; user, 2026-11-30: work with the MAX485 now, keep the 3.3 V MAX3485 option, new board types must be easy to add). **The partial pass may start now**; the final pass keeps its gate.
+Status: **approved 2026-11-30** (user; decisions H1-H4 answered, see the end). It implements phase P4 of the productization plan (wiki `concepts/productization` A, D, G; PD6, PD13; user, 2026-11-30: work with the MAX485 now, keep the 3.3 V MAX3485 option, new board types must be easy to add). Partial pass **done** (committed abd6f55 BOM `git mv` + pages + worksheet, 8f75523 rendered SVGs; 2026-12-01: orchestrator check of pin tables / YAML vs wiki s4 / s8 pass; firmware-reviewer H3 read approved for a builder, should-fixes and nits applied; acceptance 1 and 3 met). **Final pass open**, gate unchanged: the user's measurements (`docs/hardware/measurement-worksheet.md`) + hw-power decision + MAX3485 choice.
 
 **Gate:**
 - **Partial: open now.** Everything the wiki states can be written now.

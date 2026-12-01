@@ -1,6 +1,6 @@
 # 025 Production P3: user, installer, commissioning and flashing docs; release notes and changelog templates
 
-Status: **approved 2026-11-30** (user; decisions D1-D3 answered, see the end). It implements phase P3 of the productization plan (wiki `concepts/productization` F and G; PD1, PD9, PD11, PD13; user, 2026-11-30). **Drafts may start now.**
+Status: **approved 2026-11-30** (user; decisions D1-D3 answered, see the end). It implements phase P3 of the productization plan (wiki `concepts/productization` F and G; PD1, PD9, PD11, PD13; user, 2026-11-30). Draft pass **done** (committed bedc52b, 2026-12-01; orchestrator fact check of the installer-guide hard rules: pass; user decision 2026-12-01: keep "today's code: 5 s" next to `TBD (024 T1.5)`). **Final pass + re-sync open:** after 023 / 024 and the 022 approval (`docs/production/install-checklist.md` does not exist yet).
 
 **Gate:**
 - **Drafts: open now** (wiki G: "drafts now").
