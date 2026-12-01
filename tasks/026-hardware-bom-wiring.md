@@ -194,3 +194,89 @@ The option texts below are kept as the record of what was offered.
 - **H2. Two YAML files** (one per module). **Recommended:** yes. Alternative: one file with both modules, which is harder to read.
 - **H3. Independent `firmware-reviewer` read of the pin tables.** **Recommended:** yes, as a short read-only pass. The table is what a builder wires to a live bus. Alternative: orchestrator check only (wiki G lists no reviewer for P4).
 - **H4. Worksheet return path.** **Recommended:** the user fills the markdown, or a photo of a printout. The orchestrator relays it, and `wiki-keeper` records the values as user measurements (e.g. on `entities/yd-esp32-s3-coreboard` and `entities/max485`) before the finalisation pass.
+
+## Amendment 2026-12-01: panel measurement rows (user D-P1..D-P3)
+
+Status: **approved 2026-12-01 (user D-P1..D-P3)**. User decisions (user, 2026-12-01, AskUserQuestion; not in raw), after the architect's enclosure placement evaluation (options 3a / 3b / 4 / 5):
+- **D-P1:** placement = **option 4**, a printed surface case next to or below the EKWHCTRL1 panel. Spec 027 scope is **unchanged**.
+- **D-P2:** no thermal pre-test (no 027 P10).
+- **D-P3:** add **all** proposed rows to the worksheet: W11.1-W11.9 and W6.11-W6.14. Rows needed only for options 3 / 5 stay in, marked optional.
+- **D-P4 (note for the implementer):** the two Daikin PDFs (installation manual N420250A-06, Modbus quick reference r03) are in `raw/` but **not captured** yet. Do not take any value, dimension or wording from them. Every value cell stays empty.
+
+The rest of this spec is unchanged. 027 is not touched.
+
+**Implementer:** `product-dev`. **Model: haiku.** The change is mechanical: the rows, preamble and list bullets are given verbatim below, and nothing is inferred or rendered. **Review:** the orchestrator runs the acceptance checks below. No `firmware-reviewer` (nothing is wired or changed on the bus).
+
+**File allowed to change:** `docs/hardware/measurement-worksheet.md` only. Everything else in "Files allowed to change" / "Not allowed" above stays as it is for this amendment, and no other file is touched.
+
+**Gate effect:** the final pass's "user's measurements" now also include the rows marked **required (option 4)** below. Rows marked **optional (options 3/5)** may stay `not measured` without blocking the final pass.
+
+### A1. Add to section W6 (append after row W6.10, same table)
+Existing rows W6.1-W6.10 and the W6 preamble stay as they are. Append these four rows to the end of the W6 table:
+
+| ID | What | How to measure | Unit | Value | Photo file | Consumer |
+|---|---|---|---|---|---|---|
+| W6.11 | **Optional (kept for options 3/5, not needed for option 4).** Wall box behind the panel, and its offset | mains off; look only, from the side or with the panel front off (see W11 rules); box present (yes / no), type, inside diameter (or width x height) and depth; centre offset X, Y from the W11 reference corner | mm / text | | | hw-power (Gap 12); 027 scope check (options 3/5) |
+| W6.12 | **Required (option 4).** Free wall area and clearances around the panel | from each panel edge (left, right, above, below) to the nearest obstacle (door frame, other device, floor, furniture, pipe); name the obstacle; wall surface material | mm / text | | | installer guide (node case placement); 027 req 2 (antenna at a wall, away from metal), req 7 (cable entry side) |
+| W6.13 | **Optional (kept for options 3/5, not needed for option 4).** Chosen flush box product | product name or link, inside diameter (or width x height) and depth, as printed | text / mm | | | BOM; hw-power; 027 scope check (options 3/5) |
+| W6.14 | **Optional (kept for options 3/5, not needed for option 4).** Chase route from the new box to the panel's cable window | route sketch or photo; length along the route to the W11.4 window | mm / text | | | BOM "bus cable"; installer guide (options 3/5) |
+
+### A2. New section W11 (insert after section W10, before "TBD list")
+Heading: `## W11. EKWHCTRL1 panel housing (placement option 4; added 2026-12-01, user D-P3)`
+
+Preamble, verbatim, before the table:
+
+> **Safety first. Read all of this before you start.**
+> 1. **Mains off** before you open or take the front off the panel. The node is **unpowered** (USB unplugged, nothing wired to the panel).
+> 2. **Measure the housing only**: outlines, holes, openings, positions. Do not measure, probe or test anything electrical.
+> 3. **Never touch "+ A B -" or CP** (hard rule). Do not loosen any terminal screw.
+> 4. **Do not pull, disconnect or extend any wire.** If the front unit does not come free without tension on a wire, do not separate it: write `not measured (front not opened)` for the rows that need it.
+> 5. **W11.7 is by observation and photo only.** Do not move the front to find out how far the wires reach.
+> 6. Reference: stand facing the panel as mounted. Reference corner = the **lower-left corner** of the part being measured (front unit, or base plate). X runs right, Y runs up, Z out from the wall. Unit mm, one decimal if you can; `n/a` if not applicable, never guess.
+> 7. Rows marked **optional (kept for options 3/5, not needed for option 4)** may be left as `not measured`.
+
+Table (same columns as the rest of the worksheet):
+
+| ID | What | How to measure | Unit | Value | Photo file | Consumer |
+|---|---|---|---|---|---|---|
+| W11.1 | **Required (option 4).** Front unit outline | front on, as mounted: width x height, and depth (how far it stands out from the wall) | mm | | | installer guide (node case placement next to / below the panel); 027 req 7 (cable entry side); W6.12 |
+| W11.2 | **Optional (kept for options 3/5, not needed for option 4).** Base plate outline and thickness | only if the front came off without tension on any wire (rule 4): width x height; thickness of the plate | mm | | | 027 scope check (options 3/5) |
+| W11.3 | **Optional (kept for options 3/5, not needed for option 4).** Base fixing holes | count; diameter; centre X, Y of each from the base reference corner; screw type if visible | mm / n | | | 027 scope check (options 3/5); installer guide (options 3/5) |
+| W11.4 | **Required (option 4).** Base cable window | the opening in the base where the field wires come out of the wall: centre X, Y from the base reference corner; width x height | mm | | | installer guide (bus pair route into the panel); BOM "bus cable"; W6.14 |
+| W11.5 | **Required (option 4).** Front-to-base engagement | how the front holds on the base (hooks, snap, screw), where (X, Y of each), and in which direction it opens; look and photo, do not force | text / mm | | | installer guide (opening the panel to land A / B); 027 scope check (options 3/5) |
+| W11.6 | **Required (option 4).** Terminal block position on the rear of the front unit, and the tallest rear part | centre X, Y of the "A A B B -" block from the front reference corner (look, do not touch); which side its wire entries face; height of the tallest part on the rear face, named | mm / text | | | installer guide (landing A / B, lead length); BOM "bus cable"; 027 scope check (options 3/5, tallest rear part) |
+| W11.7 | **Required (option 4).** Free field-wire slack | **by observation / photo only** (rule 5): estimate how far the front could move away from the base before any wire is tight; say "estimate" | mm (estimate) / text | | | installer guide (handling the front while landing A / B) |
+| W11.8 | **Required (option 4).** Vents / slots, and metal | position and size of every vent or slot in the housing (front and sides); any visible metal part (plate, bracket, frame) and its position | mm / text | | | 027 req 2 (antenna away from metal), req 3 (vents); installer guide (node case must not cover the panel's vents) |
+| W11.9 | **Required (option 4).** Existing knockout, bottom or side cable entry | present (yes / no); position X, Y and size of each; already used (yes / no) | yes / no + mm | | | installer guide (bus pair entry from the surface case); 027 req 7 (cable exit side); BOM "bus cable" |
+
+### A3. Consumer legend (add, do not edit)
+Add one new line directly after the existing "Consumers:" paragraph (that paragraph stays unchanged):
+
+> Also: **installer guide** = [docs/installer-guide.md](../installer-guide.md) (task 025). **hw-power** = the hw-power track, [node-power-supply](../../Knowledgebase/wiki/concepts/node-power-supply.md). **027 scope check** = only needed if the placement option changes from option 4 (user D-P1, 2026-12-01).
+
+### A4. TBD list (append bullets, do not edit existing ones)
+Append to the end of the "TBD list":
+- W6.11-W6.14, W11.1-W11.9: TBD (user). Added 2026-12-01 by the 026 amendment (user D-P1..D-P3).
+- Required for placement option 4: W6.12, W11.1, W11.4, W11.5, W11.6, W11.7, W11.8, W11.9.
+- Optional (kept for options 3/5, not needed for option 4): W6.11, W6.13, W6.14, W11.2, W11.3. These may stay `not measured`.
+- W6.12 and W11 depend on the placement decision (D-P1, option 4), not on the hw-power decision.
+- Panel values from the Daikin installation manual N420250A-06: TBD (capture of that raw file; not used until it is in the wiki).
+
+### Acceptance checks (amendment)
+Run from the repo root.
+1. Every row ID appears exactly once as a table row:
+   `for id in W6.11 W6.12 W6.13 W6.14 W11.1 W11.2 W11.3 W11.4 W11.5 W11.6 W11.7 W11.8 W11.9; do printf '%s ' "$id"; grep -c "^| $id |" docs/hardware/measurement-worksheet.md; done` -> each prints 1.
+2. No value filled: every new row has empty Value and Photo file cells:
+   `grep -E '^\| W(6\.1[1-4]|11\.[1-9]) \|' docs/hardware/measurement-worksheet.md | grep -vcE '\| \| \| [^|]+ \|$'` -> 0.
+3. Each new row is marked exactly once as required or optional, as listed in A4:
+   `grep -E '^\| W(6\.1[1-4]|11\.[1-9]) \|' docs/hardware/measurement-worksheet.md | grep -c 'Required (option 4)'` -> 8; the same with `Optional (kept for options 3/5, not needed for option 4)` -> 5.
+4. The W11 heading exists once, after W10 and before "TBD list"; the W11 safety preamble contains "Mains off", "Measure the housing only", "Never touch \"+ A B -\" or CP", "Do not pull, disconnect or extend any wire" and "by observation and photo only".
+5. Nothing existing is changed: `git diff -U0 docs/hardware/measurement-worksheet.md | grep -c '^-[^-]'` -> 0 (additions only; rows W1.1-W10.2, preambles, legend and existing TBD bullets unchanged).
+6. No other file changed: `git status --porcelain` before and after the pass differ only in `docs/hardware/measurement-worksheet.md`, and the pass's commit (`git show --stat HEAD`) contains only that file.
+7. No numeric value, product or dimension taken from the uncaptured Daikin PDFs (D-P4); the orchestrator reads the diff.
+8. The report states the commit hash and repeats the D-P1..D-P3 decisions for `wiki-keeper` (placement option 4; no thermal pre-test; rows added).
+
+### Out of scope (amendment)
+- Any change to 027 (scope unchanged by D-P1; no P10 by D-P2).
+- Filling values; capturing the Daikin PDFs (D-P4, `wiki-keeper`).
+- Any other 026 file or the final pass.
