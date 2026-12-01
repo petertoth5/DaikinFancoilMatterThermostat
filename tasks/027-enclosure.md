@@ -1,12 +1,18 @@
 # 027 Production P5: parametric enclosure (OpenSCAD)
 
-Status: **approved 2026-11-30** (user; decisions E1-E3 answered, see the end). It implements phase P5 of the productization plan (wiki `concepts/productization` A, E, G; PD7, PD11, PD13; user, 2026-11-30). Implementation waits for the gate below (skeleton exception unchanged).
+Status: **approved 2026-11-30** (user; decisions E1-E3 answered, see the end), **clarified 2026-12-01** (user D-P1, D-P2, D-P5; no scope change). It implements phase P5 of the productization plan (wiki `concepts/productization` A, E, G; PD7, PD11, PD13; user, 2026-11-30). Implementation waits for the gate below (skeleton exception unchanged).
 
 **Gate: closed.** It opens after both of these:
 - 026 (P4) is final, with the measurement worksheet filled and recorded in the wiki;
 - the hw-power **location** has been decided (node-power-supply "Decisions").
 
-If the decided location is the panel's own wall box, or a box that already has its own cover (location (a) or (b) with option B), this case may not be needed in its current form. **The architect re-checks the scope at the gate before implementation.**
+**Clarified 2026-12-01 (user D-P1, D-P5):**
+- The hw-power **location** is decided by D-P1: **option 4**, a printed surface case next to or below the EKWHCTRL1 panel. This gate item is therefore met (the wiki record by `wiki-keeper` follows).
+- The gate is now only: 026 final, with the measurement worksheet filled and recorded in the wiki, **including the 2026-12-01 amendment rows required for option 4: W6.12, W11.1, W11.4-W11.9**.
+- The hw-power **supply option is not a gate** (D-P5). Until it is chosen, the power-cable entry (req 7) stays a parameter with the default USB-C "COM".
+
+~~If the decided location is the panel's own wall box, or a box that already has its own cover (location (a) or (b) with option B), this case may not be needed in its current form. **The architect re-checks the scope at the gate before implementation.**~~
+*(Clarified 2026-12-01, user D-P1: this caveat no longer applies. The location is option 4, a surface case next to / below the panel, not a wall box. The 027 scope is unchanged; no scope re-check at the gate is needed.)*
 
 One exception: the parametric skeleton (module structure, parameter files with `TBD` asserts) may be drafted before the gate. It must not render until the measurements exist (acceptance 2).
 
@@ -54,7 +60,10 @@ Nothing outside `enclosure/`.
 - `entities/yd-esp32-s3-coreboard`: COM / USB connectors, BOOT / RST, PWR LED, RGB LED. Positions come from the worksheet.
 - `entities/esp32-s3-wroom-1`: PCB antenna; temperature −40…65 °C.
 - `entities/max485`: module outline from the worksheet.
-- Task 026 worksheet rows W1-W8. Task 024 label size (W7).
+- Task 026 worksheet rows W1-W8. Task 024 label size (W7). Since 2026-12-01 (option 4) also W6.12, W11.1, W11.4-W11.9.
+- Context only (added 2026-12-01):
+  - `sources/n420250a-installation-manual`: how the EKWHCTRL1 panel is mounted; the manual gives **no dimensions**; p4 forbids modifying the unit.
+  - `sources/ekwhctrl1-panel-photos-2026-11-28`: panel and cable-entry context. Values read from photos are **not measurements** and never fill a params value.
 
 ## Requirements (normative; from wiki E unless marked)
 1. The board and module sit on standoffs or in clips, without glue or soldering (wiki D). The method is chosen from the measured holes (worksheet W1 / W2).
@@ -67,9 +76,10 @@ Nothing outside `enclosure/`.
    - RST: no access hole, unless the user decides otherwise (E3).
 6. **LED window** over the PWR LED (and the RGB LED if the user wants it; the firmware does not use it).
 7. **Cable entries + strain relief:**
-   - USB-C COM, or the decided power input `TBD (hw-power)`;
+   - USB-C COM, or the decided power input `TBD (hw-power)`; default USB-C COM until the supply option is chosen (D-P5, 2026-12-01);
    - the pluggable 2-pole A / B terminal at the case wall (wiki D);
    - each with a clearance parameter.
+   - **Constraint (2026-12-01):** the A / B lead goes into the EKWHCTRL1 panel only through the panel's existing cable entries, as recorded in worksheet W11.4 / W11.9. No drilling or other modification of the Daikin housing (manual N420250A-06 p4 forbids modification, `sources/n420250a-installation-manual`). This is a routing constraint, not a dimension; the case geometry takes no value from it.
 8. **Never mains inside the printed case** (not flame-rated, wiki E). The params file has no mains-supply option. A supply with mains terminals (hw-power option A) goes in its own rated enclosure.
 9. **Lid:** screws or a snap fit. Opening it must not require pulling the A / B terminal (E3).
 10. Every dimension parameter without a measured value is `undef` and is guarded by `assert(!is_undef(x), "TBD: worksheet <row> <what>")`.
@@ -82,6 +92,8 @@ Nothing outside `enclosure/`.
 5. Lint-like check: the `.scad` files contain no hard-coded dimension outside the params files, apart from 0 and mathematical constants (orchestrator grep for numeric literals in `dmt-case.scad`; each hit justified).
 
 ## Print and test acceptance (user; all with the node **unpowered** and A/B disconnected, except P7 / P8)
+*Note 2026-12-01: P-steps unchanged. No thermal pre-test, no P10 (user D-P2).*
+
 - P1. Print the base and lid in PETG or ASA. Record the material, nozzle, layer height and printer.
 - P2. Fit: the board and module seat without force; the standoffs or clips hold; the lid closes.
 - P3. Access:
