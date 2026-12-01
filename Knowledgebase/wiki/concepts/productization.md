@@ -1,7 +1,7 @@
 ---
 title: Productization (production track)
 type: concept
-sources: ["MAX485-M_EN_10035508.pdf"]
+sources: ["MAX485-M_EN_10035508.pdf", "EKRTCTRL(1.2).EKWHCTRL(0.1).EKPCBO.EKPCB4S.EKPCB10_Installation manual_N420250A-06_English.pdf", "Daikin B32 and M6-Modbus_quick reference guide_20210527r03 1_English.pdf", "20261128_184923.jpg", "20261128_185009.jpg"]
 updated: 2026-12-01
 ---
 
@@ -91,6 +91,12 @@ updated: 2026-12-01
 - Label recess ≥ 25 × 25 mm, BOOT pin-hole, LED window, cable entries + strain relief.
 - **Never mains inside the printed case** (not flame-rated). PETG / ASA, not PLA.
 - Fit-test print, then RSSI with the lid closed (target better than −70 dBm).
+- **Placement decided (D-P1, user 2026-12-01; not in raw): option 4 = 3D-printed surface case next to / below the [[entities/ekwhctrl1]] panel.** Spec 027 scope unchanged.
+  - Options evaluated by the architect 2026-12-01 (proposal, relayed by the orchestrator, not in raw): **3a** spacer between the panel base plate and the front unit — not recommended: likely on-board room sensor in the panel housing + ≈ 1 W node heat, antenna behind the panel PCB, field-wire slack vs the never-touch rule ("+ A B -" / CP end on the front unit) *(architect reasoning, inferred)*; **3b** frame behind the whole panel; **4** surface case; **5** separate flush box nearby. Ranking: 4, 5, 3b, 3a.
+  - Raw support for the 3a concerns (captured 2026-12-01): the panel has a built-in temperature / humidity sensor *(inferred from "ot" / "oh" offsets, [[sources/n420250a-installation-manual]] p17–18, and regs 18 T_AIR / 20 RH / 105 bit 13 "On-board sensor failure", [[sources/ekwhctrl-modbus-quick-reference-r03]] pp6–7)*; the terminal block is likely on the rear of the front unit *(inferred, medium, N420250A p12 figure)*; the panel must be installed "away from … heat sources" (N420250A p11, no distance given), relevant to how close the case sits *(inferred)*.
+  - **No manufacturer CAD / dimension drawing** was found (architect web search 2026-12-01, *external*), and N420250A contains **no dimensions or dimension drawing** ([[sources/n420250a-installation-manual]]). The panel geometry comes from the user's measurements (worksheet W11, D-P3).
+  - **Panel photos 2026-11-28 (captured 2026-12-01, [[sources/ekwhctrl1-panel-photos-2026-11-28]]; `datasheet-reader`, images read visually):** they **inform** but do **not fill** the worksheet (values are "read from photo" or "scaled estimate", not measurements; spec 027's fact rule needs measured values). Informed rows: W11.2 base width ≈ 100 mm ± 3 mm (read from photo; height scaled ≈ 55–60 mm, low); W11.3 two screws in opposing slots (agrees with N420250A p11); W11.4 top-centre window (scaled ≈ 40 x 14 mm, low); W11.5 catches / slots on the bottom rim (receivers for the teeth, inferred); W11.6 terminal strip on the rear of the **front unit**, 10 positions (photo-confirms the 3a concern above); W11.7 slack ≈ 8–10 cm (estimate, low); W11.8 slot groups in the base top / bottom walls, a silver metal part beside the strip; W11.9 **no bottom or side cable entry on the base**, knockout outlines not opened; W6.11 round box / hole suggested (low-medium). **The user must still measure the required rows W6.12, W11.1, W11.4–W11.9** (W11.2 width only partly read; W6.12 and W11.1 not shown / not determinable).
+  - N420250A p4 forbids modifying / tampering with the appliance ([[sources/n420250a-installation-manual]] p4 §1.1); option 4 leaves the panel unmodified *(inferred)*.
 
 ### F. Docs
 
@@ -131,6 +137,13 @@ Markdown; PDF later, optional. The audience column is the orchestrator's relay o
 - **PD13** A new `product-dev` agent writes `production/`, `docs/`, `hardware/`, `enclosure/`; `firmware-dev` keeps `firmware/` only. ~~The agent definition is **not yet created**.~~ **Done 2026-11-30** (orchestrator, user-approved; session fact, not in raw): `.claude/agents/product-dev.md`, registered in the orchestrator's Agent list and team table and in `.claude/agents/README.md`; writes `production/`, `docs/`, `hardware/`, `enclosure/` and `CHANGELOG.md`, never `firmware/`. Agent changes take effect in a **new session**.
 - Also recorded (user, 2026-11-30): `9f5edea` = production firmware candidate (untested on hardware); work with the MAX485 now, keep the 3.3 V option; new board types must be easy to add.
 
+## Decisions D-P1–D-P5 (user, 2026-12-01, AskUserQuestion; relayed by the orchestrator, not in raw)
+- **D-P1 Enclosure placement = option 4:** printed surface case next to / below the EKWHCTRL1 panel; spec 027 scope unchanged (E above). Also recorded as the node **location** in [[concepts/node-power-supply]] Decisions.
+- **D-P2 No thermal pre-test** (no 027 step P10).
+- **D-P3 Worksheet: all proposed rows added:** W11.1–W11.9 (EKWHCTRL1 panel housing, with a W11 safety preamble) and W6.11–W6.14. **Required for option 4 (8):** W6.12, W11.1, W11.4, W11.5, W11.6, W11.7, W11.8, W11.9. **Optional (5, kept for options 3 / 5):** W6.11, W6.13, W6.14, W11.2, W11.3. Spec: `tasks/026-hardware-bom-wiring.md` "Amendment 2026-12-01: panel measurement rows (user D-P1..D-P3)" (architect); implemented by `product-dev` in `docs/hardware/measurement-worksheet.md` (+34 lines, additions only; the orchestrator verified each ID once, 0 removed lines; row IDs and the required / optional split re-checked by the wiki-keeper, *local inspection* 2026-12-01). **Not committed yet.**
+- **D-P4** The user added both Daikin PDFs to raw: [[sources/n420250a-installation-manual]] and [[sources/ekwhctrl-modbus-quick-reference-r03]] (captured 2026-12-01).
+- **D-P5 027 gate interpretation:** spec 027 waits for **the hw-power location (decided: D-P1 option 4) + the filled measurement worksheet**; the hw-power **supply option is not a gate** for 027. The power-cable entry stays a **parameter**, default **USB-C "COM"**, until the hw-power supply option is chosen. Resolves the gate ambiguity recorded under Gates below.
+
 ## Task specs 023–027 (architect; approved by the user 2026-11-30; session facts, not in raw)
 
 | Spec | Phase | Content | Gate (as approved) |
@@ -139,7 +152,7 @@ Markdown; PDF later, optional. The audience column is the orchestrator's relay o
 | `tasks/024-factory-data-qr.md` | P2 | factory data (fctry) + QR | 021b on-site acceptance + merge (and P1) |
 | `tasks/025-product-docs.md` | P3 | product docs | may start now (drafts) |
 | `tasks/026-hardware-bom-wiring.md` | P4 | hardware / BOM / wiring | partial may start now; final after the user's measurements + the hw-power decision |
-| `tasks/027-enclosure.md` | P5 | enclosure | after the user's measurements + the hw-power decision |
+| `tasks/027-enclosure.md` | P5 | enclosure | after the user's measurements + the hw-power decision (interpreted by D-P5, user 2026-12-01: location (D-P1) + filled worksheet; supply option not a gate) |
 
 User decisions on the specs (2026-11-30):
 - **024 F1:** `qrencode` approved as a **host tool for the label image only**; never a web QR generator.
@@ -152,12 +165,13 @@ User decisions on the specs (2026-11-30):
   - **024 F6:** no firmware change now for the BOOT-reset timing; T1.5 measures it (see B, safety finding).
 
 ## Gates
-- **Spec gates as approved 2026-11-30:** 023 / 024 wait for the 021b on-site acceptance + merge; 025 and 026-partial may start now; 026-final / 027 wait for the user's measurements + the hw-power decision.
+- **Spec gates as approved 2026-11-30:** 023 / 024 wait for the 021b on-site acceptance + merge; 025 and 026-partial may start now; 026-final / 027 wait for the user's measurements + the hw-power decision. (For 027 interpreted by D-P5 2026-12-01: location + filled worksheet, supply option not a gate; see below.)
 - P1 starts only after **021b on-site acceptance + merge** of `wip/021b-fixes` (PD10; [[concepts/firmware-architecture]] s7 / s8).
 - P2 starts only after P1.
 - Unit 001 provisioning only after 021b acceptance (PD12).
 - P3 final only after P2; P4 final only after user measurements + hw-power decision + MAX3485 choice; P5 only after P4 + hw-power location. (Plan wording; the approved spec gates above name only the user's measurements + the hw-power decision for 026-final / 027, consistent with the MAX3485 now being an option, D23 amended 2026-11-30 *(inferred)*.)
 - Any pin-overlay change = bus-touching -> `firmware-reviewer`.
+- **027 gate after D-P1 (2026-12-01, recorded fact):** the hw-power **location** part is decided (user chose placement option 4: at the panel, surface case beside / below it; [[concepts/node-power-supply]] Decisions), so the "hw-power location decided" condition of the P5 gate is met. Still open for 026-final / 027: the user's filled worksheet **including the required W6.12 and W11.1, W11.4–W11.9 rows**, and the hw-power **supply option** (A–E, open in the hw-power track). ~~Whether 027 needs the supply choice or only the location is not stated in the gate wording above (plan: "P5 only after P4 + hw-power location"; spec gate: "measurements + the hw-power decision") *(open)*.~~ **Resolved by D-P5 (user, 2026-12-01, AskUserQuestion, not in raw):** 027 waits for the location (met, D-P1) + the filled worksheet only; the supply option is **not** a gate for 027; the power-cable entry is a 027 parameter, default USB-C "COM", until the supply option is chosen. D-P5 covers 027 only; the 026-final gate wording above is not changed by it.
 - All flashing per the hard rules in `RESUME.md` (A/B disconnected, mains off for (dis)connecting).
 
 ## Risks / open items
@@ -168,7 +182,8 @@ User decisions on the specs (2026-11-30):
 - Fabric survival across the partition-table change (unit 001) is unverified.
 - D6 factory reset is untested on a device.
 - Screw-terminal breakout fit and Dupont reliability.
-- Dimensions / power / location open (hw-power, [[concepts/node-power-supply]]).
+- Dimensions / power ~~/ location~~ open (hw-power, [[concepts/node-power-supply]]); location decided 2026-12-01 (D-P1). No manufacturer dimension drawing exists in raw (N420250A has none).
+- Panel heat / sensor coupling of a case beside the panel: no thermal pre-test (D-P2); N420250A gives no minimum distance from heat sources *(open)*.
 - Node GND to "-" and the `gap_bytes` origin (PR13) open ([[concepts/bus-topology]], [[concepts/firmware-architecture]] s6 / s8); re-run D.9x with the final supply.
 - The secrets backup policy (paper labels + `devices/`) is the user's responsibility.
 - ~~Q1 (open, for the caller): phy partition size at 0x15000 (does it end at or before 0x16000?). Not relayed; check before P2.~~ **Answered 2026-11-30:** phy_init ends at 0x16000; 0x16000–0x1FFFF free (B above); 024 A0.1 re-checks on the merged tree.
@@ -198,3 +213,4 @@ User decisions on the specs (2026-11-30):
     - Deviations accepted by the orchestrator as within the spec's intent: worksheet rows **W9** (pluggable 2-pole terminal outline) and **W10** (USB-C / power plug body, lid screw size), added because spec 027 requirements 7 and 9 need them (026 acceptance 5); rules-box rule 8 "factory reset only with A/B disconnected until 024 T1.5" (from the `RESUME.md` hard rules, B above).
     - Spec 027 names no parameters, so the worksheet consumers are "027 req N" with parameter names `TBD (027)`.
   - **The user's measurement worksheet is ready** at `docs/hardware/measurement-worksheet.md`.
+  - **Later 2026-12-01:** user decisions D-P1–D-P4 (above): placement option 4 decided, no thermal pre-test, worksheet extended with W11.1–W11.9 and W6.11–W6.14 (026 amendment by the architect, rows by `product-dev`, orchestrator-verified; **not committed**), both Daikin PDFs added to raw and captured. SW-track items from the quick reference (FC03 ≤ 3, 150 ms, regs 18 / 20, 198 / 199) are flagged on [[concepts/bus-topology]] and [[concepts/modbus-rs485-link]]; relay to the SW track pending (the user decides when).

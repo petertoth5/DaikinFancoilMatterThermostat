@@ -1,8 +1,8 @@
 ---
 title: Node power supply (hw-power track)
 type: concept
-sources: ["EKWHCTRL0.EKWHCTRL1.EKRTCTRL1_Installation manual_N420384A_English.pdf", "EKWHCTRL1,EKRTCTRL1,EKWHCTRL0_Installation manual_N420384A ModBus RTU_English.pdf", "ESP32-S3-DEV-N16R8-US_EN_10048120.pdf", "ESP32-S3-DEV-N16R8-US_EN_10048120 (1).pdf", "MAX485-M_EN_10035508.pdf"]
-updated: 2026-11-30
+sources: ["EKWHCTRL0.EKWHCTRL1.EKRTCTRL1_Installation manual_N420384A_English.pdf", "EKWHCTRL1,EKRTCTRL1,EKWHCTRL0_Installation manual_N420384A ModBus RTU_English.pdf", "ESP32-S3-DEV-N16R8-US_EN_10048120.pdf", "ESP32-S3-DEV-N16R8-US_EN_10048120 (1).pdf", "MAX485-M_EN_10035508.pdf", "EKRTCTRL(1.2).EKWHCTRL(0.1).EKPCBO.EKPCB4S.EKPCB10_Installation manual_N420250A-06_English.pdf", "20261128_184923.jpg", "20261128_185009.jpg"]
+updated: 2026-12-01
 ---
 
 # Node power supply (hw-power track)
@@ -15,7 +15,7 @@ This is a **separate hardware track ("hw-power")**, kept apart from the software
 The production track [[concepts/productization]] (2026-11-30) consumes this track's decision: installer guide, BOM, enclosure (P4 / P5) wait for the location + supply choice.
 
 ## User constraints and answers (user-reported, not in raw)
-- **2026-11-29:** hiding location **not decided yet**.
+- **2026-11-29:** hiding location **not decided yet**. *(Superseded 2026-12-01: location decided, see Decisions.)*
 - **2026-11-29:** power available: the user answered "mains L/N in the box", "wall socket nearby" and "don't know yet", i.e. still **to be checked on site**.
 - **2026-11-29:** the user **can do mains wiring himself**.
 - **2026-11-28 (already recorded, [[entities/yd-esp32-s3-coreboard]] Power path):** the user **cannot solder**.
@@ -51,14 +51,23 @@ All facts below come from the `datasheet-reader` report of 2026-11-29, **visuall
 - Y1 valve output **230 V/50 Hz 1 A** (p2).
 - No L/N terminal and no mains rating is shown for the EKWHCTRL1 panel (see Conflict D1).
 
+### Daikin N420250A-06 manual ([[sources/n420250a-installation-manual]]; `datasheet-reader` 2026-12-01, all pages read as images)
+- **Panel supply (p13 §4.4):** "connect the + and - power terminals on the wall mounted terminal block, 5V DC, to one of the boards EKWHCTRL0, respecting polarity." The "+" / "-" are those of the panel's "+ A B -" block (p13 figure: 4 wires panel "+ A B -" → first N540022B "+ A B -").
+- **p13 figure:** L / N + "230V" go only to the fancoil boards (terminals 4 / 2); **no L / N on the wall control**.
+- **Cable separation (p13):** "using a suitable two-core cable for serial connections RS485 keeping the power supply cables separate."
+- **Panel location (p11):** "away from doors and/or windows and from heat sources (radiators, fan coils, hobs, direct sunlight), on internal walls and around 1.5m from the floor"; no distance given. A node dissipating ≈ 1 W *(inferred, Options §1 "Heat")* beside the panel is a small heat source; this rule is relevant to the node's distance from the panel *(inferred)*.
+- **Safety (p4 §1.1):** modifying or tampering with the appliance is forbidden; the manual is for the qualified, authorised installer only.
+- **No dimensions** of the panel anywhere in the manual.
+
 ## Conflict D1: does the EKWHCTRL1 panel have an L/N supply? (open, not resolved)
 - **Wiki (pre-existing):** [[entities/ekwhctrl1]] (line 15) said the panel "Also has a CP presence terminal and L/N supply".
 - **Raw, `datasheet-reader` 2026-11-29 (both manuals, visually verified):** no L/N terminal and no mains rating on the panel. In the p3 figure, L/N goes to the fancoil PCB N540022B ([[entities/inn-fr-b32]]); the panel shows only "+ A B -", "A A B B -" and CP. How the panel is powered is **not stated**. Supply via "+" / "-" of "+ A B -" from the fancoil board is *(inferred)*.
 - **User (2026-11-29, user-reported, not in raw):** mains **L/N is in the box**.
 - These are not necessarily contradictory (mains could be in the wall box without being a panel terminal) *(inferred)*, but this is not verified. Recorded, not resolved; to be checked on site.
+- **Update 2026-12-01 ([[sources/n420250a-installation-manual]] p13, visually verified):** the panel is powered with **5 V DC** on its "+" / "-" terminals from an EKWHCTRL0 board, and the p13 figure shows no L / N on the panel. This **answers the raw gap "how the panel is powered"** and confirms the earlier *(inferred)* "+" / "-" supply, now sourced (the EKWHCTRL0 board = N540022B = [[entities/inn-fr-b32]] *(inferred)*). It **neither confirms nor excludes** the user's report of mains L / N in the wall box (a pass-through is not shown). **D1 stays open on that point** (Gaps items 2 / 11).
 
 ## Gaps / open questions
-1. What powers the EKWHCTRL1, and what voltage is on "+" / "-"? Measuring this means touching "+ A B -", which the hard rule forbids: **not measurable under the current rules**. Powering the node from "+ A B -" is **excluded** by the same rule.
+1. ~~What powers the EKWHCTRL1, and what voltage is on "+" / "-"?~~ **Answered from raw 2026-12-01:** 5 V DC on "+" / "-" from an EKWHCTRL0 board ([[sources/n420250a-installation-manual]] p13; see Conflict D1 update). Not measured, and measuring it means touching "+ A B -", which the hard rule forbids. Powering the node from "+ A B -" stays **excluded** by the same rule (and the 5 V budget of the fancoil board is not stated).
 2. Is mains really in the panel's wall box? Wire colours, whether a neutral is present, which breaker, space and depth.
 3. Wall box type, size and free depth.
 4. Distance to and type of the nearby wall socket.
@@ -67,12 +76,12 @@ All facts below come from the `datasheet-reader` report of 2026-11-29, **visuall
 7. Average Wi-Fi-connected current (not in the module datasheet).
 8. Temperature limits of the Daikin parts (not found).
 9. Feeding power into the 3V3 pin puts it straight onto the AMS1117 output *(inferred concern, from the schematic: no protection on J1-1/2)*.
-10. Hiding location (user: not decided yet).
+10. ~~Hiding location (user: not decided yet).~~ **Decided 2026-12-01:** at the panel, printed surface case next to / below it (see Decisions).
 
 **On-site / bench checks before deciding** (from the architect evaluation 2026-11-29, see Options; these refine items 2–5):
 
 11. With mains off: are L / N / PE present in the panel box, which MCB feeds them, and is it a pass-through? (relates to D1)
-12. Box type, diameter, depth, free volume, plastic or metal; room for an extension box or a second box.
+12. Box type, diameter, depth, free volume, plastic or metal; room for an extension box or a second box. **2026-12-01 photo:** behind the panel base window a dark cavity with an arc-shaped upper outline and coiled black cable suggests a round flush box or round hole (low-medium); type, size, depth and material not determinable; worksheet W6.11 (optional for option 4) still unmeasured ([[sources/ekwhctrl1-panel-photos-2026-11-28]], `datasheet-reader`, images read visually).
 13. Distance and route to the nearest socket.
 14. Wi-Fi RSSI at each candidate spot with the cover closed; target better than ≈ −70 dBm (external, rule of thumb).
 15. Bench: the J1-21 input test (USB unplugged, 5 V on J1-21 / GND on J1-22: PWR LED lights and 3V3 ≈ 3.3 V), and whether a USB-C-to-C charger works (CC pull-downs unknown).
@@ -119,4 +128,6 @@ All facts below come from the `datasheet-reader` report of 2026-11-29, **visuall
 - **RS485 module stays on 3V3**; never feed it 5 V while RO goes direct to GPIO4 (OS4, [[concepts/firmware-architecture]] section 4).
 
 ## Decisions
-None yet.
+- **Location (user, 2026-12-01; AskUserQuestion, relayed by the orchestrator, not in raw):** the node sits **at the EKWHCTRL1 panel, in a 3D-printed surface case next to / below the panel** = option 4 of the architect's enclosure placement evaluation of 2026-12-01 ([[concepts/productization]] E, D-P1). This corresponds to location (a) "at the panel" in Options §3 but **outside** the panel's wall box (surface-mounted) *(inferred mapping)*. No thermal pre-test (D-P2).
+- **Supply option: still undecided** (Options §2 A–E; the Options §3 ranking for location (a) suggests bringing only SELV to the panel, e.g. C or D remote, architect proposal 2026-11-29). Mains is never inside the printed case ([[concepts/productization]] E).
+- Note *(inferred)*: N420250A p11 says to install the panel away from heat sources (no distance given); the ≈ 1 W node beside the panel is relevant to how close the case may sit (Facts above).

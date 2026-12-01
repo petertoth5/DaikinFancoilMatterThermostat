@@ -1,8 +1,8 @@
 ---
 title: INN-FR-B32 board
 type: entity
-sources: ["EKWHCTRL0.EKWHCTRL1.EKRTCTRL1_Installation manual_N420384A_English.pdf", "EKWHCTRL1,EKRTCTRL1,EKWHCTRL0_Installation manual_N420384A ModBus RTU_English.pdf", "project-brief.md"]
-updated: 2026-11-07
+sources: ["EKWHCTRL0.EKWHCTRL1.EKRTCTRL1_Installation manual_N420384A_English.pdf", "EKWHCTRL1,EKRTCTRL1,EKWHCTRL0_Installation manual_N420384A ModBus RTU_English.pdf", "project-brief.md", "EKRTCTRL(1.2).EKWHCTRL(0.1).EKPCBO.EKPCB4S.EKPCB10_Installation manual_N420250A-06_English.pdf", "Daikin B32 and M6-Modbus_quick reference guide_20210527r03 1_English.pdf"]
+updated: 2026-12-01
 ---
 
 # INN-FR-B32 PCB
@@ -17,5 +17,7 @@ updated: 2026-11-07
 Registers marked `*` in [[concepts/register-map]] exist only on this board (most motor-speed registers 210–215, water temps, OUT, STAT, water limits; 230/234 are not starred).
 OUT (009) and STAT (104) are footnoted "* Only for INN-FR-B32 board" (p4); whether they are readable in this installation is open ([[concepts/flag-registers]]).
 Related: [[entities/ekrtctrl1]], [[entities/ekwhctrl1]], [[entities/ekwhctrl0]].
+
+**2026-12-01 (capture of [[sources/n420250a-installation-manual]] and [[sources/ekwhctrl-modbus-quick-reference-r03]]):** N420250A draws the EKWHCTRL0 board as N540022B (pp9, 10, 13), and the quick reference gives the EKWHCTRL0 firmware ID default "1085 (B32/B62)" (reg 199, p4). Together this supports **N540022B = INN-FR-B32 = the EKWHCTRL0 board** *(inferred; not stated in either source)*. The quick-reference EKWHCTRL0 STAT 104 / Alarms 105 bit tables are on [[concepts/flag-registers]].
 
 Planned role in the new bus topology: [[concepts/bus-topology]].

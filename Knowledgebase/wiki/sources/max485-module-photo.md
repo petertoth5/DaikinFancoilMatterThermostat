@@ -1,8 +1,8 @@
 ---
 title: Photo of the MAX485-M RS485 breakout module (user)
 type: source
-sources: ["20261107_192127.jpg"]
-updated: 2026-11-27
+sources: ["20261107_192127.jpg", "20261128_184923.jpg", "20261128_185009.jpg"]
+updated: 2026-12-01
 ---
 
 # MAX485-M module photo
@@ -41,4 +41,4 @@ Raw: `20261107_192127.jpg` — user photo, 1949x1259 JPEG, added 2026-11-07. Fac
 - Module to be replaced by a MAX3485 module for on site (user decision 2026-11-27, [[entities/max485]]); amended later 2026-11-27: used for the on-site phase-1 run, MAX3485 for deployment ([[entities/max485]]).
 
 ## Related
-[[entities/max485]], [[concepts/bus-topology]], [[sources/max485-datasheet]].
+[[entities/max485]], [[concepts/bus-topology]], [[sources/max485-datasheet]]. The red/white twisted pair landed here appears, same colours, on the panel strip in [[sources/ekwhctrl1-panel-photos-2026-11-28]] (same lead *(inferred, medium)*).

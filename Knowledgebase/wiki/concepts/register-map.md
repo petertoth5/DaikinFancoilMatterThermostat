@@ -1,13 +1,13 @@
 ---
 title: Modbus register map
 type: concept
-sources: ["EKWHCTRL0.EKWHCTRL1.EKRTCTRL1_Installation manual_N420384A_English.pdf", "EKWHCTRL1,EKRTCTRL1,EKWHCTRL0_Installation manual_N420384A ModBus RTU_English.pdf", "phase1-probe-2026-11-28-a-bench-c.log", "phase1-probe-2026-11-28-b-read-image.log", "phase1-probe-2026-11-28-c-write-image.log"]
-updated: 2026-11-28
+sources: ["EKWHCTRL0.EKWHCTRL1.EKRTCTRL1_Installation manual_N420384A_English.pdf", "EKWHCTRL1,EKRTCTRL1,EKWHCTRL0_Installation manual_N420384A ModBus RTU_English.pdf", "phase1-probe-2026-11-28-a-bench-c.log", "phase1-probe-2026-11-28-b-read-image.log", "phase1-probe-2026-11-28-c-write-image.log", "Daikin B32 and M6-Modbus_quick reference guide_20210527r03 1_English.pdf", "EKRTCTRL(1.2).EKWHCTRL(0.1).EKPCBO.EKPCB4S.EKPCB10_Installation manual_N420250A-06_English.pdf"]
+updated: 2026-12-01
 ---
 
 # Register map
 
-Source: [[sources/n420384a-english]] p4 (values identical in [[sources/n420384a-modbus-rtu]]; wording differences listed on that source page). Addresses are decimal. "mlt" = multiplier: raw × mlt = value (0.1 → tenths of unit). Limits must be respected. `*` = only on [[entities/inn-fr-b32]] board.
+Source: [[sources/n420384a-english]] p4 (values identical in [[sources/n420384a-modbus-rtu]]; wording differences listed on that source page). Second register source since 2026-12-01: [[sources/ekwhctrl-modbus-quick-reference-r03]], see section "Quick reference r03" (new registers 18, 20, 198, 199 and conflicts C1–C3, C7). Addresses are decimal. "mlt" = multiplier: raw × mlt = value (0.1 → tenths of unit). Limits must be respected. `*` = only on [[entities/inn-fr-b32]] board.
 
 **Scope and star list (`datasheet-reader`, both files, pages rendered as images, 2026-11-08; file 1 pp. 4–5 re-checked on the image 2026-11-27, file 2 p4 text layer only):** p4 intro: "addresses of the control parameters resident on the INN-FR-B32 and EKWHCTRL0 board and the EKRTCTRL1 and EKWHCTRL1 wall-mounted control panel" (file 2: "INN-FR-B32 e EKWHCTRL0"). p4 also: "The limit values must be respected!" and "take into account the multiplication factor mlt during reading". Starred "* Only for INN-FR-B32 board": 001, 009, 015, 104, 210, 211, 212, 213, 214, 215, 218, 219, 243, 244. Unstarred: 000, 008, 105, 200, 201, 202, 203, 209, 221, 222, 230, 231, 233, 234, 242, 245, 246, 247. The table below matches this list (checked 2026-11-08, no mismatch).
 - 230 MVVP3 and 234 MVVP2 are printed **unstarred** while 210–215 (incl. MVVP1 215) are starred; looks inconsistent, recorded as printed.
@@ -40,13 +40,40 @@ Source: [[sources/n420384a-english]] p4 (values identical in [[sources/n420384a-
 | 221 | ACL | 0–32000 h | Maintenance interval (0 = off) | R/W | 1 | 0 |
 | 222 | ACL_TIM | 0–ACL | Fan running hours | R/W | 1 | – |
 | 231 | SP | SPL–SHP / SPL_W–SPH_W | Absolute setpoint value (Note 2) | R/W | 0.1 | 20.0 |
-| 233 | Man | printed "0/3 (inv)/5 (est)" | "Seasonal auto/manual" | R/W | 1 | 3 |
-| 242 | OS1 | ±12.0 K | T1 air probe offset | R/W | 0.1 | 0 |
+| 233 | Man | printed "0/3 (inv)/5 (est)" | "Seasonal auto/manual" | R/W | 1 | 3 (Doc B: auto = 0, conflict C3 below) |
+| 242 | OS1 | ±12.0 K | T1 air probe offset | R/W | 0.1 | 0 (N420250A "ot": −9…+12 °C, C7 below) |
 | 243* | OS2 | ±12.0 K | H2 probe offset | R/W | 0.1 | 0 |
 | 244* | OS3 | ±12.0 K | H4 probe offset | R/W | 0.1 | 0 |
 | 245 | SPL_W | 5.0–SPH_W °C | WEB min setpoint | R/W | 0.1 | 20.0 |
 | 246 | SPH_W | SPL_W–40 °C | WEB max setpoint | R/W | 0.1 | 24.0 |
 | 247 | WEB | – | Supervisor flags ([[concepts/web-restriction-flags]]) | R/W | flag | 0 |
+
+## Quick reference r03 (captured 2026-12-01)
+Source: [[sources/ekwhctrl-modbus-quick-reference-r03]] (`datasheet-reader`, all pages read as images). "Reg.#" is printed decimal, base not stated; 105, 200, 201, 231, 233 overlap with the p4 table above and with the live reads, so the printed numbers are the on-wire addresses *(inferred)*.
+
+**EKWHCTRL1 / 1A registers (pp6–7)** (new rows marked **new**):
+
+| Reg | Name | Description | Unit | R/W | Default / range | vs p4 table above |
+|---|---|---|---|---|---|---|
+| 18 | T_AIR | Control air temperature | 0.1 °C | R | – | **new** (see C2) |
+| 20 | RH | Relative humidity | % | R | – | **new** |
+| 105 | Alarms | Unit alarms | – | R | – | = ALR_STAT; bits: [[concepts/flag-registers]] |
+| 198 | Release | FW release | 0.1 | R | – | **new** (E5) |
+| 199 | ID | FW identifier | – | R | "1141 (M5)" / "1181 (M6, M6-IAQ)" | **new** (E5) |
+| 200 | ADR | Modbus slave address | – | R/W | 1, 1–255 | same; "The change is immediately effective." (p8) |
+| 201 | PRG | Program | – | R/W | mode default auto | same; bits: [[concepts/flag-registers]] |
+| 231 | SP | Air temperature set-point | 0.1 °C | R/W | 200, 50–400 | same range as p4 Note 2 "5 to 40"; default 20.0 same |
+| 233 | MAN | Mode selection auto=0 man_heat=3 man_cool=5 | – | R/W | auto | see C3 |
+
+EKWHCTRL0 (pp2–4) lists the same 201 ("Program/speed"), 231, 233, 18, 198, 200 plus 104 / 105; 199 default "1085 (B32/B62)" ([[entities/inn-fr-b32]]). The p8 "main commands" mention IAQ, TVOC and CO2 registers (actions 210–212) **without register numbers**.
+
+**Conflicts and extensions (recorded, not resolved):**
+- **C1 – FC03 quantity (for the SW track):** Doc B p6 "max reg. for single request: 3" vs `mb read 200 4` OK on site ("Block reads" below). Open: is qty 4 safe or undefined? Details: [[concepts/modbus-rs485-link]].
+- **C2 – air temperature register (for the SW track):** Doc B lists 18 T_AIR "Control air temperature"; N420384A p4 lists 000 T1 "Air temperature", which is polled live and answers (000 `00b4`, below). Both may exist; **18 and 20 were never read on site**. Which one the panel display / control uses is not stated *(open)*.
+- **C3 – 233 default:** Doc B default "auto" (= 0) vs N420384A p4 default 3. Doc B **settles the meaning**: 0 = auto, 3 = manual heat, 5 = manual cool (confirms the earlier inference "0 = seasonal auto" and the observed 3 = heating / 5 = cooling, D.7 below). This panel read 3 on site.
+- **C7 – offset range:** N420250A p17 "ot Offset probe T" −9 °C … +12 °C, step 0.1 °C ([[sources/n420250a-installation-manual]]) vs 242 OS1 "±12.0 K" (p4). Whether "ot" is the same parameter as 242 is not stated *(inferred likely)*; this panel reads 242 = −2.0 K (inside both ranges).
+- **E5 – firmware registers (for the SW track):** 198 FW release and 199 FW identifier are new. Reading 199 would show whether this panel is M5 (1141) or M6 (1181). **198 / 199 have never been read on this panel.**
+- 231 range 50–400 raw (5.0–40.0 °C) in Doc B matches p4 Note 2 "from 5 to 40"; out-of-range write behaviour still not stated in either source.
 
 ## First live values (on site 2026-11-28)
 Source: console captures [[sources/phase1-probe-2026-11-28-a]] (first wired boot) and [[sources/phase1-probe-2026-11-28-b]] (D.2 poll lines, D.3 `mb probe` SWEEP lines 257–300 and `mb regs` lines 423–454); values re-checked against the capture 2026-11-28. Wiring and address setting are user statements. Read via [[entities/ekwhctrl1]] "A A B B -", crossed wiring, FC03 qty 1, address 1 ([[concepts/firmware-architecture]] section 7). Raw = register content as polled (hex, unscaled). "Scaled" = as the firmware scaled it (raw × mlt from the table above), **derived** (not checked against the panel display).
@@ -101,7 +128,7 @@ Source: [[sources/phase1-probe-2026-11-28-b]] lines 582, 590, 601. Crossed wirin
 | `mb read 000 2` | exception 02 | range includes 001, which alone gives exception 02 |
 | `mb read 242 4` | exception 02 | range includes 243 / 244, which alone give exception 02 |
 
-Observed: FC03 qty > 1 works for a fully supported contiguous range; a range containing **any** unsupported register is answered with exception 02 for the **whole** request (no partial data). That this is the usual Modbus slave behaviour is external knowledge (Modbus specification, not in raw), not checked against a source. Consequence for mapping *(inferred)*: block reads are possible only over contiguous runs of registers that each answer OK (e.g. 200–203, 210–215, 218–219, 245–247 per the D.3 table); runs containing 001, 009, 015, 230, 234, 243 or 244 must be split. Only 200 qty 4 was tested OK; other runs and larger quantities are untested.
+Observed: FC03 qty > 1 works for a fully supported contiguous range; a range containing **any** unsupported register is answered with exception 02 for the **whole** request (no partial data). That this is the usual Modbus slave behaviour is external knowledge (Modbus specification, not in raw), not checked against a source. Consequence for mapping *(inferred)*: block reads are possible only over contiguous runs of registers that each answer OK (e.g. 200–203, 210–215, 218–219, 245–247 per the D.3 table); runs containing 001, 009, 015, 230, 234, 243 or 244 must be split. Only 200 qty 4 was tested OK; other runs and larger quantities are untested. **Conflict C1 (2026-12-01):** [[sources/ekwhctrl-modbus-quick-reference-r03]] p6 limits FC03 to 3 registers per request; the qty-4 read above exceeds that and still answered. Open for the SW track (see "Quick reference r03" above).
 
 ### Local keypress correlation (D.7, on site 2026-11-28, complete)
 Source: register values from [[sources/phase1-probe-2026-11-28-b]] (POLL / MANUAL / `mb regs` lines, "D.6 / D.7" table); panel readings and key presses = user statements, relayed by the orchestrator. Start state (user): panel ON, high fan, setpoint 22 (= 008 / 231 `0x00DC` = 22.0 since D.2).
@@ -133,7 +160,7 @@ Read-image D.8 counters (txns 3933, 0.1 % error rate, 4 BADFRAMEs all on 000) an
 - Writing the setpoint: p6 "To enter the setpoint, write the absolute value within the selected scale in register 231 SP."; 008 is the read-only real setpoint.
 - PRG 201 legend (p5, image-verified 2026-11-27): "PRG: 000=Sutomatic; 001=Silent; 010=Night; 011=Maximum" (printed typo "Sutomatic"), LOCK, Stby; bits 3, 5, 6 printed "-" with no legend; "8-15: System Flags reserved, do not change the status" ([[concepts/flag-registers]]).
 - Reg 231 Note 2 (p4): "Absolute setpoint value from 5 to 40. For the setpoint, write the value within the selected scale." Behaviour on an out-of-range write (refused, clamped, exception?) is **not stated**.
-- Reg 233 printed "0/3 (inv)/5 (est)", description "Seasonal auto/manual", default 3. The meaning of **0 is not stated**; 0 = seasonal auto (and 3/5 = manual winter/summer) is *inferred* from the description. Observed 2026-11-28 (session observation, D.7 above): 3 = heating, 5 = cooling on this panel; 0 not observed.
+- Reg 233 printed "0/3 (inv)/5 (est)", description "Seasonal auto/manual", default 3. The meaning of **0 is not stated** in N420384A (**2026-12-01:** [[sources/ekwhctrl-modbus-quick-reference-r03]] p6–7 states "auto=0 man_heat=3 man_cool=5", default auto; conflict on the default, C3 above); 0 = seasonal auto (and 3/5 = manual winter/summer) is *inferred* from the description. Observed 2026-11-28 (session observation, D.7 above): 3 = heating, 5 = cooling on this panel; 0 not observed.
 - Reg 218/219: file 2 descriptions omit "temperature" ("Minimum water for heating" / "Maximum water for cooling") ([[sources/n420384a-modbus-rtu]]).
 - Reg 233 labels "inv"/"est" read as Italian (inverno = winter, est**ate** = summer) *(inferred)*.
 - Limits column shows "SHP" for 231 and "SPH" elsewhere; likely a typo for SPH *(inferred)*.

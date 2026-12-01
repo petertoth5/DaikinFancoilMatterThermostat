@@ -1,8 +1,8 @@
 ---
 title: Status and configuration flag registers
 type: concept
-sources: ["EKWHCTRL0.EKWHCTRL1.EKRTCTRL1_Installation manual_N420384A_English.pdf", "EKWHCTRL1,EKRTCTRL1,EKWHCTRL0_Installation manual_N420384A ModBus RTU_English.pdf", "phase1-probe-2026-11-28-b-read-image.log", "phase1-probe-2026-11-28-c-write-image.log", "phase1-probe-2026-11-28-measurement-log.md"]
-updated: 2026-11-28
+sources: ["EKWHCTRL0.EKWHCTRL1.EKRTCTRL1_Installation manual_N420384A_English.pdf", "EKWHCTRL1,EKRTCTRL1,EKWHCTRL0_Installation manual_N420384A ModBus RTU_English.pdf", "phase1-probe-2026-11-28-b-read-image.log", "phase1-probe-2026-11-28-c-write-image.log", "phase1-probe-2026-11-28-measurement-log.md", "Daikin B32 and M6-Modbus_quick reference guide_20210527r03 1_English.pdf", "EKRTCTRL(1.2).EKWHCTRL(0.1).EKPCBO.EKPCB4S.EKPCB10_Installation manual_N420250A-06_English.pdf"]
+updated: 2026-12-01
 ---
 
 # Flag registers (p4 table, p5 bits)
@@ -46,7 +46,7 @@ Only bits 7–0 are shown: bit 0 EV1, bit 1 EV2, bit 2 CHILLER, bit 3 BOILER (re
 | 0 | Mod. Raff. | active mode: cooling *(Italian reading, inferred)* |
 
 Label nuance: the table cells read "Mod. Risc." / "Mod. Raff."; the legend reads "Mod. Risc./Mod. Rafr: Active mode".
-**300 s timeout (re-assessed 2026-11-08, `datasheet-reader`, pages rendered as images):** STAT (104, starred = INN-FR-B32 only) bit 12 "Com err: Timeout master (vers. Centralised B32) of 300sec"; related ALR_STAT (105) bit 0 "Com.: 'Blind' version communication error". The manual does not state which link this concerns, any polling obligation, or the timeout behaviour. *(Inferred, low-medium:)* it concerns a panel-less INN-FR-B32 driven by a central master, and is **not evidence about the EKWHCTRL1 "A A B B -" port** the node uses. *(Superseded: the 2026-11-07 wiki line "Bus-design relevance: bit 12 flags a 300 s master timeout" presented it as relevant for the node.)* Panel fail-safe when the master stops polling stays a phase-1 question ([[concepts/bus-topology]] item 2).
+**300 s timeout (re-assessed 2026-11-08, `datasheet-reader`, pages rendered as images):** STAT (104, starred = INN-FR-B32 only) bit 12 "Com err: Timeout master (vers. Centralised B32) of 300sec"; related ALR_STAT (105) bit 0 "Com.: 'Blind' version communication error". The manual does not state which link this concerns, any polling obligation, or the timeout behaviour. *(Inferred, low-medium:)* it concerns a panel-less INN-FR-B32 driven by a central master, and is **not evidence about the EKWHCTRL1 "A A B B -" port** the node uses. **Revisited 2026-12-01 (C6 in "Quick reference r03 bit tables" above):** N420250A p9 shows the same 5-minute timeout also on the normal panel ↔ EKWHCTRL0 link, so "panel-less only" is no longer supported; "not about A A B B -" still holds *(inferred)*. *(Superseded: the 2026-11-07 wiki line "Bus-design relevance: bit 12 flags a 300 s master timeout" presented it as relevant for the node.)* Panel fail-safe when the master stops polling stays a phase-1 question ([[concepts/bus-topology]] item 2).
 
 ## ALR_STAT – reg 105 (R) (p5)
 | Bit | Table label | Legend / note |
@@ -65,7 +65,55 @@ Label nuance: the table cells read "Mod. Risc." / "Mod. Raff."; the legend reads
 | 1 | AIR | AIR probe |
 | 0 | Com | "Com.: 'Blind' version communication error" (see 300 s note above) |
 
-**Conflicts table vs legend (recorded, not resolved):** bit 8 "SW GRL" vs "GRID"; bit 11 "2 AIR M5" vs "2 AIR M4"; bit 10 Filter/Filtro is a language difference only. Legend for bit 11 (visually verified by `datasheet-reader`, p5): "2 AIR M4 (only for M4 control panel): Communication error with fancoil with remote air probe or presence of more than one board with air probe ('E2' displayed)".
+**Conflicts table vs legend (recorded, not resolved):** bit 8 "SW GRL" vs "GRID" (Doc B "GRID switch open" matches the legend, 2026-12-01); bit 11 "2 AIR M5" vs "2 AIR M4" (and vs Doc B "Lock for inadequate H2 temperature", conflict C4 above); bit 10 Filter/Filtro is a language difference only. Legend for bit 11 (visually verified by `datasheet-reader`, p5): "2 AIR M4 (only for M4 control panel): Communication error with fancoil with remote air probe or presence of more than one board with air probe ('E2' displayed)".
+
+## Quick reference r03 bit tables (captured 2026-12-01)
+Source: [[sources/ekwhctrl-modbus-quick-reference-r03]] (`datasheet-reader`, all pages read as images). Bit numbers are printed ".n"; 201.7 / 104.11 = standby match the bit 0 = LSB reading confirmed on site (standby bits below), so the same numbering is assumed for the other bits *(inferred)*.
+
+**201 PRG (EKWHCTRL1 p6–7, same register on EKWHCTRL0 "Program/speed"):** .[2-0] Mode "auto=000 min=001 night=010 max=011" (default auto); .4 Lock "keys_locked=1 keys_unlocked=0"; .7 Stby "standby=1 on=0" (default on). Agrees with p5 above. Mode **001 "min"** (Doc B) vs **"Silent"** (N420384A p5) supports the earlier inference Silent = low; **011 "max"** = Maximum = displayed "high" (observed, "Fan mode observed" below).
+
+**104 STAT – Doc B lists it only under EKWHCTRL0 (p3)**, yet 104 answers via the panel on site (below):
+
+| Bit | Doc B (p3) | N420384A p5 (table above) | Note |
+|---|---|---|---|
+| 0 | Cooling active | Mod. Raff. | confirms the inferred Italian reading |
+| 1 | Heating active | Mod. Risc. | confirms; matches the observation in "Season and STAT bit 1" |
+| 2, 3, 7, 15 | "-" | empty / "0" | bit 15 reads 1 on site; **"-" does not explain it** (conflict above stays) |
+| 4 | Fan stop for inadequate H2 temperature | F.V. H2 | consistent |
+| 5 | Fan stop for inadequate H4 temperature | F.V. H4 | consistent |
+| 6 | Stop for inadequate water temperature trend | B.A. | consistent in sense |
+| 8 | Antifreeze active | Antig | consistent |
+| 9 | Alarm active | alrm | consistent |
+| 10 | **Reserved** | **test / test mode** | **conflict C5** |
+| 11 | Standby active | stby | consistent; observed |
+| 12 | **Master comm. timeout (when using *remote mode*)** | "Timeout master (vers. Centralised B32) of 300sec" | wording differs; see C6 |
+| 13 | Missing H2 probe (only for selected units) | H2 asnt | consistent |
+| 14 | Missing H4 probe (only for selected units) | H4 asnt | consistent |
+
+**105 Alarms:**
+
+| Bit | Doc B EKWHCTRL0 (p4) | Doc B EKWHCTRL1 (p7) | N420384A p5 (table above) | Note |
+|---|---|---|---|---|
+| 0 | Comm. error | comm "Comm. error" | Com | consistent |
+| 1 | AIR probe fault | air_fault "AIR probe fault" | AIR | consistent |
+| 2 | H4 probe fault | – | H4 | consistent |
+| 3 | Inadequate water temperature | – | Acq. Dan. | wording differs, same sense *(inferred)* |
+| 4 | H2 probe fault | – | H2 | consistent |
+| 5 | H4 temperature outside limits | – | H4 n. id | consistent in sense |
+| 6 | Heating res. high temperature | – | Hi Res | consistent |
+| 7 | Fan motor failure | – | Mot | consistent |
+| 8 | GRID switch open | – | SW GRL / legend "GRID" | matches the legend reading |
+| 9 | H2 temperature outside limits | – | H2 n. id | consistent in sense |
+| 10 | Air filter needs cleaning | air_clean "Air filter needs cleaning" | Filter | consistent |
+| 11 | **Lock for inadequate H2 temperature** | – | **"2 AIR M5" / legend "2 AIR M4"** | **conflict C4** |
+| 12 | **Lock for inadequate H4 temperature** | – | **"0"** | **conflict C4** |
+| 13 | not listed | **sens_fail "On-board sensor failure"** | **"0"** | **conflict C4** |
+| 14–15 | not listed | – | "0" | – |
+
+- Doc B p8 alarm check for the panel: "Read bits comm | air_fault | air_clean | sens_fail from register Alarms. If the corresponding bit is 1, the alarm is active."
+- **C4 (not resolved):** bits 11–13 differ between the two documents (and the N420384A table vs legend already disagree on bit 11). Possibly different firmware generations (N420384A mentions M4 / M5, Doc B M5 / M6) *(inferred)*. On site 105 read `0000`, so no bit was observed set.
+- **C5 (not resolved):** 104 bit 10 "Reserved" (Doc B) vs "test mode" (N420384A). Observed 0 on site.
+- **C6 – timeout scope (revisits the inference below):** [[sources/n420250a-installation-manual]] p9: the EKWHCTRL0 board "expects continuous information exchange on the serial line with the wall-mounted control EKWHCTRL1. If this exchange is lost for more than 5 minutes, an error warning is displayed and the unit deactivated" (6 flashes + pause). Doc B p3: 104 bit 12 "Master comm. timeout (when using *remote mode*)". With N420384A's "300sec" (= 5 min), the three sources point to a **5-minute timeout on the fancoil board's serial link to its master** (the panel via "+ A B -", or a central master in "remote mode") *(inferred)*. This **revises** the earlier inference "panel-less INN-FR-B32 driven by a central master" below: the timeout also applies to the normal panel ↔ EKWHCTRL0 link. It is still **not evidence about the node's "A A B B -" link** (all three sources tie it to the board's link to the panel / master) *(inferred)*. What the panel itself does when the node stops polling "A A B B -" remains unstated.
 
 ## Observed values (on site 2026-11-28, D.2 / D.3)
 Source: [[sources/phase1-probe-2026-11-28-b]] (`mb regs` lines 423–454, SWEEP lines 257–300), via EKWHCTRL1 "A A B B -", FC03 qty 1, address 1; [[concepts/register-map]] "First live values", [[concepts/firmware-architecture]] section 7). The decoding below is **derived**: it applies the p5 bit tables above with bit 0 = LSB (the p5 tables number bits 0–15) to the raw value; it is not checked against the panel display, except the standby bits (see "Standby transition observed" below).
