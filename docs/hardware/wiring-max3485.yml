@@ -1,0 +1,76 @@
+# WireViz harness: YD board + MAX3485 (3.3 V) module, the kept option.
+# Module product: TBD (user choice). Same logic wiring as wiring.yml, no firmware change
+# (firmware-architecture.md s8 "Wiring" with the 3.3 V module).
+# Source of the wiring: Knowledgebase/wiki/concepts/firmware-architecture.md s4
+# ("On-site phase-1 wiring", amended 2026-11-28), s6 D8 / OS4 / PR10;
+# panel side: entities/ekwhctrl1 and concepts/bus-topology (crossed A / B, C.2-C.5, D.1).
+# Pin table with the wiki section per row: docs/hardware/wiring.md.
+# Render:  wireviz docs/hardware/wiring-max3485.yml   (WireViz + Graphviz needed, see wiring.md)
+# Drawing order of pins is NOT the physical order. Lengths, colours, gauge: TBD.
+# NEVER connect "+ A B -" or CP. A/B only with the node unpowered and mains off.
+
+connectors:
+  J1:
+    type: "YD board header J1"
+    subtype: "only the pins used"
+    pins: [1, 2, 4, 5, 6, 22]
+    pinlabels: ["3V3", "3V3", "GPIO4 RX", "GPIO5 TX", "GPIO6 RTS", "GND"]
+    notes: "J1-1 or J1-2: VCC from 3V3, never 5 V (J1-21 not used). Board identity inferred."
+  M1:
+    type: "MAX3485 (3.3 V) module"
+    subtype: "product TBD (user choice); must meet the buying criteria and arrival tests (hardware/rs485/max3485.md)"
+    pins: [1, 2, 3, 4, 5, 6, 7, 8]
+    pinlabels: ["DI", "RO", "DE", "/RE", "VCC", "GND", "A", "B"]
+    notes: "DE+ and /RE tied together (or one RTS/EN pin if the module has one, TBD). RO direct to GPIO4. No pull-up on DE or /RE allowed (arrival test). Termination: TBD (MAX3485 choice, s4 termination rule; separate 120 ohm only if needed; a fixed 120 ohm only if the panel end is also about 120 ohm, s8 buying criteria). Pin names and header positions TBD (worksheet W3). M1 pin numbers are drawing order, NOT the physical header order (TBD, worksheet W3)."
+  R1:
+    type: "Resistor 10 kohm"
+    subtype: "single DE + /RE pull-down (D8)"
+    pins: [1, 2]
+    pinlabels: ["to GPIO6 / DE+/RE", "to GND"]
+    notes: "Between terminals, no soldering. Rating TBD."
+  X2:
+    type: "Pluggable 2-pole terminal at the case wall"
+    subtype: "external product, TBD"
+    pins: [1, 2]
+    pinlabels: ["from module A", "from module B"]
+  P1:
+    type: "Panel block 'A A B B -' (EKWHCTRL1)"
+    subtype: "terminal numbers are drawing order only"
+    pins: [1, 2, 4, 6]
+    pinlabels: ["CP contact: DO NOT CONNECT", "A (either A terminal)", "B (either B terminal)", "'-': not connected (GND to '-': TBD, 022 I1)"]
+    notes: "Never touch '+ A B -' or CP. Panel has no termination (A-B about 135 kohm, C.3)."
+
+cables:
+  W1:
+    wirecount: 6
+    category: bundle
+    notes: "Dupont leads (external), via the screw-terminal breakout if used. Length, colours TBD."
+  W4:
+    wirecount: 2
+    category: bundle
+    notes: "Leads to the 10 kohm resistor. Length TBD."
+  W2:
+    wirecount: 2
+    category: bundle
+    notes: "Short leads module to case wall terminal. Length TBD."
+  W3:
+    wirecount: 2
+    category: bundle
+    notes: "Bus cable: type, length, twisted, shield TBD. Drawn CROSSED as on site (module A to panel B, module B to panel A). Polarity of the new module: TBD (arrival test)."
+
+connections:
+  # logic and power: board J1 -> module M1
+  - [J1: [5], W1: [1], M1: [1]]   # GPIO5 TX -> DI
+  - [J1: [4], W1: [2], M1: [2]]   # GPIO4 RX <- RO (direct)
+  - [J1: [6], W1: [3], M1: [3]]   # GPIO6 RTS -> DE
+  - [J1: [6], W1: [4], M1: [4]]   # GPIO6 RTS -> /RE (DE and /RE tied)
+  - [J1: [1], W1: [5], M1: [5]]   # 3V3 -> VCC
+  - [J1: [22], W1: [6], M1: [6]]  # GND -> GND
+  # single 10 kohm pull-down on DE + /RE
+  - [J1: [6], W4: [1], R1: [1]]
+  - [J1: [22], W4: [2], R1: [2]]
+  # bus side: module -> case wall terminal -> panel (crossed)
+  - [M1: [7], W2: [1], X2: [1]]   # module A
+  - [M1: [8], W2: [2], X2: [2]]   # module B
+  - [X2: [1], W3: [1], P1: [4]]   # module A -> panel B
+  - [X2: [2], W3: [2], P1: [2]]   # module B -> panel A

@@ -2,6 +2,8 @@
 
 As of 2026-11-27 (sections 1, 2, 4 updated for the user decisions of 2026-11-27). Refs: ekw = wiki `entities/ekwhctrl1`, max485 = `entities/max485`, esp = `entities/esp32-s3-wroom-1`, topo = `concepts/bus-topology`, arch sN = `concepts/firmware-architecture` section N, dev = `concepts/dev-environment`, chk X = `docs/phase1-probe/checklist.md` section X, [setup 2026-11-25] = user setup of today's session (not in raw).
 
+> Sections 1-4 are the history of the bench / phase-1 / plan state (as of 2026-11-27), kept unchanged. The current per-unit list is **section 5**. Audience: builder.
+
 ## 1. Development and bench (phase 1, chk B)
 - [ ] ESP32-S3-WROOM-1-N16R8 board (have) [esp]
 - [ ] USB cable to the board's UART port (CH343, `/dev/ttyACM0`) [dev]
@@ -50,3 +52,50 @@ As of 2026-11-27 (sections 1, 2, 4 updated for the user decisions of 2026-11-27)
 - [ ] Bias resistors on the line: **to decide** after phase 1 (module R5/R6/R8 unknown) [arch s4, max485]
 - [ ] Access to BOOT button (factory reset = hold GPIO0 5 s) [arch s7] (access requirement inferred)
 - [ ] Wi-Fi coverage at the panel (2.4 GHz; board ran at -81 dBm on one AP) [dev] (coverage need inferred)
+
+## 5. Product build (per unit)
+
+Audience: builder. Status as of 2026-12-01 (task 026, partial pass). Sources: wiki `concepts/productization` D / E, `concepts/firmware-architecture` s4 / s6 (D23 amended 2026-11-30, PR10) / s8, `entities/yd-esp32-s3-coreboard`, `entities/max485`, `concepts/node-power-supply`. Wiring: [wiring.md](wiring.md). Hard rules: first block of [wiring.md](wiring.md). *(external)* = generic product class, no product chosen. `TBD (x)` = open, `x` decides.
+
+### 5.1 Current build (YD board + MAX485-M at 3.3 V)
+
+| Item | Qty | Spec / product | Status | Source |
+|---|---|---|---|---|
+| Board | 1 | ESP32-S3 N16R8 dev board; printed "ESP32-S3-N16R8"; identity as YD-ESP32-S3-COREBOARD is *inferred* ([board page](../../hardware/boards/yd-esp32-s3-n16r8/board.md)) | have | `entities/yd-esp32-s3-coreboard` |
+| RS485 module | 1 | MAX485-M breakout, run at 3.3 V from the board 3V3 pin ([module page](../../hardware/rs485/max485-m.md)) | have | `entities/max485`; arch s6 D23 amended, PR10 |
+| Resistor | 1 | 10 kΩ, DE + /RE to GND (single). Tolerance / power rating: TBD (user) | TBD (user) | arch s4, s6 D8 |
+| Screw-terminal breakout for the board | 1 | *(external)* product and fit TBD (user, fit test) | TBD (user) | `concepts/productization` D |
+| Dupont leads | TBD (count depends on the breakout) | *(external)* length and colours TBD (worksheet W8 / user) | TBD (user) | `concepts/productization` D |
+| Pluggable 2-pole terminal (A / B) at the case wall | 1 | *(external)* product and outline TBD (worksheet W9) | TBD (user) | `concepts/productization` D |
+| Power supply | 1 | TBD (hw-power). Proposal, not decided: 5 V into the USB-C "COM" port | TBD (hw-power) | `concepts/node-power-supply` Options 1 |
+| Case | 1 | 3D print (task 027), PETG or ASA, not PLA; never mains inside | TBD (027, after final 026) | `concepts/productization` E |
+| Label | 1 | paper sticker in the case recess, size TBD (task 024; worksheet W7) | TBD (024) | `concepts/productization` B (PD11) |
+| Bus cable to the panel "A A B B -" | 1 | type, length, twisted, shield TBD (worksheet W8). Wiki only says short leads, no star | TBD (user) | arch s4 |
+
+### 5.2 MAX3485 variant (3.3 V option)
+
+Same wiring logic, no firmware change (arch s8 "Wiring"). Rows not listed differ in nothing from 5.1.
+
+| Item | Qty | Spec / product | Status | Source |
+|---|---|---|---|---|
+| Board | 1 | as 5.1 | have | as 5.1 |
+| RS485 module | 1 | MAX3485 (3.3 V) module per the buying criteria and arrival tests ([module page](../../hardware/rs485/max3485.md)). Product TBD | TBD (user choice) | arch s8 |
+| Resistor | 1 | 10 kΩ DE + /RE to GND, as 5.1 | TBD (user) | arch s8 "Wiring" |
+| Screw-terminal breakout | 1 | as 5.1 | TBD (user) | as 5.1 |
+| Dupont leads | TBD | as 5.1 | TBD (user) | as 5.1 |
+| Pluggable 2-pole terminal | 1 | as 5.1 | TBD (user) | as 5.1 |
+| Power supply | 1 | as 5.1 | TBD (hw-power) | as 5.1 |
+| Case | 1 | as 5.1; module outline TBD (worksheet W3) | TBD (027) | as 5.1 |
+| Label | 1 | as 5.1 | TBD (024) | as 5.1 |
+| Bus cable | 1 | as 5.1 | TBD (user) | as 5.1 |
+| Separate 120 Ω | 0 or 1 | TBD (MAX3485 choice, s4 termination rule: depends on the module's own termination) | TBD (MAX3485 choice) | arch s4 "Termination" |
+
+### TBD list (this section)
+- Resistor tolerance / power rating (user).
+- Screw-terminal breakout product and fit (user).
+- Dupont lead count, length, colours (user).
+- Pluggable terminal product and outline (user, worksheet W9).
+- Power supply and location (hw-power).
+- Case (027), label size (024).
+- Bus cable type, length, twisted, shield (user, worksheet W8).
+- MAX3485 module product (user choice); separate 120 Ω need (MAX3485 choice).
