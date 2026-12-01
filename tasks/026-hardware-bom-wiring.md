@@ -280,3 +280,87 @@ Run from the repo root.
 - Any change to 027 (scope unchanged by D-P1; no P10 by D-P2).
 - Filling values; capturing the Daikin PDFs (D-P4, `wiki-keeper`).
 - Any other 026 file or the final pass.
+
+## Amendment 2026-12-01 (2): hw-power rows (user H1-H4)
+
+Status: **approved 2026-12-01 (user H4)**. User decisions (hw-power, user, 2026-12-01; not in raw), after the architect's evaluation "230 V from the panel wall box". They are recorded here only as far as the worksheet needs them; `wiki-keeper` records them in `concepts/node-power-supply` "Decisions":
+- **H1:** the hard rule is kept: "+ A B -" and CP are never unlanded. If the panel base cannot come off without that, there is no feed from the panel's wall box.
+- **H2:** supply architecture = a flush USB charging insert in a **new** flush box beside the panel, with a USB-A-to-C cable to the board's COM. Feed source (the panel's wall box or the nearest socket's box): pending the site checks.
+- **H3:** the A / B lead has its own path into the panel's wall box.
+- **H4:** add worksheet row **W6.15** "Base removable without lifting any field wire (look only): yes / no / unknown", and re-label W6.11, W6.13, W6.14 from "optional (kept for options 3/5, not needed for option 4)" to "required if the supply uses a wall box". The wording stays conditional as approved; because H2 uses a new wall box, the rows are required in practice.
+
+The rest of this spec, including the first 2026-12-01 amendment, is unchanged, except as stated in "Supersedes" below. 027 is not touched.
+
+**Implementer:** `product-dev`. **Model: haiku.** The change is mechanical: one new row, three marker replacements (plus one "What" text) and TBD bullets are given verbatim below. Nothing is inferred or rendered. **Review:** the orchestrator runs the acceptance checks below. No `firmware-reviewer` (nothing is wired or changed on the bus).
+
+**File allowed to change:** `docs/hardware/measurement-worksheet.md` only. No other file is touched. **No commit by `product-dev`**: leave the change in the working tree; the orchestrator commits.
+
+**Supersedes (first amendment, effect only; its text stays as it is):**
+- W6.11, W6.13, W6.14 are no longer "optional (options 3/5)". They are **required if the supply uses a wall box**, and therefore part of the final pass's "user's measurements" gate while H2 stands. The same applies to the new row W6.15.
+- The first amendment's acceptance checks 3 and 5 described that pass. They are replaced for this pass by checks 3 and 4 below.
+
+### A1. Add row W6.15 (append directly after row W6.14, same W6 table)
+Existing rows W6.1-W6.14 stay where they are. Insert this line directly after the `| W6.14 |` line, before the blank line that ends the W6 table:
+
+| ID | What | How to measure | Unit | Value | Photo file | Consumer |
+|---|---|---|---|---|---|---|
+| W6.15 | **Required if the supply uses a wall box.** Base removable without lifting any field wire (look only) | mains off; the node unpowered; front off only as the W11 rules allow (rules 1-4); **look only**: never touch "+ A B -" or CP, do not loosen any screw of the base, never lift, pull or unland a wire; judge from what you see whether the panel base could come off the wall with every field wire still landed; if you cannot tell without touching, write `unknown`; photo of the base and its wires | yes / no / unknown | | | hw-power (H1: feed source; "no" rules out the feed from the panel's wall box); installer guide |
+
+### A2. Re-label W6.11, W6.13, W6.14 (the only allowed change to existing row lines)
+In each of these three row lines, replace exactly this string:
+
+- old: `**Optional (kept for options 3/5, not needed for option 4).**`
+- new: `**Required if the supply uses a wall box.**`
+
+Additionally, in **W6.13 only**, the "What" cell changes so that it names the H2 parts:
+
+- old: `Chosen flush box product`
+- new: `Chosen flush box product, and the USB charging insert + frame from the house's switch range`
+
+Everything else in the three lines (How to measure, Unit, empty Value / Photo cells, Consumer) stays byte-identical. The resulting lines are exactly:
+
+| ID | What | How to measure | Unit | Value | Photo file | Consumer |
+|---|---|---|---|---|---|---|
+| W6.11 | **Required if the supply uses a wall box.** Wall box behind the panel, and its offset | mains off; look only, from the side or with the panel front off (see W11 rules); box present (yes / no), type, inside diameter (or width x height) and depth; centre offset X, Y from the W11 reference corner | mm / text | | | hw-power (Gap 12); 027 scope check (options 3/5) |
+| W6.13 | **Required if the supply uses a wall box.** Chosen flush box product, and the USB charging insert + frame from the house's switch range | product name or link, inside diameter (or width x height) and depth, as printed | text / mm | | | BOM; hw-power; 027 scope check (options 3/5) |
+| W6.14 | **Required if the supply uses a wall box.** Chase route from the new box to the panel's cable window | route sketch or photo; length along the route to the W11.4 window | mm / text | | | BOM "bus cable"; installer guide (options 3/5) |
+
+Not changed: the W6 preamble, W6.12, all W11 rows, and the W11 safety preamble (its rule 7 still applies to W11.2 and W11.3).
+
+### A3. TBD list
+One existing bullet changes (the only allowed change to an existing TBD bullet), because it now lists rows that are no longer optional:
+
+- old: ``- Optional (kept for options 3/5, not needed for option 4): W6.11, W6.13, W6.14, W11.2, W11.3. These may stay `not measured`.``
+- new: ``- Optional (kept for options 3/5, not needed for option 4): W11.2, W11.3. These may stay `not measured`.``
+
+Append these bullets to the end of the "TBD list" (after the "Panel values from the Daikin installation manual" bullet):
+- W6.15: TBD (user). Added 2026-12-01 by the 026 amendment (2) (user H4).
+- Required if the supply uses a wall box: W6.11, W6.13, W6.14, W6.15 (user H4, 2026-12-01). The approved supply (user H2, flush USB charging insert in a new flush box beside the panel) uses a wall box, so these are required while H2 stands.
+- Feed source of the new flush box (the panel's wall box or the nearest socket's box): TBD (hw-power, after W6.11, W6.15 and W6.7; user H1/H2).
+
+Resulting counts: required (option 4) = 8 rows (unchanged); required if the supply uses a wall box = 4 rows; optional (options 3/5) = 2 rows.
+
+### Acceptance checks (amendment 2)
+Run from the repo root. Record `git rev-parse HEAD` and `git status --porcelain` before the pass.
+1. Every row ID appears exactly once as a table row:
+   `for id in W6.11 W6.12 W6.13 W6.14 W6.15 W11.1 W11.2 W11.3 W11.4 W11.5 W11.6 W11.7 W11.8 W11.9; do printf '%s ' "$id"; grep -c "^| $id |" docs/hardware/measurement-worksheet.md; done` -> each prints 1. W6.15 is the line directly after W6.14: `grep -n -E '^\| W6\.1[45] \|' docs/hardware/measurement-worksheet.md` shows consecutive line numbers.
+2. No value filled: `grep -E '^\| W(6\.1[1-5]|11\.[1-9]) \|' docs/hardware/measurement-worksheet.md | grep -vcE '\| \| \| [^|]+ \|$'` -> 0.
+3. Markers, rows only (`grep -E '^\| W(6\.1[1-5]|11\.[1-9]) \|' docs/hardware/measurement-worksheet.md | grep -c '<marker>'`):
+   - `Required if the supply uses a wall box` -> 4 (W6.11, W6.13, W6.14, W6.15);
+   - `Required (option 4)` -> 8;
+   - `Optional (kept for options 3/5, not needed for option 4)` -> 2 (W11.2, W11.3).
+4. Removed / modified lines are limited to the three re-labelled rows and the one TBD bullet:
+   `git diff -U0 docs/hardware/measurement-worksheet.md | grep -E '^-' | grep -v '^---'` prints exactly 4 lines, starting with `-| W6.11 |`, `-| W6.13 |`, `-| W6.14 |` and `-- Optional (kept for options 3/5`.
+   Added lines (`grep -E '^\+' | grep -v '^+++'`) are exactly: the 3 replacement rows, the W6.15 row, the replacement TBD bullet and the 3 appended TBD bullets (8 lines).
+   W6.11 and W6.14 differ from HEAD only in the marker:
+   `for id in W6.11 W6.14; do diff <(git show HEAD:docs/hardware/measurement-worksheet.md | grep "^| $id |" | sed 's/\*\*Optional (kept for options 3\/5, not needed for option 4)\.\*\*/**Required if the supply uses a wall box.**/') <(grep "^| $id |" docs/hardware/measurement-worksheet.md) && echo "$id ok"; done` -> both "ok". W6.13 equals the line given verbatim in A2.
+5. The W6.15 row contains "mains off", "look only", "never touch \"+ A B -\" or CP", "do not loosen any screw of the base" and the unit `yes / no / unknown`.
+6. No other file changed and no commit: `git rev-parse HEAD` is unchanged, and `git status --porcelain` after the pass differs from the recorded one only by ` M docs/hardware/measurement-worksheet.md`.
+7. No value, product or dimension taken from the uncaptured Daikin PDFs (D-P4 still applies); the orchestrator reads the diff.
+8. The report repeats H1-H4 for `wiki-keeper` (hard rule kept; supply = flush USB insert in a new box beside the panel, feed source pending; A / B own path; W6.15 added and W6.11 / W6.13 / W6.14 re-labelled).
+
+### Out of scope (amendment 2)
+- Any change to 027.
+- Choosing the feed source, the flush box, the USB insert or the frame (hw-power track, user).
+- Filling values; capturing the Daikin PDFs (D-P4, `wiki-keeper`).
+- Any other 026 file, any other worksheet row or preamble, the final pass, and committing.

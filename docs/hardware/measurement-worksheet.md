@@ -93,10 +93,11 @@ Mains off whenever you open a box. Never touch "+ A B -" or CP. Measure only the
 | W6.8 | RSSI at the spot, cover closed | phone method of 022 S.1; target better than about -70 dBm (*external* rule of thumb) | dBm | | | 027 P8, hw-power (Gap 14) |
 | W6.9 | Mains L / N / PE present in the box, which breaker, pass-through (record only; mains off, a qualified person checks) | yes / no per item | text | | | hw-power (Gap 11), D1 conflict |
 | W6.10 | Local rules on work in the distribution board, SELV + mains in one box | text | text | | | hw-power (Gap 17) |
-| W6.11 | **Optional (kept for options 3/5, not needed for option 4).** Wall box behind the panel, and its offset | mains off; look only, from the side or with the panel front off (see W11 rules); box present (yes / no), type, inside diameter (or width x height) and depth; centre offset X, Y from the W11 reference corner | mm / text | | | hw-power (Gap 12); 027 scope check (options 3/5) |
+| W6.11 | **Required if the supply uses a wall box.** Wall box behind the panel, and its offset | mains off; look only, from the side or with the panel front off (see W11 rules); box present (yes / no), type, inside diameter (or width x height) and depth; centre offset X, Y from the W11 reference corner | mm / text | | | hw-power (Gap 12); 027 scope check (options 3/5) |
 | W6.12 | **Required (option 4).** Free wall area and clearances around the panel | from each panel edge (left, right, above, below) to the nearest obstacle (door frame, other device, floor, furniture, pipe); name the obstacle; wall surface material | mm / text | | | installer guide (node case placement); 027 req 2 (antenna at a wall, away from metal), req 7 (cable entry side) |
-| W6.13 | **Optional (kept for options 3/5, not needed for option 4).** Chosen flush box product | product name or link, inside diameter (or width x height) and depth, as printed | text / mm | | | BOM; hw-power; 027 scope check (options 3/5) |
-| W6.14 | **Optional (kept for options 3/5, not needed for option 4).** Chase route from the new box to the panel's cable window | route sketch or photo; length along the route to the W11.4 window | mm / text | | | BOM "bus cable"; installer guide (options 3/5) |
+| W6.13 | **Required if the supply uses a wall box.** Chosen flush box product, and the USB charging insert + frame from the house's switch range | product name or link, inside diameter (or width x height) and depth, as printed | text / mm | | | BOM; hw-power; 027 scope check (options 3/5) |
+| W6.14 | **Required if the supply uses a wall box.** Chase route from the new box to the panel's cable window | route sketch or photo; length along the route to the W11.4 window | mm / text | | | BOM "bus cable"; installer guide (options 3/5) |
+| W6.15 | **Required if the supply uses a wall box.** Base removable without lifting any field wire (look only) | mains off; the node unpowered; front off only as the W11 rules allow (rules 1-4); **look only**: never touch "+ A B -" or CP, do not loosen any screw of the base, never lift, pull or unland a wire; judge from what you see whether the panel base could come off the wall with every field wire still landed; if you cannot tell without touching, write `unknown`; photo of the base and its wires | yes / no / unknown | | | hw-power (H1: feed source; "no" rules out the feed from the panel's wall box); installer guide |
 
 ## W7. Label sticker
 
@@ -161,6 +162,9 @@ Mains off whenever you open a box. Never touch "+ A B -" or CP. Measure only the
 - W9, W10 are additions to the spec's W1 - W8; the orchestrator confirms they stay.
 - W6.11-W6.14, W11.1-W11.9: TBD (user). Added 2026-12-01 by the 026 amendment (user D-P1..D-P3).
 - Required for placement option 4: W6.12, W11.1, W11.4, W11.5, W11.6, W11.7, W11.8, W11.9.
-- Optional (kept for options 3/5, not needed for option 4): W6.11, W6.13, W6.14, W11.2, W11.3. These may stay `not measured`.
+- Optional (kept for options 3/5, not needed for option 4): W11.2, W11.3. These may stay `not measured`.
 - W6.12 and W11 depend on the placement decision (D-P1, option 4), not on the hw-power decision.
 - Panel values from the Daikin installation manual N420250A-06: TBD (capture of that raw file; not used until it is in the wiki).
+- W6.15: TBD (user). Added 2026-12-01 by the 026 amendment (2) (user H4).
+- Required if the supply uses a wall box: W6.11, W6.13, W6.14, W6.15 (user H4, 2026-12-01). The approved supply (user H2, flush USB charging insert in a new flush box beside the panel) uses a wall box, so these are required while H2 stands.
+- Feed source of the new flush box (the panel's wall box or the nearest socket's box): TBD (hw-power, after W6.11, W6.15 and W6.7; user H1/H2).
