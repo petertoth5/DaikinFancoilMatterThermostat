@@ -773,3 +773,7 @@ Tag: `production` (new separate track, next to SW and hw-power). Architect propo
 - concepts/firmware-architecture: s1 roadmap item 4 and s8 D23 note: "staged rename, not yet committed" struck; committed in `abd6f55`, pushed (historical wording kept).
 - concepts/productization: plan C follow-up note (staged rename / `git log --follow` caveat struck), 2026-12-01 status entry ("not pushed" struck, new "Pushed" bullet listing all five commits), 026-partial bullet annotated "committed in `abd6f55`".
 - index.md: productization summary (rename committed, pushed). RESUME.md: production section only (last step, status, start prompt). Not changed: SW / hw-power sections, `raw/`, `firmware/`. Not committed.
+
+## [2026-12-01] sync | production: RESUME production start prompt head corrected 4031b0c -> 8376208 (status sync pushed; RESUME only, no wiki page changed, not committed)
+
+## [2026-12-01] sync | production: RESUME Status head corrected to 8376208; enclosure placement options discussed (proposal, nothing decided, no wiki page changed, not committed)
