@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Label + card template (task 024 B4, PD11). Filled by production/tools/dmt_mfg.py.
+     Placeholders (double braces): QR with x,y,size in mm inside its group, MANUAL (4-3-4),
+     SERIAL, FW (release number X.Y.Z). Units are mm.
+     Label size 25 x 25 mm = the minimum recess (wiki productization E); final size TBD (task 027).
+     Card size 75 x 50 mm: TBD (not decided; larger layout of the same fields). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="115mm" height="60mm" viewBox="0 0 115 60">
+  <rect width="115" height="60" fill="#ffffff"/>
+
+  <!-- label: 25 x 25 mm -->
+  <g transform="translate(5,5)" font-family="sans-serif" text-anchor="middle">
+    <rect width="25" height="25" fill="#ffffff" stroke="#999999" stroke-width="0.1"/>
+    {{QR:4.5,1.2,16}}
+    <text x="12.5" y="19.6" font-size="2.2" font-weight="bold">{{MANUAL}}</text>
+    <text x="12.5" y="21.9" font-size="1.7">#{{SERIAL}}  fw {{FW}}</text>
+    <text x="12.5" y="24" font-size="1.4">Matter setup code; keep the card</text>
+  </g>
+
+  <!-- card: 75 x 50 mm -->
+  <g transform="translate(35,5)" font-family="sans-serif">
+    <rect width="75" height="50" fill="#ffffff" stroke="#999999" stroke-width="0.1"/>
+    {{QR:4,10,32}}
+    <text x="42" y="14" font-size="4" font-weight="bold">Matter setup code</text>
+    <text x="42" y="24" font-size="5" font-weight="bold">{{MANUAL}}</text>
+    <text x="42" y="33" font-size="3">Unit #{{SERIAL}}</text>
+    <text x="42" y="38" font-size="3">fw {{FW}}</text>
+    <text x="42" y="46" font-size="3">Keep this card.</text>
+  </g>
+</svg>

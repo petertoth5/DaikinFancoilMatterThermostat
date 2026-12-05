@@ -9,9 +9,9 @@ Spec written 2026-11-30 by the architect. It implements phase P2 of the producti
 
 All of these are user decisions of 2026-11-30, recorded in wiki `concepts/productization` B, C and G.
 
-Status: **approved 2026-11-30** (user; decisions F1-F6 answered, see the end). F3 narrows the wiki target settings: commissioning data only in `fctry`, no device-instance-info provider (section A1). Implementation waits for the gate below.
+Status: **approved 2026-11-30** (user; decisions F1-F6 answered, see the end). F3 narrows the wiki target settings: commissioning data only in `fctry`, no device-instance-info provider (section A1). Part A waits for the gate below. Part B was opened early on 2026-12-05 (user), see "Amendment 2026-12-05".
 
-**Gate: closed until 023 (P1) is accepted and committed.** Unit 001 is provisioned only after 021b acceptance (PD12), and that is already part of the 023 gate.
+**Gate: closed for Part A until 023 (P1) is accepted and committed.** (Part B: opened early 2026-12-05, see the amendment.) Unit 001 is provisioned only after 021b acceptance (PD12), and that is already part of the 023 gate.
 
 | Part | Implementer | Model | Why |
 |---|---|---|---|
@@ -27,6 +27,36 @@ Review:
 - **One independent `firmware-reviewer`** review of A + B. Part A focus: boot order and early DE hold unchanged. Part B focus: the generator's key schema matches Part A, and the vectors are cited.
 
 **Fact rule:** every project fact comes from the wiki. Unknowns are written `TBD` and reported, never guessed. Matter / CHIP / esp_matter / IDF behaviour is *(external)*. The implementer verifies it in the local sources (`firmware/matter/managed_components/`, `$IDF_PATH`) and cites file:line in the report. **No network lookup of codes:** setup codes are never pasted into web services (privacy rule).
+
+## Amendment 2026-12-05: early gate for Part B (user)
+User decision 2026-12-05 (chat, relayed by the orchestrator; not in raw): "You can proceed and open the gate early as these steps should not be affected by the firmware on site testing." No design decision (F1-F6, PD2-PD4, PD11, PD12) changes.
+
+**May start now (Part B, `product-dev`):** B0 report, then the B1 file list, unchanged: `production/tools/dmt_mfg.py`, `production/tools/test_dmt_mfg.py`, `production/provision.sh`, `production/.gitignore`, `production/devices.csv` (header only), `production/labels/label-template.svg`, `production/test-plans/p2-factory-data.md` (written, not executed), and steps 2 and 4 of `production/README.md`. The README edit waits until 023 Part B has created and committed `production/README.md`; everything else can run in parallel with 023 Part B.
+
+**Stays gated:**
+- all of Part A (everything under `firmware/`, including the A0 report); gate as above, and 023 Part A itself waits for 021b on-site acceptance, merge and tag `v1.0.0`;
+- provisioning of unit 001 (PD12) and any real row in `production/devices.csv` or folder in `production/devices/`;
+- any flashing; B5 T0 provisioning, T1-T3.
+
+**Order change for Part B only:** "Part B implements against the Part A report" is replaced. Part B derives the `fctry` schema itself, read only, from the local sources: `firmware/matter/managed_components/` (esp_matter / CHIP ESP32 factory provider, `ESP32Config.h`, the Kconfig rows of A1) and the IDF `nvs_partition_gen.py` CSV format. The B0 report answers the A0.2c items for commissionable data only (F3): namespace, every key the provider reads, type, encoding (verifier and salt raw binary or base64), and whether the passcode is read (A0.2d), each with file:line. `fctry_csv` follows that report. When Part A lands, its A0.2c / A0.2d must confirm the same schema; any difference stops unit 001 until Part B is fixed. `firmware-reviewer` I4 then re-checks the generator against the A0 report.
+
+**Checks now vs deferred:**
+- Now: every B3 row, including the `nvs_partition_gen.py` round trip (B0.d reader: `components/nvs_flash/nvs_partition_tool/nvs_tool.py` exists in the local IDF tree, architect glob 2026-12-05; B0.d still confirms it), and the CLI refusals. The optional `chip-tool` cross-check is allowed (host only, never a web service).
+- No release with a `fctry` partition exists before Part A (`v1.1.0`). CLI tests use a synthetic release fixture created by the tests in a scratch directory, with the manifest shape pinned by 023 Part B (023 amendment), never under `production/releases/`, never committed.
+- CLI tests run in a scratch copy of the `production/` tree, so the real `devices.csv` and `devices/` are never written before the gate. `dmt_mfg.py` therefore resolves its paths relative to its own `production/` tree *(inferred)*. If a root option seems necessary, escalate; do not add it silently.
+- Deferred to Part A: confirmation of the schema (above); B5 entries that depend on A0 results (A0.2d `PrintOnboardingCodes`, A0.2e blank `fctry`, A0.2f) stay `TBD` in the plan and are filled when Part A lands.
+- Deferred to hardware: B5 T1-T3.
+
+**Unstated in B2, resolved provisionally (TBD until review):**
+- "Board unknown": a board is known when it equals the release manifest's `board` and `v<ver>/<id>/` exists (023 A4 layout). `dmt_mfg.py` does not read `firmware/`.
+- Label "fw version": the version from `--release` (`X.Y.Z`); whether to add `git_short` is `TBD`.
+
+**Host tools (orchestrator, local inspection 2026-12-05):**
+- IDF at `~/esp/esp-idf-v6.0.2`; `nvs_partition_gen.py` at `components/nvs_flash/nvs_partition_generator/nvs_partition_gen.py`.
+- `qrencode` is **not installed**. The user installs it (`sudo apt install qrencode`). Until then the `qr.svg` step and its test are skipped with a clear message (test skipped, not failed; the CLI prints that `qr.svg` was not made and the label has no QR); everything else must work. Unit 001 is provisioned only with `qrencode` installed.
+- `cryptography`: B0.b still checks; missing means stop.
+
+**Review now:** `build-verifier` (`python -m unittest production/tools/test_dmt_mfg.py` with counts and skips, `nvs_partition_gen.py` runs, CLI runs in the scratch tree), then `firmware-reviewer` on Part B: schema derived from sources with file:line, vectors cited, no secret in a git-tracked file, refusals, never flashes (I4 against the B0 report, I5). The Part A review later adds I1-I3 and I4 against A0.2c.
 
 ## Goal
 - Each node carries its own passcode and discriminator in a `fctry` NVS partition. The test VID / PID and the test DAC stay.
@@ -219,7 +249,7 @@ Stop rules:
 ## Bus-safety rules
 - No bus code changes. The early DE hold stays the first statement (OS5). `bus_source_start` stays after node creation (020 boot order).
 - The provider switch acts inside `esp_matter::start`, after `source_start` as today. Check this in A0, and report if the provider runs earlier.
-- Flashing only through `flash.sh` behind `AB-OFF`. `provision.sh` never touches a port.
+- Flashing only through `flash.sh` ~~behind `AB-OFF`~~ (no prompt; A/B disconnected is the operator's default precondition, see 023 "Amendment 2026-12-05 (2)", user D-P7). `provision.sh` never touches a port.
 - **New hazard** (wiki B, *inferred*): BOOT held during power-up or RST means download mode, and the MAX485-M driver stays enabled on a wired bus (`entities/max485`). `reset_button.c` fires `factory_reset()` at 5 s **while BOOT is still held** (architect local inspection, `reset_button.c` lines 28-33; confirmed by the orchestrator 2026-11-30 by reading the code: `s_action()` fires inside the poll loop while BOOT is still held). Whether the following restart re-samples GPIO0 is `TBD` (A0.2f, T1.5). Until it is known, every factory reset in the plan and the docs happens with **A/B disconnected**.
 
 ## Code-inspection checklist (`firmware-reviewer`)

@@ -1,8 +1,8 @@
 # 023 Production P1: release packaging, board profile, bin rename
 
-Status: **approved 2026-11-30** (user; decisions V1-V5 answered, see the end). It implements phase P1 of the productization plan (PD1, PD8, PD10, PD13; user, 2026-11-30, wiki `concepts/productization` A, G). Implementation waits for the gate below.
+Status: **approved 2026-11-30** (user; decisions V1-V5 answered, see the end). It implements phase P1 of the productization plan (PD1, PD8, PD10, PD13; user, 2026-11-30, wiki `concepts/productization` A, G). Part A waits for the gate below. Part B was opened early on 2026-12-05 (user), see "Amendment 2026-12-05". No `AB-OFF` prompt and `SHA256SUMS` last: see "Amendment 2026-12-05 (2)".
 
-**Gate: closed.** The gate opens when both of these hold:
+**Gate: closed for Part A.** (Part B: opened early 2026-12-05, see the amendment.) The gate opens when both of these hold:
 - 021b has passed its on-site acceptance (022 section W, as decided in P13);
 - `wip/021b-fixes` (`9f5edea`) has been merged into `main` and tagged `v1.0.0` (PD10).
 
@@ -25,6 +25,57 @@ The `product-dev` agent exists (`.claude/agents/product-dev.md`, created by the 
 
 **Fact rule:** every fact comes from the wiki. Anything the wiki does not state is written as `TBD` and reported, never guessed. External tool behaviour (IDF, esptool, CMake) is labelled *(external)*. The implementer checks it in the local IDF v6.0.2 sources or docs and cites the file and line in the report.
 
+## Amendment 2026-12-05: early gate for Part B (user)
+User decision 2026-12-05 (chat, relayed by the orchestrator; not in raw): "You can proceed and open the gate early as these steps should not be affected by the firmware on site testing." No design decision (V1-V5, B1) changes.
+
+**May start now (Part B, `product-dev`):** exactly the Part B file list, unchanged: `production/README.md`, `production/flash.sh`, `production/releases/.gitkeep`. No other file, and no committed test file.
+
+**Stays gated** (the gate above: 021b on-site acceptance, merge of `wip/021b-fixes`, tag `v1.0.0`):
+- all of Part A (everything under `firmware/`, including `make_release.sh`);
+- any real release folder under `production/releases/v*/`;
+- any real flash: `flash.sh` runs only with `--dry-run`, no serial port is opened;
+- on-device checks D1 and D2.
+
+**Acceptance checks now vs deferred:**
+- Now: check 8 complete (~~wrong confirmation,~~ (see "Amendment 2026-12-05 (2)") tampered bin, `--fctry` without a `fctry` partition, `--variant sim`; `shellcheck` on `flash.sh`). Check 7 bullet 4 (`--dry-run` lines for `w --update`, `ro --update`, `w --first`) runs against a synthetic fixture, plus: `--fctry` accepted and bounded by the manifest size on a fixture that lists `fctry` (PD4: 0x16000 / 0x6000), an oversized file refused, and `--first` without `--fctry` refused on that fixture.
+- Deferred to Part A: check 7 bullets 1-3 (they need a real `make_release.sh` run); check 7 bullet 4 is re-run on the first real release folder; `shellcheck` on `make_release.sh`; checks 1-6 and 9 (Part A).
+- Deferred to hardware: D1, D2.
+
+**Fixture rule:** the synthetic release (dummy bins, `SHA256SUMS`, `manifest.json`, per-variant `flash_args`) is created by the check commands in a scratch directory, never under `production/releases/`, never committed. `--release` resolves under `production/releases/` and the usage has no release-root option, so the dry runs use a scratch copy of the `production/` tree. `flash.sh` therefore must locate `releases/` relative to its own path and must not read files outside its `production/` tree at run time *(inferred from this rule)*. If a release-root option or environment variable seems necessary, escalate; do not add it silently. The commands that build the fixture go into the report so `build-verifier` can repeat them.
+
+**Interface to Part A that A4 leaves open (TBD, resolved provisionally):**
+- `manifest.json` nesting and number format. A4 step 6 names the fields but not the nesting. Part B uses the A4 field names exactly and pins the shape in its report: top level `version`, `git_hash`, `git_short`, `tag`, `board`, `idf_version`, `esp_matter_version`, `build_utc`; one object per variant (~~proposed container `variants.w` / `variants.ro`, TBD~~ container `variants.w` / `variants.ro`, pinned, see "Amendment 2026-12-05 (2)") with `files`, `app_size_pct_of_factory`, `guard_mode`, `partitions[]` (`name`, `type`, `subtype`, `offset`, `size`). `flash.sh` accepts `offset` / `size` as an integer or a `"0x..."` string. The orchestrator relays the pinned shape to Part A as its interface; `firmware-reviewer` checks the match when Part A lands.
+- `flash_args` format: per A4 step 4 it is the build's own IDF `flash_args` with relative paths and no erase line *(external)*. The fixture mirrors the format of the local `firmware/matter/build/flash_args` (read only; cite it).
+- Already fixed by the spec, no TBD: folder layout `v<ver>/<id>/<variant>/`, `SHA256SUMS` at `v<ver>/` with relative paths, expected `fw=` = `version` + `+` + `git_short` (A1, V2).
+
+**Host tools (orchestrator, local inspection 2026-12-05):** IDF at `~/esp/esp-idf-v6.0.2`. The esptool invocation is still confirmed per B1 and cited.
+
+**Review now:** `build-verifier` (fixture dry runs, refusals, `shellcheck`), then `firmware-reviewer` on Part B: `flash.sh` is on the hard-rule path (I4: ~~`AB-OFF` gate before any esptool call on every path including `--dry-run`,~~ no erase path in `--update`, `--fctry` bounded, ~~checksum before the gate's success path,~~ refusals; see "Amendment 2026-12-05 (2)"). When Part A lands, its review covers I1-I3, I5 and re-checks the manifest / `flash_args` interface against `flash.sh`.
+
+## Amendment 2026-12-05 (2): no AB-OFF prompt; SHA256SUMS last (user D-P7, review)
+**1. No `AB-OFF` prompt (user decision D-P7).** User, 2026-12-05 (AskUserQuestion answer, verbatim; not in raw): "I want the flashing to be as simple as possible. A/B disconnected can be threated as default. Don't need to be checked at flashing".
+- `flash.sh` no longer asks for the typed `AB-OFF` confirmation: no stdin read, no TTY check, on any path.
+- The hard rule "flash only with A/B disconnected" is **unchanged** (RESUME.md hard rules; installer and flashing docs keep it). It is now the operator's default precondition and is not checked by the script.
+- `flash.sh` prints a one-line reminder of the rule as its first output (no prompt).
+- `--first` still prints the capital-letter warning that all pairings are lost (no prompt).
+- `--update --fctry` stays allowed (024 T1.2, PD4) and prints a warning that the commissioning data is replaced.
+- Superseded: wiki `concepts/productization` A, plan text "refuses to run until the user types AB-OFF" (`wiki-keeper` records D-P7). In this spec: Goal 5, B1 step 1, B1 step 4 "before the gate", Bus-safety rule, check 8 "wrong confirmation", I4 bullets 1 and 4, and the matching text in "Review now" and in the first amendment are struck through.
+- **Accepted residual risk (user, D-P7):** if the operator flashes with A/B still wired, the MAX485-M driver may be enabled while the ESP32-S3 is in download mode, on the live bus (OS2) *(inferred)*. The user accepts this; the rule stays in the docs.
+
+**2. `SHA256SUMS` coverage and manifest validation (`firmware-reviewer` 2026-12-05, should-fix 1; implemented in `production/flash.sh`).** Before any esptool call `flash.sh`:
+- refuses a missing or empty `SHA256SUMS`;
+- requires it to list `manifest.json`, `<board>/<variant>/flash_args` and every file named in that `flash_args`; rejects absolute paths, `..` and paths outside the release folder;
+- validates `manifest.json`: `version` == `--release`, `board`, `variants.<variant>` present, `guard_mode` = `bus-write` for `w` and `bus` for `ro`, no `sim` in any `flash_args` file name, `fctry` not overlapping other partitions;
+- checks IDF v6.0.2 and a working esptool before a real run (warning only in `--dry-run`).
+
+**Consequence for Part A (A4), binding:**
+- Step order: `SHA256SUMS` is written **last**, after `manifest.json` (step 6) and `RELEASE-NOTES.md` (step 7). Step 5 moves to the end; its content rule is unchanged ("every file, relative paths") and it must include `manifest.json` and each variant's `flash_args`.
+- Part A contract (pinned by 023 Part B, see `production/flash.sh`): `manifest.json` has the top-level fields of A4 step 6 and the per-variant objects in a `variants` container keyed `w` and `ro`; `guard_mode` strings are `bus-write` (W) and `bus` (RO); partition `offset` / `size` are integers or `"0x..."` strings. This resolves the `variants.w` / `variants.ro` TBD in the first amendment.
+
+**Acceptance and review, replacing the struck items:**
+- Check 8 (dry run): `flash.sh ... --dry-run </dev/null` completes without reading stdin and prints the one-line reminder first; `SHA256SUMS` empty, missing `manifest.json` entry, missing `flash_args` entry, missing entry for a file named in `flash_args`, and a `..` path are each refused; a manifest with the wrong `version` or wrong `guard_mode` is refused; `--update --fctry` prints the commissioning-data warning.
+- I4 (`firmware-reviewer`): no stdin read and no prompt on any path; the reminder line is the first output; the `SHA256SUMS` coverage and manifest checks run before any esptool call; `--update` has no erase path; `--fctry` is bounded by the manifest size.
+
 ## Goal
 1. **Board profile:**
    - The bus GPIOs of a Matter BUS image come from a per-board sdkconfig overlay `firmware/matter/boards/<id>/sdkconfig.board`, not from implicit Kconfig defaults.
@@ -38,7 +89,7 @@ The `product-dev` agent exists (`.claude/agents/product-dev.md`, created by the 
 4. **Release packaging:** `firmware/matter/tools/make_release.sh` does the following:
    - builds the production image (W) and the read-only fallback (RO) cleanly for one board;
    - writes `production/releases/v<ver>/` with the bins, flash arguments, checksums, `manifest.json` and a `RELEASE-NOTES.md` stub (PD1, PD8).
-5. **Flashing:** `production/flash.sh` flashes a release in one command, and only after the operator has typed the `AB-OFF` confirmation (wiki `concepts/productization` A).
+5. **Flashing:** `production/flash.sh` flashes a release in one command~~, and only after the operator has typed the `AB-OFF` confirmation (wiki `concepts/productization` A)~~ (no prompt; see "Amendment 2026-12-05 (2)").
 
 The firmware behaviour must not change. Pins, guard modes, boot order, timing and log strings stay as they are. Only the `fw=` value changes.
 
@@ -146,7 +197,7 @@ Steps:
    - the bootloader, partition table and app bin;
    - `sdkconfig`;
    - `flash_args`, rewritten from the build's own `flash_args`: offsets **taken from the build, never hard-coded**, paths made relative to the variant folder, and no erase line.
-5. Write `<out>/v<ver>/SHA256SUMS` (`sha256sum` over every file, relative paths).
+5. Write `<out>/v<ver>/SHA256SUMS` (`sha256sum` over every file, relative paths). **Moved to after step 7** (written last, includes `manifest.json` and each `flash_args`); see "Amendment 2026-12-05 (2)".
 6. Write `<out>/v<ver>/manifest.json`. Python stdlib from the IDF environment, validated by `python -m json.tool`. Fields:
    - `version`, `git_hash` (full), `git_short`, `tag` (or null), `board`;
    - `idf_version`;
@@ -164,17 +215,17 @@ Steps:
 Usage: `production/flash.sh --release vX.Y.Z --board <id> --variant w|ro (--update|--first) [--fctry <file>] --port <dev> [--dry-run]`. Every option without a default is mandatory.
 
 1. **Hard-rule gate (first output):**
-   - print the RESUME.md hard rules;
-   - then require the operator to type `AB-OFF` exactly. Anything else exits without action.
+   - print the RESUME.md hard rules; (now a one-line reminder, see "Amendment 2026-12-05 (2)")
+   - ~~then require the operator to type `AB-OFF` exactly. Anything else exits without action.~~ (no prompt, D-P7, see "Amendment 2026-12-05 (2)")
    - The rules are: A/B disconnected; node unplugged and mains off while (dis)connecting; never "+ A B -" or CP; no flashing, BOOT or held RST with A/B wired.
-   - `--dry-run` asks too, so the gate itself is testable.
+   - ~~`--dry-run` asks too, so the gate itself is testable.~~ (see "Amendment 2026-12-05 (2)")
 2. Verify `SHA256SUMS` of the release (`sha256sum -c`). On a mismatch, exit.
 3. `--update`:
    - writes the variant's `flash_args` set (bootloader, partition table, app);
    - **never erases**, so the fabrics in `nvs` survive (wiki `concepts/dev-environment`, 021b: flash without erase keeps the fabric).
 4. `--first`:
    - `erase_flash`, then the same set;
-   - prints in capitals before the gate that all pairings will be lost and a fresh commissioning is needed.
+   - prints in capitals ~~before the gate~~ (no prompt, see "Amendment 2026-12-05 (2)") that all pairings will be lost and a fresh commissioning is needed.
 5. `--fctry <file>`:
    - only if `manifest.json` lists a partition named `fctry` (from 024 on); otherwise refuse;
    - the offset and size come from the manifest; the file must not be larger than the size;
@@ -187,7 +238,7 @@ Usage: `production/flash.sh --release vX.Y.Z --board <id> --variant w|ro (--upda
 ## Bus-safety rules
 - The bus pins of the YD board stay 5/4/6 (wiki s4). The overlay only makes them explicit.
 - Boot order, early DE hold (`bus_source_hold_receive` first, OS5), the guards and all timing are untouched. No C/C++ source changes.
-- No flashing path skips the `AB-OFF` gate. `--update` never erases.
+- ~~No flashing path skips the `AB-OFF` gate.~~ (A/B disconnected is the operator's default precondition, not checked by the script; see "Amendment 2026-12-05 (2)") `--update` never erases.
 - A board overlay is bus-touching: every new overlay needs a `firmware-reviewer` pass (`boards/README.md` says so).
 
 ## Acceptance checks
@@ -220,7 +271,7 @@ Usage: `production/flash.sh --release vX.Y.Z --board <id> --variant w|ro (--upda
    - the `flash_args` offsets equal the build's own;
    - `flash.sh --dry-run` on this folder prints a correct esptool line for `w --update`, `ro --update` and `w --first`.
 8. **`flash.sh` refusals** (dry run):
-   - a wrong confirmation text exits;
+   - ~~a wrong confirmation text exits;~~ (replaced, see "Amendment 2026-12-05 (2)")
    - a tampered bin (one byte changed in a scratch copy) fails the checksum;
    - `--fctry` on a release without a `fctry` partition is refused;
    - `--variant sim` is refused.
@@ -239,10 +290,10 @@ Usage: `production/flash.sh --release vX.Y.Z --board <id> --variant w|ro (--upda
 - I2. No C/C++ change. Boot order and early DE hold are untouched (020 I1-I5 hold).
 - I3. A name and a config cannot disagree, in every variant and directory.
 - I4. `flash.sh`:
-  - the `AB-OFF` gate comes before any esptool call, on every path including `--dry-run`;
+  - ~~the `AB-OFF` gate comes before any esptool call, on every path including `--dry-run`;~~ (see "Amendment 2026-12-05 (2)")
   - `--update` has no erase path;
   - `--fctry` is bounded by the manifest size;
-  - the checksum is checked before the gate's success path.
+  - ~~the checksum is checked before the gate's success path.~~ (replaced by the amended I4, see "Amendment 2026-12-05 (2)")
 - I5. `make_release.sh`: offsets from the build, refusal rules, no flashing, no commit.
 
 ## Test strategy

@@ -44,7 +44,7 @@ Planned usage, from `tasks/023-release-packaging-board-profile.md` B1. It is **n
 production/flash.sh --release vX.Y.Z --board <id> --variant w|ro (--update|--first) [--fctry <file>] --port <dev> [--dry-run]
 ```
 
-1. The script first asks you to type `AB-OFF`. Type it only when A/B are disconnected. Anything else stops the script.
+1. Disconnect A/B yourself before you run the script (node unpowered, mains off). The script prints one reminder line and does not ask.
 2. It verifies `SHA256SUMS`. A mismatch stops the script.
 3. `--update` writes the bootloader, partition table and app. It **never erases**. Pairings stay.
 4. `--first` erases the flash, then writes the same files. **All pairings are lost.** Use it only for a new node, or when asked.
