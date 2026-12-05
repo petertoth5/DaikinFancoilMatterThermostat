@@ -938,3 +938,9 @@ Tag: `production` (new separate track, next to SW and hw-power). Architect propo
 - Consequence (*local inspection*, uncommitted): `docs/cookbook.md` section 2 item 2 gives `git clone https://github.com/petertoth5/DaikinFancoilMatterThermostat.git` first, SSH form as the alternative (`git diff --stat`: 1 line). `tasks/028` open item "HTTPS clone URL TBD (user)" is closed by the architect (*local inspection*: `tasks/028` line 129 struck + "Closed 2026-12-05", line 169 edited; uncommitted).
 - Updated: concepts/productization (HTTPS-URL open item struck in the D-P14 and D-P15 / D-P16 sections and in the two 2026-12-05 Status bullets; new Status bullet), index.md (productization summary). RESUME.md: production section only (Last step / Status / Next / start prompt); lines before "## Production track" byte-identical to HEAD (cmp).
 - Conflicts: none. Not changed: `raw/`, `firmware/`, code. Nothing flashed. Not committed.
+
+## [2026-12-05] sync | production: 3388bea pushed
+- Source: orchestrator-verified via git 2026-12-05 (not in raw): commit `3388bea` "Add public HTTPS clone URL to cookbook and close 028 open item" is on main and pushed (main == origin/main; head `3388bea`).
+- Updated: concepts/productization (HTTPS clone URL Status bullet: "uncommitted" struck, committed and pushed in `3388bea`; Next unchanged), index.md (productization summary: HTTPS URL "uncommitted" struck). RESUME.md: production section only (Last step / Previous step / Status / Next 00 / start prompt; head `3388bea`); lines before "## Production track" byte-identical to HEAD (cmp).
+- Next unchanged: bench walk-through on unit 001 at v1.1.0 (028 acceptance 7); 021b on-site acceptance -> 023 A / 024 A; worksheet W1 / W2; next case version.
+- Conflicts: none. Not changed: `raw/`, `firmware/`, code. Nothing flashed. Not committed.
