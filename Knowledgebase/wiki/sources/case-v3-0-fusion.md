@@ -49,7 +49,7 @@ Screw holes, bosses, standoffs, wall-mount holes, label recess, BOOT pin-hole, L
 ## Comparison with spec 027 and the plan
 Recorded on [[concepts/productization]] E ("Case V3.0 vs 027").
 
-## Repo copy and check report (2026-12-05; orchestrator-verified, *local inspection*, not in raw; uncommitted)
+## Repo copy and check report (2026-12-05; orchestrator-verified, *local inspection*, not in raw; ~~uncommitted~~ committed in 75f8358)
 - `enclosure/v3.0/` holds **byte-identical copies** of both raw files (027 amendment A8, `product-dev`; orchestrator `cmp` OK). SHA-256: 3MF `537a61183857294e207f66ba33bf9c81da0af53d5f7bf7fe5b0eb59cf2e78fe5`, F3D `68bec66222a45abb338d92304d83d93178a147bd7540c0d2f8bc05cb44882787` (wiki-keeper `sha256sum` re-run: same). The raw originals stay in raw (D-P11).
 - `enclosure/v3.0/README.md` (hashes, R1–R9 feature table, print settings / material `TBD (user)`) and `enclosure/v3.0/checks.txt` (check report); checked with `enclosure/tools/mesh_check.py` (stdlib 3MF check, 6 host tests OK).
 - The tool's mesh results **match** this page (triangle counts, bboxes, closed meshes, COM hole, top slot, vents, card slot 1.75 mm). No conflict.
