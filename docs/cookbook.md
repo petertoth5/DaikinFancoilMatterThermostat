@@ -1,12 +1,21 @@
 # Cookbook: one new device, start to finish
 
-**Audience:** the maintainer who builds, flashes, labels and commissions a node.
-Short path only. Details are in the linked guides. A step tagged "pending" is supported by the committed scripts, but its release does not exist yet.
+**Audience:** anyone building and deploying a new node.
+Short path only. Details are in the linked guides.
+**Status:** no release exists yet (first one after the on-site acceptance). Steps 1, 2, 4, 9, 10, 12 and 13 work today; steps tagged `(pending v1.0.1)` or `(pending v1.1.0)` need that release.
 
 ## 0. What this is
 1. A Matter-over-Wi-Fi thermostat node for the Daikin EKWHCTRL1 panel.
 2. It is the only Modbus master on the panel's "A A B B -" port.
 3. Not certified. Hobby / small batch.
+
+## Words used here
+- **Matter / controller / commissioning:** Matter is the smart-home standard. The controller (hub or server, e.g. SmartThings) is what you add the node to. Commissioning is that adding.
+- **A/B:** the panel's Modbus RS485 pair, one A and one B of the "A A B B -" block.
+- **"+ A B -" / CP:** other panel terminals. Never touched.
+- **Variant `w` / `ro`:** `w` is the normal Matter image (reads and writes). `ro` is the read-only fallback (writes compiled out).
+- **`fctry`:** per-device factory data. It holds the setup code.
+- **Discriminator:** a number the node reports on the console. It must equal the one on the label.
 
 ## 1. Safety (read first)
 1. **Never touch "+ A B -" or CP.**
@@ -16,15 +25,23 @@ Short path only. Details are in the linked guides. A step tagged "pending" is su
 5. **Factory reset only with A/B disconnected.**
 6. **Module VCC comes from the board 3V3 pin. Never 5 V.**
 7. **No mains inside the printed case.**
-8. `flash.sh` does not check that A/B is disconnected; disconnecting A/B before flashing is your job (D-P7).
+8. `flash.sh` does not check that A/B is disconnected; disconnecting A/B before flashing is your job .
 
 Sources and the other rules: [installer guide section 1](installer-guide.md#1-hard-rules-read-first).
 
-## 2. What you need
+## 2. Set up your PC (once)
+1. Linux or WSL2.
+2. Clone this repo: `git clone git@github.com:petertoth5/DaikinFancoilMatterThermostat.git`
+3. Install ESP-IDF v6.0.2: shallow, recursive clone of the IDF tag v6.0.2 into `~/esp/esp-idf-v6.0.2` *(external, [Espressif get-started](https://docs.espressif.com/projects/esp-idf/en/v6.0.2/esp32s3/get-started/index.html))*, then `./install.sh esp32s3` in that folder.
+4. Activate it in each shell: `. ~/esp/esp-idf-v6.0.2/export.sh`
+5. `sudo apt install qrencode`
+6. Serial port, WSL2: install `usbipd-win` on Windows, find the board with `usbipd list` *(external)*, then `usbipd attach --wsl --busid <id>`. The board's UART port appears as `/dev/ttyACM0`.
+7. Serial port, native Linux: usually `/dev/ttyACM0`. Check with `ls /dev/ttyACM*`.
+
+## 2a. What you need
 1. Parts: [BOM section 5.1](hardware/BOM.md#51-current-build-yd-board--max485-m-at-33-v).
-2. A PC with Linux or WSL2 (WSL2 also needs `usbipd-win`), a clone of this repo, and `sudo apt install qrencode`.
-3. ESP-IDF v6.0.2 in `~/esp/esp-idf-v6.0.2`. Activate it in each shell: `. ~/esp/esp-idf-v6.0.2/export.sh`
-4. A Matter controller: SmartThings, or Home Assistant as the reference controller.
+2. The PC from section 2.
+3. A Matter controller: SmartThings, or Home Assistant as the reference controller.
 
 ## 3. Get the latest firmware
 1. `git pull`
@@ -69,7 +86,11 @@ Sources and the other rules: [installer guide section 1](installer-guide.md#1-ha
 Follow the [installer guide](installer-guide.md).
 
 ## 10. Commission
-Scan the label QR in the controller app: [commissioning](commissioning.md).
+1. Open the controller app (SmartThings).
+2. Add a device (Matter).
+3. Scan the label QR, or type the 11-digit manual code from the label.
+
+Controller details, prerequisites and failures: [commissioning](commissioning.md).
 
 ## 11. Update an installed node
 1. A/B disconnected. Pairings are kept.
