@@ -10,12 +10,14 @@ import base64
 import csv
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from xml.etree import ElementTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import dmt_mfg as m
@@ -142,11 +144,50 @@ class TestLabel(unittest.TestCase):
         self.assertNotIn("{{", no_qr)
         self.assertIn("no QR", no_qr)
 
+    def assert_ids_valid(self, svg):
+        """Well-formed XML, no duplicate id, every #ref resolves to an id."""
+        ElementTree.fromstring(svg)
+        ids = re.findall(r'\sid="([^"]+)"', svg)
+        self.assertEqual(sorted({i for i in ids if ids.count(i) > 1}), [], "duplicate ids")
+        refs = re.findall(r'(?:url\(#|href="#)([^")]+)', svg)
+        self.assertTrue(set(refs) <= set(ids), "unresolved refs: %s" % (set(refs) - set(ids)))
+
+    def test_prefix_ids_rewrites_ids_and_refs(self):
+        svg = ('<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">'
+               '<defs><g id="Pattern"/></defs><g id="QRcode" data-id="Pattern">'
+               '<use xlink:href="#Pattern"/><rect fill="url(#Pattern)" href="http://example.org/#Pattern"/></g></svg>')
+        out = m.prefix_ids(svg, "p-")
+        self.assertIn('id="p-Pattern"', out)
+        self.assertIn('id="p-QRcode"', out)
+        self.assertIn('xlink:href="#p-Pattern"', out)
+        self.assertIn('fill="url(#p-Pattern)"', out)
+        self.assertIn('data-id="Pattern"', out)      # not an id attribute
+        self.assertIn('href="http://example.org/#Pattern"', out)   # external, untouched
+        self.assert_ids_valid(out)
+
+    def test_filled_label_has_unique_ids(self):
+        tpl = Path(m.LABEL_TEMPLATE).read_text()
+        f = {"serial": "001", "fw": "1.1.0", "manual": "3497-011-2332"}
+        label = m.fill_label(tpl, f, QR_SAMPLE)
+        self.assertEqual(label.count('id="QRcode"'), 0)
+        self.assertIn('id="qr1-QRcode"', label)
+        self.assertIn('id="qr2-QRcode"', label)
+        self.assert_ids_valid(label)
+
     @unittest.skipUnless(shutil.which("qrencode"), "qrencode not installed: qr.svg step skipped")
     def test_qrencode_svg(self):
         svg = m.render_qr("MT:Y.K9042C00KA0648G00")
         self.assertIn("<svg", svg)
         self.assertIn("<svg", m.embed_svg(svg, 0, 0, 10))
+
+    @unittest.skipUnless(shutil.which("qrencode"), "qrencode not installed: label id check skipped")
+    def test_filled_label_with_real_qrencode_has_valid_ids(self):
+        tpl = Path(m.LABEL_TEMPLATE).read_text()
+        f = {"serial": "001", "fw": "1.1.0", "manual": "3497-011-2332"}
+        label = m.fill_label(tpl, f, m.render_qr("MT:Y.K9042C00KA0648G00"))
+        self.assertIn('id="qr1-Pattern"', label)
+        self.assertIn('id="qr2-Pattern"', label)
+        self.assert_ids_valid(label)
 
 
 class TestCli(unittest.TestCase):

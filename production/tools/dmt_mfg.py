@@ -17,6 +17,7 @@ import argparse
 import base64
 import csv
 import hashlib
+import itertools
 import json
 import os
 import re
@@ -238,9 +239,25 @@ def render_qr(payload):
     return res.stdout
 
 
-def embed_svg(svg, x, y, size):
-    """Turn a stand-alone square SVG into a nested <svg> at x, y (mm), size mm."""
+def prefix_ids(svg, prefix):
+    """Prefix every id="X" and each local reference url(#X) / href="#X" to it.
+
+    Two embeds of the same qrencode SVG would otherwise share ids (invalid SVG).
+    """
+    names = set(re.findall(r'\sid="([^"]+)"', svg))
+    return re.sub(r'(\sid="|href="#|url\(#)([^")]+)(?=[")])',
+                  lambda m: m.group(1) + prefix + m.group(2) if m.group(2) in names else m.group(0),
+                  svg)
+
+
+def embed_svg(svg, x, y, size, prefix=""):
+    """Turn a stand-alone square SVG into a nested <svg> at x, y (mm), size mm.
+
+    With a prefix, the embedded ids are made unique (see prefix_ids).
+    """
     svg = re.sub(r"<\?xml.*?\?>|<!DOCTYPE.*?>", "", svg, flags=re.S)
+    if prefix:
+        svg = prefix_ids(svg, prefix)
     m = re.search(r"<svg\b[^>]*>", svg)
     if not m:
         raise ValueError("no <svg> element in qrencode output")
@@ -251,12 +268,14 @@ def embed_svg(svg, x, y, size):
 
 def fill_label(template, fields, qr_svg):
     """Replace {{SERIAL}}, {{FW}}, {{MANUAL}} and each {{QR:x,y,size}}."""
+    count = itertools.count(1)
+
     def qr(m):
         x, y, size = m.group(1), m.group(2), m.group(3)
         if qr_svg is None:
             return ('<text x="%s" y="%s" font-size="2" font-family="sans-serif">'
                     'no QR (qrencode missing)</text>' % (x, y))
-        return embed_svg(qr_svg, x, y, size)
+        return embed_svg(qr_svg, x, y, size, prefix="qr%d-" % next(count))
     out = re.sub(r"\{\{QR:([\d.]+),([\d.]+),([\d.]+)\}\}", qr, template)
     for key, val in (("SERIAL", fields["serial"]), ("FW", fields["fw"]),
                      ("MANUAL", fields["manual"])):
