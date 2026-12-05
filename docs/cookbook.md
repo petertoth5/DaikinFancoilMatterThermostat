@@ -31,7 +31,7 @@ Sources and the other rules: [installer guide section 1](installer-guide.md#1-ha
 
 ## 2. Set up your PC (once)
 1. Linux or WSL2.
-2. Clone this repo: `git clone git@github.com:petertoth5/DaikinFancoilMatterThermostat.git`
+2. Clone this repo: `git clone https://github.com/petertoth5/DaikinFancoilMatterThermostat.git` (or with a GitHub SSH key: `git clone git@github.com:petertoth5/DaikinFancoilMatterThermostat.git`)
 3. Install ESP-IDF v6.0.2: shallow, recursive clone of the IDF tag v6.0.2 into `~/esp/esp-idf-v6.0.2` *(external, [Espressif get-started](https://docs.espressif.com/projects/esp-idf/en/v6.0.2/esp32s3/get-started/index.html))*, then `./install.sh esp32s3` in that folder.
 4. Activate it in each shell: `. ~/esp/esp-idf-v6.0.2/export.sh`
 5. `sudo apt install qrencode`
