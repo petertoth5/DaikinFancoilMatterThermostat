@@ -903,3 +903,9 @@ Tag: `production` (new separate track, next to SW and hw-power). Architect propo
 - Updated: concepts/productization (E: new "V3.0 in the repo" bullet with check report + docs; D-P10–D-P13: DRAFT-header note struck (header final), "enclosure/ does not exist" struck, "May start now" marked done; Status: previous Next struck, new 027 A8 bullet), sources/case-v3-0-fusion (new section "Repo copy and check report"), index.md (both summaries). RESUME.md: production section only (Last step, Previous step, Status, Next, start prompt); lines before "## Production track" byte-identical to HEAD (cmp).
 - Conflicts: none (tool mesh results equal the source page).
 - Not changed: `raw/`, `firmware/`, `production/`, `docs/`, `tasks/`, `enclosure/`, `CLAUDE.md`, `.claude/agents/`. Nothing printed or flashed. Not committed.
+
+## [2026-12-05] sync | production: 75f8358 pushed
+- Tag: `sync`, `production`. Source: orchestrator-verified via git 2026-12-05 (*local inspection*, not in raw): commit `75f8358` "Add enclosure V3.0 prototype copy, mesh check and 027 amendment" is on main and pushed (main == origin/main); it contains `enclosure/` (v3.0 copies, READMEs, `checks.txt`, `tools/mesh_check.py` + test), the final `tasks/027` amendment, `docs/cookbook.md` + `docs/hardware/BOM.md` edits, wiki and `RESUME.md`.
+- Updated: concepts/productization ("uncommitted" for the 027 A8 / 027 amendment work struck in E "V3.0 in the repo", the 027 spec line, the "May start now" done item and both Status bullets; "commit go pending" struck), index.md (productization summary). RESUME.md: production section only (Last step, Previous step, Status, Next item (g), start prompt).
+- Conflicts: none.
+- Not changed: `raw/`, `firmware/`, `production/`, `docs/`, `tasks/`, `enclosure/`, sources/case-v3-0-fusion (its section heading still says "uncommitted"; left for the caller). Nothing printed or flashed. Not committed.
