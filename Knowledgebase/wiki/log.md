@@ -885,3 +885,9 @@ Tag: `production` (new separate track, next to SW and hw-power). Architect propo
 - Updated: concepts/productization (D-P9: written details, Recorded-in / Supersedes lines marked applied; Status: previous Next struck, new bullet), index.md (productization summary). RESUME.md: production section only (Last step, Previous step, Status, Next (h) done -> awaiting the user's commit go, start prompt); lines before "## Production track" unchanged (verified by checksum).
 - Conflicts: none.
 - Not changed: `raw/`, `firmware/`, `production/`, `docs/`, `tasks/`, `CLAUDE.md`, `.claude/agents/`. Nothing flashed. Not committed.
+
+## [2026-12-05] sync | production: c4b9003 pushed
+- Tag: `sync`, `production`. Source: orchestrator-verified via git 2026-12-05 (not in raw): `c4b9003` "Add start-to-finish cookbook and keep user docs current (D-P9)" on `main`, pushed (`main` == `origin/main`); contains `docs/cookbook.md`, guide / README changes, root `CLAUDE.md` + `product-dev.md` rule, `tasks/025` amendment, wiki and `RESUME.md`. Wiki-keeper *local inspection*: `git rev-parse origin/main` = `c4b9003`.
+- Updated: concepts/productization ("uncommitted" struck for the D-P9 cookbook / amendment / rule; new Status bullet), index.md (productization summary). RESUME.md: production section only (Last step, Previous step, Status head `c4b9003`, Next (h) + (g), start prompt; commit-go wait removed; suggested next: architect proposal on the Fusion case vs PD7); lines before "## Production track" unchanged (verified with cmp against HEAD).
+- Conflicts: none.
+- Not changed: `raw/`, `firmware/`, `production/`, `docs/`, `tasks/`, `CLAUDE.md`, `.claude/agents/`. Nothing flashed. Not committed.
