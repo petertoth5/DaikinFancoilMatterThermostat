@@ -1,5 +1,7 @@
 # Commissioning guide
 
+Short path: [cookbook](cookbook.md)
+
 **Audience:** whoever adds the node to a Matter controller.
 **Status:** DRAFT. Label and code details wait for task 024. The list is at the end.
 The node must already be flashed ([flashing](flashing.md)) and installed ([installer guide](installer-guide.md)).
@@ -23,7 +25,7 @@ Source: wiki `concepts/dev-environment`, "SmartThings commissioning gotchas" *(e
 2. Label layout: `TBD (024 label layout)`.
 3. The BLE commissioning window is open for about 15 minutes after power-up *(external)*.
 4. After a factory reset the window opens again (reset: [user guide](user-guide.md#4-factory-reset); safety rule applies).
-5. After 024 the node cannot print its codes on the console. Until 024, the console prints them while the node has no pairing (wiki `concepts/firmware-architecture` section 5). `TBD (024 F5)` for the line that replaces this.
+5. With `fctry` the console does not print the setup codes. It prints `dmt-matter fabrics=<n> discriminator=<d>`; `<d>` must equal the label (`production/test-plans/p2-factory-data.md` T1.3). Before `fctry`, the console prints the codes while the node has no pairing (wiki `concepts/firmware-architecture` section 5).
 
 ## 3. SmartThings (the site controller)
 
@@ -58,5 +60,5 @@ Possible *(external, unverified)*. Not tested for this node: `TBD (user test)`.
 2. Check that the node is not already paired to another controller. If it is, a factory reset is needed: [user guide](user-guide.md#4-factory-reset). Disconnect A/B first.
 
 ## TBDs in this file
-- Label layout and the console line that replaces the printed codes: `TBD (024 label layout)`, `TBD (024 F5)`.
+- Label layout: `TBD (024 label layout)`.
 - Apple / Google / multi-admin results: `TBD (user test)`.

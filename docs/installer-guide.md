@@ -1,5 +1,7 @@
 # Installer guide
 
+Short path: [cookbook](cookbook.md)
+
 **Audience:** the person who wires and installs the node at the panel.
 **Status:** DRAFT. Values marked `TBD (<source>)` wait for the power decision, the location decision, task 023 / 024 or the install acceptance. The list is at the end.
 Not certified. Not audited. Hobby / small batch.

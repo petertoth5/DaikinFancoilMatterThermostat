@@ -108,3 +108,8 @@ Project agents go in `.claude/agents/` (one `.md` per agent). See `.claude/agent
 
 - Commit with meaningful messages: imperative subject ≤72 chars saying *what and why*; body when non-obvious. One logical change per commit.
 - `raw/` is committed (PDFs are source of truth). Don't commit secrets (`.claude/settings.local.json` is ignored).
+
+## User docs must stay current (mandatory, user 2026-12-05)
+- `docs/cookbook.md` is the start-to-finish recipe for a new device. Any change to firmware behaviour, production scripts, hardware, wiring, enclosure or the process updates `docs/cookbook.md` and the guides it links **in the same step and commit**.
+- Keep the guides clean, minimal, user friendly and current: short numbered steps, one fact in one place (link, do not copy), commands exactly as the committed scripts print them.
+- A step that is not possible yet carries `(pending vX.Y.Z)`; remove the tag when that release exists.

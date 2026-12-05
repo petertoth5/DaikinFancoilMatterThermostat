@@ -1,7 +1,9 @@
 # Flashing guide
 
+Short path: [cookbook](cookbook.md)
+
 **Audience:** the maintainer who flashes a node.
-**Status:** DRAFT. `flash.sh`, the release folder and `fctry` are not built yet (tasks 023 / 024). Every value from them is `TBD (023)` or `TBD (024)` until the re-sync pass. The list is at the end.
+**Status:** DRAFT. `production/flash.sh` and `fctry` are committed (tasks 023 B / 024 B); no release folder exists yet. Values still open are `TBD (023)` or `TBD (024)` until the re-sync pass. The list is at the end.
 
 ## 1. Safety first
 
@@ -36,9 +38,9 @@ Source: wiki `concepts/dev-environment`, "Flashing from WSL2".
 
 Boot-line source: `RESUME.md`, "Next" item 1. Re-checked against the code in the re-sync pass.
 
-## 4. Flash a release (planned `flash.sh`)
+## 4. Flash a release (`flash.sh`)
 
-Planned usage, from `tasks/023-release-packaging-board-profile.md` B1. It is **not built**; the options below may change: `TBD (023)`.
+Usage, as printed by `production/flash.sh --help`:
 
 ```
 production/flash.sh --release vX.Y.Z --board <id> --variant w|ro (--update|--first) [--fctry <file>] --port <dev> [--dry-run]
@@ -48,11 +50,11 @@ production/flash.sh --release vX.Y.Z --board <id> --variant w|ro (--update|--fir
 2. It verifies `SHA256SUMS`. A mismatch stops the script.
 3. `--update` writes the bootloader, partition table and app. It **never erases**. Pairings stay.
 4. `--first` erases the flash, then writes the same files. **All pairings are lost.** Use it only for a new node, or when asked.
-5. `--fctry <file>` writes the per-device commissioning data. It is allowed only if the release has a `fctry` partition (from task 024). From that release on, `--first` without `--fctry` is refused: `TBD (024)`.
+5. `--fctry <file>` writes the per-device commissioning data. It is allowed only if the release has a `fctry` partition (from task 024), and the file must be exactly the partition size. If the release has a `fctry` partition, `--first` without `--fctry` is refused.
 6. The script prints the boot lines to expect after a real flash.
 7. `--dry-run` prints the esptool command and flashes nothing.
 
-Board id for the current board: `TBD (023)`. Per-device codes and `devices/`: `TBD (024)`; never commit them.
+Board id for the current board: `yd-esp32-s3-n16r8`. Per-device codes and `devices/`: made by `production/provision.sh` ([production README](../production/README.md), step 2); never commit them.
 
 ## 5. Check a release before flashing
 
@@ -65,7 +67,7 @@ Board id for the current board: `TBD (023)`. Per-device codes and `devices/`: `T
 
 1. Power the node with A/B still disconnected. Watch the console (wiki `concepts/dev-environment`: console on `/dev/ttyACM0`).
 2. Expect the boot lines from section 3.
-3. The line that reports the fabrics and the discriminator: `TBD (024 F5)`.
+3. The line that reports the fabrics and the discriminator: `dmt-matter fabrics=<n> discriminator=<d>`. `<d>` must equal the label (`production/test-plans/p2-factory-data.md` T1.3).
 4. Only then follow the [installer guide](installer-guide.md) to wire the node.
 
 ## 7. Roll back
@@ -76,8 +78,6 @@ Board id for the current board: `TBD (023)`. Per-device codes and `devices/`: `T
 
 ## TBDs in this file
 - Windows COM port number: `TBD (user)`.
-- RO full boot line, board id, release folder layout, `manifest.json` fields, `flash.sh` options as built, `fw=` format: `TBD (023)`.
-- `fctry`, `--fctry`, `--first` rule, devices folder: `TBD (024)`.
-- Fabric / discriminator log line: `TBD (024 F5)`.
+- RO full boot line, release folder layout, `manifest.json` fields, `fw=` format: `TBD (023)`.
 - When to use RO on site: `TBD (022 acceptance)`.
 - Install checklist file and its section F.2: `TBD (022)`.

@@ -1,5 +1,7 @@
 # User guide
 
+Short path: [cookbook](cookbook.md)
+
 **Audience:** the person who uses the thermostat day to day.
 **Status:** DRAFT. Values marked `TBD (<source>)` wait for later tasks. The list is at the end.
 Wiring and installation are in the [installer guide](installer-guide.md). Adding the node to an app is in [commissioning](commissioning.md).
