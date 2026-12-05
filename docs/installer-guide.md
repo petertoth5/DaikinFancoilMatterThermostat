@@ -84,7 +84,7 @@ Source: wiki `concepts/dev-environment` ("SmartThings commissioning gotchas"); `
 
 ## 6. Install steps
 
-Follow `docs/production/install-checklist.md`, sections S (site install) and R (read acceptance).
+Follow the install checklist (`TBD (022)`), sections S (site install) and R (read acceptance).
 Status of that file: `TBD (022)`. It is not in the repository yet. This guide does not copy its steps.
 
 ## 7. Fallback
@@ -97,5 +97,5 @@ Status of that file: `TBD (022)`. It is not in the repository yet. This guide do
 - Rule 8, node GND to "-": `TBD (022 I1, open)`.
 - Power (section 4): `TBD (hw-power decision)`.
 - Location (section 5): `TBD (hw-power location)`.
-- `docs/production/install-checklist.md` does not exist yet: `TBD (022)`.
+- Install checklist: `TBD (022)`, does not exist yet.
 - Enclosure and case-wall connector: `TBD (task 027)`.

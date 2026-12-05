@@ -2,7 +2,7 @@
 
 **Audience:** anyone building and deploying a new node.
 Short path only. Details are in the linked guides.
-**Status:** no release exists yet (first one after the on-site acceptance). Steps 1, 2, 4, 9, 10, 12 and 13 work today; steps tagged `(pending v1.0.1)` or `(pending v1.1.0)` need that release.
+**Status:** no release exists yet (first one after the on-site acceptance). Steps 1, 2, 4, 9 and 10 work today; step 12 (factory reset) is untested until 024 T1.5; step 13's RO re-flash needs a release; steps tagged `(pending v1.0.1)` or `(pending v1.1.0)` need that release.
 
 ## 0. What this is
 1. A Matter-over-Wi-Fi thermostat node for the Daikin EKWHCTRL1 panel.
@@ -25,7 +25,7 @@ Short path only. Details are in the linked guides.
 5. **Factory reset only with A/B disconnected.**
 6. **Module VCC comes from the board 3V3 pin. Never 5 V.**
 7. **No mains inside the printed case.**
-8. `flash.sh` does not check that A/B is disconnected; disconnecting A/B before flashing is your job .
+8. `flash.sh` does not check that A/B is disconnected; disconnecting A/B before flashing is your job.
 
 Sources and the other rules: [installer guide section 1](installer-guide.md#1-hard-rules-read-first).
 
@@ -47,6 +47,8 @@ Sources and the other rules: [installer guide section 1](installer-guide.md#1-ha
 1. `git pull`
 2. The newest folder `production/releases/vX.Y.Z/` is the latest release.
 3. Read its `RELEASE-NOTES.md` and the root [CHANGELOG](../CHANGELOG.md).
+
+No release yet, or you develop? [Build from source](build-from-source.md).
 
 (pending v1.0.1)
 
@@ -103,7 +105,7 @@ A/B disconnected. Steps: [user guide section 4](user-guide.md#4-factory-reset).
 
 ## 13. If something is wrong
 1. Unplug the node. The panel works alone.
-2. Flash the RO variant: `--variant ro` ([flashing](flashing.md)).
+2. A/B disconnected: Flash the RO variant: `--variant ro` ([flashing](flashing.md)).
 3. Check the [commissioning prerequisites](commissioning.md#1-prerequisites).
 4. `flash.sh` prints `REFUSED: <reason>`. Read that line.
 
