@@ -1,8 +1,8 @@
 ---
 title: YD-ESP32-S3-COREBOARD (dev board carrying the ESP32-S3-WROOM-1)
 type: entity
-sources: ["ESP32-S3-DEV-N16R8-US_EN_10048120 (1).pdf", "ESP32-S3-DEV-N16R8-US_EN_10048120.pdf", "project-brief.md"]
-updated: 2026-12-01
+sources: ["ESP32-S3-DEV-N16R8-US_EN_10048120 (1).pdf", "ESP32-S3-DEV-N16R8-US_EN_10048120.pdf", "project-brief.md", "DaikinThermostatMatterModbusRTUBridgeCase_V3.0.3mf"]
+updated: 2026-12-05
 ---
 
 # YD-ESP32-S3-COREBOARD
@@ -40,3 +40,4 @@ Dev board (VCC-GND studio, schematic dated 2022/6/1, revision "*") carrying the 
 - ~~Which physical connector is USB1 vs USB2, and their labels?~~ Answered 2026-11-28: "COM" / "USB" (user); mapping inferred, see Connectors.
 - Board identity and revision (schematic revision "*") are not confirmed on the board. ~~The board name printed on the PCB is unknown to the user (2026-11-28, low priority).~~ Answered 2026-11-28: "ESP32-S3-N16R8" (user); no "YD-ESP32-S3-COREBOARD", no "-M". Identity remains inferred (see top).
 - Not stated: D26 diode type / drop, AMS1117 current, 3V3 pin budget, J1-21 input voltage range, board dimensions / mounting holes.
+- Fit in the case V3.0 (carrier plate in a 1.75 mm card slot, inner width 51 mm; [[sources/case-v3-0-fusion]], *measured from mesh*): **TBD**, needs the board outline (worksheet W1, empty). See [[concepts/productization]] E.

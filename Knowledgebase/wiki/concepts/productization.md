@@ -1,8 +1,8 @@
 ---
 title: Productization (production track)
 type: concept
-sources: ["MAX485-M_EN_10035508.pdf", "EKRTCTRL(1.2).EKWHCTRL(0.1).EKPCBO.EKPCB4S.EKPCB10_Installation manual_N420250A-06_English.pdf", "Daikin B32 and M6-Modbus_quick reference guide_20210527r03 1_English.pdf", "20261128_184923.jpg", "20261128_185009.jpg"]
-updated: 2026-12-01
+sources: ["MAX485-M_EN_10035508.pdf", "EKRTCTRL(1.2).EKWHCTRL(0.1).EKPCBO.EKPCB4S.EKPCB10_Installation manual_N420250A-06_English.pdf", "Daikin B32 and M6-Modbus_quick reference guide_20210527r03 1_English.pdf", "20261128_184923.jpg", "20261128_185009.jpg", "DaikinThermostatMatterModbusRTUBridgeCase_V3.0.3mf", "DaikinThermostatMatterModbusRTUBridgeCase_V3.0.f3d"]
+updated: 2026-12-05
 ---
 
 # Productization (production track)
@@ -98,6 +98,30 @@ updated: 2026-12-01
   - **No manufacturer CAD / dimension drawing** was found (architect web search 2026-12-01, *external*), and N420250A contains **no dimensions or dimension drawing** ([[sources/n420250a-installation-manual]]). The panel geometry comes from the user's measurements (worksheet W11, D-P3).
   - **Panel photos 2026-11-28 (captured 2026-12-01, [[sources/ekwhctrl1-panel-photos-2026-11-28]]; `datasheet-reader`, images read visually):** they **inform** but do **not fill** the worksheet (values are "read from photo" or "scaled estimate", not measurements; spec 027's fact rule needs measured values). Informed rows: W11.2 base width ≈ 100 mm ± 3 mm (read from photo; height scaled ≈ 55–60 mm, low); W11.3 two screws in opposing slots (agrees with N420250A p11); W11.4 top-centre window (scaled ≈ 40 x 14 mm, low); W11.5 catches / slots on the bottom rim (receivers for the teeth, inferred); W11.6 terminal strip on the rear of the **front unit**, 10 positions (photo-confirms the 3a concern above); W11.7 slack ≈ 8–10 cm (estimate, low); W11.8 slot groups in the base top / bottom walls, a silver metal part beside the strip; W11.9 **no bottom or side cable entry on the base**, knockout outlines not opened; W6.11 round box / hole suggested (low-medium). **The user must still measure the required rows W6.12, W11.1, W11.4–W11.9** (W11.2 width only partly read; W6.12 and W11.1 not shown / not determinable).
   - N420250A p4 forbids modifying / tampering with the appliance ([[sources/n420250a-installation-manual]] p4 §1.1); option 4 leaves the panel unmodified *(inferred)*.
+- **Case V3.0 (Fusion 360; added to raw by the user 2026-12-05, [[sources/case-v3-0-fusion]]):** a sliding two-part case: "Box" sled (front plate, floor, side walls with a full-height card slot) + "Lid" sleeve; assembled outer 71.8 x 45.65 x 115 mm, inner 51 x 35.65 x 111 mm *(measured from mesh)*. Openings only in the Lid: hex vent field (≈ 2837 mm²), 15 x 15 mm hole, 51 x 11 mm top slot *(measured from mesh)*.
+  - **User 2026-12-05 (AskUserQuestion, relayed by the orchestrator, not in raw):** "This is the state of the art case for now. This will be iterated and refined in the future if needed." -> V3.0 is the **current enclosure design**. The 15 x 15 hole = **USB-C "COM" power plug entry** (consistent with the D-P5 default); the 51 x 11 top slot = **wire entry** (A/B lead and other wires); the card slot holds a **carrier plate** carrying both the YD board and the MAX485-M (≈ 51 mm wide max, ≤ 1.75 mm thick, *inferred from the slot*; design / material open); the missing 027 features are planned for the **next version**.
+  - **Open (not concluded here):** whether V3.0 (Fusion 360) **replaces PD7 (OpenSCAD)** and the 027 deliverables (`enclosure/dmt-case.scad`, params files, `stl/`), or whether a **027 amendment** is needed. Needs the architect + user approval. Until then PD7 and spec 027 stand as written. *(Recorded tension, not a source conflict: PD7 / 027 say OpenSCAD; the user's current design is a Fusion 360 model.)*
+  - **Case V3.0 vs 027** (requirement numbers from `tasks/027-enclosure.md` "Requirements"; geometry *measured from mesh*, roles *user 2026-12-05*):
+
+    | 027 item | V3.0 | Verdict |
+    |---|---|---|
+    | R1 standoffs / clips, no glue / solder | carrier plate in the card slot | fit in principle; carrier details open |
+    | R2 antenna end at a wall | not determinable from the model | cannot tell |
+    | R3 vents (≈ 1 W) | hex vent field ≈ 2837 mm² + top slot | present; adequacy unjudged (no area criterion in the wiki) |
+    | R4 label recess ≥ 25 x 25 | none | missing (next version) |
+    | R5 BOOT pin-hole + text | none | missing (next version) |
+    | R5 / E3 no RST hole | no RST hole | fit |
+    | R6 LED window | none | missing (next version) |
+    | R7 USB-C COM entry | 15 x 15 hole | present (user) |
+    | R7 A/B pluggable terminal at the wall | top wire slot only, no terminal opening | missing (next version) |
+    | R7 strain relief | none | missing (next version) |
+    | R8 never mains inside | no mains feature in the model | rule unchanged; still applies |
+    | R9 lid: screws or snap | snap fit (bump / recess) | allowed by R9; differs from the E3 recommendation (two screws) |
+    | Material PETG / ASA (E above) | no metadata | cannot tell |
+    | D-P1 option 4 surface case | stand-alone case | consistent in kind; no wall-mount fixing, no defined wall face |
+    | Board / module fit (W1 / W2) | inner 51 x 35.65 x 111 | cannot be decided (W1 / W2 empty) |
+
+  - **Hard safety rule unchanged:** never mains inside the printed case (E above, 027 R8).
 
 ### F. Docs
 
@@ -129,7 +153,7 @@ Markdown; PDF later, optional. The audience column is the orchestrator's relay o
 - **PD4** fctry in the 0x16000 gap without erase; no repartition / OTA now.
 - **PD5** Flash encryption / secure boot deferred.
 - **PD6** Wiring = markdown pin table + WireViz (host tool from PyPI *(external)*, used only for docs rendering; user-approved); no KiCad unless a custom PCB ever comes.
-- **PD7** Enclosure = OpenSCAD.
+- **PD7** Enclosure = OpenSCAD. *(2026-12-05: the user's current case design V3.0 is a Fusion 360 model, [[sources/case-v3-0-fusion]]; whether it replaces PD7 / the 027 deliverables or 027 is amended is **open**, architect + user; PD7 stands until then. See E.)*
 - **PD8** Release bins in git.
 - **PD9** Own wiki page (this one) + log tag `production` + own RESUME section.
 - **PD10** Keep `wip/021b-fixes` until on-site acceptance, then merge and tag `v1.0.0`.
@@ -141,7 +165,7 @@ Markdown; PDF later, optional. The audience column is the orchestrator's relay o
 ## Decisions D-P1–D-P5 (user, 2026-12-01, AskUserQuestion; relayed by the orchestrator, not in raw)
 - **D-P1 Enclosure placement = option 4:** printed surface case next to / below the EKWHCTRL1 panel; spec 027 scope unchanged (E above). Also recorded as the node **location** in [[concepts/node-power-supply]] Decisions.
 - **D-P2 No thermal pre-test** (no 027 step P10).
-- **D-P3 Worksheet: all proposed rows added:** W11.1–W11.9 (EKWHCTRL1 panel housing, with a W11 safety preamble) and W6.11–W6.14. **Required for option 4 (8):** W6.12, W11.1, W11.4, W11.5, W11.6, W11.7, W11.8, W11.9. **Optional (5, kept for options 3 / 5):** W6.11, W6.13, W6.14, W11.2, W11.3. Spec: `tasks/026-hardware-bom-wiring.md` "Amendment 2026-12-01: panel measurement rows (user D-P1..D-P3)" (architect); implemented by `product-dev` in `docs/hardware/measurement-worksheet.md` (+34 lines, additions only; the orchestrator verified each ID once, 0 removed lines; row IDs and the required / optional split re-checked by the wiki-keeper, *local inspection* 2026-12-01). **Not committed yet.**
+- **D-P3 Worksheet: all proposed rows added:** W11.1–W11.9 (EKWHCTRL1 panel housing, with a W11 safety preamble) and W6.11–W6.14. **Required for option 4 (8):** W6.12, W11.1, W11.4, W11.5, W11.6, W11.7, W11.8, W11.9. **Optional (5, kept for options 3 / 5):** W6.11, W6.13, W6.14, W11.2, W11.3. Spec: `tasks/026-hardware-bom-wiring.md` "Amendment 2026-12-01: panel measurement rows (user D-P1..D-P3)" (architect); implemented by `product-dev` in `docs/hardware/measurement-worksheet.md` (+34 lines, additions only; the orchestrator verified each ID once, 0 removed lines; row IDs and the required / optional split re-checked by the wiki-keeper, *local inspection* 2026-12-01). ~~**Not committed yet.**~~ Committed in `2f32d97` (W6.15 + re-labels in `eab11d3`) and pushed (2026-12-05, *local inspection* via git).
 - **D-P4** The user added both Daikin PDFs to raw: [[sources/n420250a-installation-manual]] and [[sources/ekwhctrl-modbus-quick-reference-r03]] (captured 2026-12-01).
 - **D-P5 027 gate interpretation:** spec 027 waits for **the hw-power location (decided: D-P1 option 4) + the filled measurement worksheet**; the hw-power **supply option is not a gate** for 027. The power-cable entry stays a **parameter**, default **USB-C "COM"**, until the hw-power supply option is chosen. Resolves the gate ambiguity recorded under Gates below.
 - **Cross-reference (hw-power, user 2026-12-01, not in raw):** the hw-power **supply architecture is decided** ([[concepts/node-power-supply]] Decisions H2): a flush USB charging insert in a **new flush box beside the panel**, USB-A-to-C cable to the node's COM port; insert product and feed source still open (site checks). Consumers here: BOM (P4 / 026) and the installer guide. 027 power entry stays the default **USB-C COM**; **D-P5 unchanged**.
@@ -191,6 +215,7 @@ User decisions on the specs (2026-11-30):
 - ~~Q1 (open, for the caller): phy partition size at 0x15000 (does it end at or before 0x16000?). Not relayed; check before P2.~~ **Answered 2026-11-30:** phy_init ends at 0x16000; 0x16000–0x1FFFF free (B above); 024 A0.1 re-checks on the merged tree.
 - **Open (safety, *inferred*):** factory reset restarts with GPIO0 held low -> possible download mode with the MAX485-M driver enabled on a wired bus; factory reset only with A/B disconnected until 024 T1.5 (B above).
 - Unit 001 loses its SmartThings entry with the full bench plan (024 F2) and must be re-paired.
+- **Case V3.0 open questions (2026-12-05, [[sources/case-v3-0-fusion]]):** PD7 (OpenSCAD) vs the Fusion 360 design / 027 amendment (architect + user); carrier plate design + material; antenna orientation in the slot; wall fixing and which face goes to the wall; print material; snap vs screws (E3); fit vs the W1 / W2 measurements; parameters (the user could export the Fusion user parameters or a STEP; the F3D is not readable with the installed tools). Gaps vs 027: R4, R5 (pin-hole + text), R6, R7 (A/B terminal, strain relief), wall mount — planned for the next version (user 2026-12-05).
 
 ## Status
 - 2026-11-30: plan approved (A–G, PD1–PD13). ~~Architect is writing the specs P1–P5. `product-dev` agent not yet created.~~ No production files exist yet. Nothing flashed.
@@ -215,4 +240,6 @@ User decisions on the specs (2026-11-30):
     - Deviations accepted by the orchestrator as within the spec's intent: worksheet rows **W9** (pluggable 2-pole terminal outline) and **W10** (USB-C / power plug body, lid screw size), added because spec 027 requirements 7 and 9 need them (026 acceptance 5); rules-box rule 8 "factory reset only with A/B disconnected until 024 T1.5" (from the `RESUME.md` hard rules, B above).
     - Spec 027 names no parameters, so the worksheet consumers are "027 req N" with parameter names `TBD (027)`.
   - **The user's measurement worksheet is ready** at `docs/hardware/measurement-worksheet.md`.
-  - **Later 2026-12-01:** user decisions D-P1–D-P4 (above): placement option 4 decided, no thermal pre-test, worksheet extended with W11.1–W11.9 and W6.11–W6.14 (026 amendment by the architect, rows by `product-dev`, orchestrator-verified; **not committed**), both Daikin PDFs added to raw and captured. SW-track items from the quick reference (FC03 ≤ 3, 150 ms, regs 18 / 20, 198 / 199) are flagged on [[concepts/bus-topology]] and [[concepts/modbus-rs485-link]]; relay to the SW track pending (the user decides when).
+  - **Later 2026-12-01:** user decisions D-P1–D-P4 (above): placement option 4 decided, no thermal pre-test, worksheet extended with W11.1–W11.9 and W6.11–W6.14 (026 amendment by the architect, rows by `product-dev`, orchestrator-verified; ~~**not committed**~~ committed and pushed, see 2026-12-05), both Daikin PDFs added to raw and captured. SW-track items from the quick reference (FC03 ≤ 3, 150 ms, regs 18 / 20, 198 / 199) are flagged on [[concepts/bus-topology]] and [[concepts/modbus-rs485-link]]; relay to the SW track pending (the user decides when).
+- 2026-12-05 (status check; orchestrator *local inspection* via git, not in raw; nothing flashed): all production-track work through `eab11d3` is committed and pushed (`main` == `origin/main` at `eab11d3`): `4260437` (Daikin N420250A-06, Modbus quick reference r03, panel photos captured), `2f32d97` (worksheet rows W11 / W6.11–W6.14, 026 amendment), `a2c6dba` (027 gate, D-P5), `11373ec` (hw-power wall-box evaluation, H1–H4), `eab11d3` (W6.15 + wall-box re-labels, 026 amendment 2). `docs/hardware/measurement-worksheet.md` is still unfilled (every value and photo cell empty). Gates unchanged: 023 / 024 wait for the 021b on-site acceptance + merge; 026-final / 027 wait for the filled worksheet. No production work possible until the user acts.
+- 2026-12-05 (later): the user added the case design **V3.0** to raw (`.3mf` + `.f3d`), captured as [[sources/case-v3-0-fusion]]; user answers recorded in E (current design; 15 x 15 = USB-C COM entry; top slot = wire entry; carrier plate in the card slot; missing 027 features in the next version). The 027 gate is unchanged (filled worksheet); PD7 vs Fusion is open (architect + user). Nothing printed or fit-tested on the wiki record.
