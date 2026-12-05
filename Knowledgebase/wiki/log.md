@@ -835,3 +835,6 @@ Tag: `production` (new separate track, next to SW and hw-power). Architect propo
 - Conflicts: none between sources. Recorded open tension: PD7 / spec 027 (OpenSCAD deliverables) vs the user's Fusion 360 design; not resolved (architect + user). Snap fit is allowed by 027 R9 but differs from the E3 recommendation (two screws).
 - Open questions: PD7 vs Fusion / 027 amendment; carrier plate design + material; antenna orientation; wall fixing + wall face; print material; snap vs screws; fit vs W1 / W2; Fusion parameter / STEP export.
 - RESUME.md: production section only. Not changed: `raw/`, `firmware/`, `tasks/`, `docs/`, `enclosure/`. Not committed.
+
+## [2026-12-05] sync | production: f6f7554 pushed
+- Tag: `sync`, `production`. Orchestrator verified via git (local inspection, not in raw): `f6f7554` (status sync + case V3.0 capture + RESUME.md) is on `main` and pushed (`main` == `origin/main`). Updated: concepts/productization (Status 2026-12-05 later bullet), RESUME.md production section only.
