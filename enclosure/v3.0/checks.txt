@@ -1,0 +1,42 @@
+# V3.0 checks. Columns: id | requirement | check (mesh_check.py arguments, mm) | expected | result | source
+# Source codes: WIKI = Knowledgebase/wiki/sources/case-v3-0-fusion (mesh-measured); A3 = tasks/027-enclosure.md
+# amendment A3; USER = user statement 2026-12-05 (not in raw); W<row> = measurement worksheet row.
+# Result: pass | fail (missing in V3.0, planned next version) | cannot check (W<row> empty).
+# Negative coordinates: write --probe=-24,10,50,y (with "=").
+#
+# --- Run by the tool (no worksheet value needed) ---
+C01 | geometry | Box bbox | x -31.05..31.05, y -5..35.25, z -2..110 | pass | WIKI
+C02 | geometry | Lid bbox | x -35.9..35.9, y -5..40.65, z -2..113 | pass | WIKI
+C03 | geometry | triangle counts | Box 686, Lid 3504 | pass | WIKI
+C04 | geometry | closed mesh, both objects | yes, yes | pass | A5 definition (every edge shared by two triangles)
+C05 | R7 USB-C COM entry present | --probe 20.36,20,95,y | Lid 0 crossings (hole) | pass | WIKI hole x 12.86..27.86, z 88..103; USER role
+C06 | R7 COM entry, wall beside it | --probe 20.36,20,87,y | Lid solid 35.650..40.650 (5.000) | pass | WIKI back wall 5 mm
+C07 | R7 COM entry width 15 | --probe 0,38,95,x | Lid crossings 12.864 and 27.864 around the hole (15.000) | pass | WIKI
+C08 | R7 COM entry height 15 | --probe 20.36,38,50,z | Lid crossings 88.000 and 103.000 (15.000) | pass | WIKI
+C09 | R7 top wire slot present | --probe 0,22.5,50,z | Lid 0 crossings (slot) | pass | WIKI slot 51 x 11; USER role
+C10 | R7 top wire slot, wall beside it | --probe 0,30,50,z | Lid solid 111.000..113.000 (2.000) | pass | WIKI top 2 mm
+C11 | R7 top wire slot depth (y) 11 | --probe 0,22.5,112,y | Lid crossings 17.000 and 28.000 (11.000) | pass | WIKI
+C12 | R7 top wire slot width (x) 51 | --probe 25,22.5,112,x | Lid crossings -25.500 and 25.500 (51.000) | pass | WIKI
+C13 | R3 vent field present | --probe 0,20,12.931,y | Lid 0 crossings (one hexagon) | pass | WIKI 91 hexagons
+C14 | R3 vent field, wall beside it | --probe 0,20,5,y | Lid solid 35.650..40.650 (5.000) | pass | WIKI
+C15 | R1 card-slot gap 1.75 | --probe=-24,10,50,y | Box ribs 13.250..15.250 and 17.000..19.000; gap 15.250..17.000 (1.750) | pass | WIKI gap 1.75, 15.25 from front plate
+C16 | R1 card-slot between walls 51 | --probe 0,16,50,x | Box crossings -25.500 and 25.500 (51.000) | pass | WIKI
+C17 | R1 card-slot between rib tips 45 | --probe 0,14,50,x | Box crossings -22.500 and 22.500 (45.000) | pass | WIKI
+# --- Not run by the tool: needs a worksheet value ---
+C20 | R1 plate fit (board + module in the slot) | none | board and module outlines | cannot check (W1.1-W1.8, W2.1-W2.6 empty) | A3
+C21 | R2 antenna end at a wall | none | antenna end position | cannot check (W1.15, W1.9, W6.12, W11.8 empty) | A3
+C22 | R7 COM hole vs plug overmould | none | plug outline | cannot check (W1.9, W10.1 empty) | A3
+C23 | R7 strain relief sizing | none | cable and terminal sizes | cannot check (W9, W10.1 empty) | A3
+C24 | RSSI lid closed | none | better than about -70 dBm | cannot check (W6.8 empty; P8 not run) | A3
+C25 | Material PETG or ASA | none | print record | cannot check (P1 not run; 3MF has no material data) | WIKI
+# --- Features V3.0 lacks by design ---
+C30 | R4 label recess >= 25 x 25 | none | recess in the wall | fail (missing in V3.0, planned next version) | WIKI not present; USER
+C31 | R5 BOOT pin-hole + text | none | hole over BOOT | fail (missing in V3.0, planned next version) | WIKI not present; USER
+C32 | R6 LED window | none | window over PWR LED | fail (missing in V3.0, planned next version) | WIKI not present; USER
+C33 | R7 A/B pluggable terminal at the wall | none | terminal opening | fail (missing in V3.0, planned next version) | WIKI not present; USER
+C34 | R7 strain relief | none | feature present | fail (missing in V3.0, planned next version) | WIKI not present; USER
+C35 | Wall fixing / wall face | none | holes or keyholes | fail (missing in V3.0, planned next version) | WIKI not present; USER
+# --- Rules not testable on a mesh ---
+C40 | R5 no RST hole | none | no RST access hole | pass (WIKI: none present; position of RST unknown, no probe) | WIKI
+C41 | R8 never mains inside | none | no mains feature | pass (rule unchanged; applies to every print) | WIKI
+C42 | R9 lid snap fit | none | snap bump 0.55 mm; lid opens without pulling the A/B terminal | cannot check (P2 fit test not run) | WIKI; D-P12

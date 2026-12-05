@@ -46,7 +46,7 @@ As of 2026-11-27 (sections 1, 2, 4 updated for the user decisions of 2026-11-27)
 - [ ] 120 Ohm termination: only if the phase-1 measurement / error rate calls for it [arch s4, topo item 3]
 - [ ] Power supply for the node: **to decide (open question)**; only phase-1 power is decided (USB) [arch s4]
 - [ ] Isolation: whether the panel's low-voltage side is isolated from mains is **unknown** [arch s4, s8]; need for isolation / USB isolator **to decide (open question)** (isolator was declined for phase 1) [arch s4]
-- [ ] Enclosure: **to decide (open question)** (not in wiki)
+- [ ] Enclosure: Case V3.0 (user Fusion design, `enclosure/v3.0`), PETG or ASA, not PLA; never mains inside (prototype; accepted version `TBD (027)`) [`concepts/productization` E]
 - [ ] Bus cable to "A A B B -" (type, length, twisted pair, shield): **to decide (open question)**; wiki only says short leads, no star [arch s4]
 - [ ] Mounting location / method: **to decide (open question)** (not in wiki)
 - [ ] Bias resistors on the line: **to decide** after phase 1 (module R5/R6/R8 unknown) [arch s4, max485]
@@ -68,7 +68,8 @@ Audience: builder. Status as of 2026-12-01 (task 026, partial pass). Sources: wi
 | Dupont leads | TBD (count depends on the breakout) | *(external)* length and colours TBD (worksheet W8 / user) | TBD (user) | `concepts/productization` D |
 | Pluggable 2-pole terminal (A / B) at the case wall | 1 | *(external)* product and outline TBD (worksheet W9) | TBD (user) | `concepts/productization` D |
 | Power supply | 1 | TBD (hw-power). Proposal, not decided: 5 V into the USB-C "COM" port | TBD (hw-power) | `concepts/node-power-supply` Options 1 |
-| Case | 1 | 3D print (task 027), PETG or ASA, not PLA; never mains inside | TBD (027, after final 026) | `concepts/productization` E |
+| Case | 1 | Case V3.0 (user Fusion design, [`enclosure/v3.0`](../../enclosure/v3.0/README.md)), PETG or ASA, not PLA; never mains inside | prototype (accepted version TBD (027), after final 026) | `concepts/productization` E |
+| Carrier plate | 1 | user Fusion design, next case version (Q4) | TBD (027) | `concepts/productization` E |
 | Label | 1 | paper sticker in the case recess, size TBD (task 024; worksheet W7) | TBD (024) | `concepts/productization` B (PD11) |
 | Bus cable to the panel "A A B B -" | 1 | type, length, twisted, shield TBD (worksheet W8). Wiki only says short leads, no star | TBD (user) | arch s4 |
 

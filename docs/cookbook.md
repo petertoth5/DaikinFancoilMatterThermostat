@@ -36,7 +36,7 @@ Sources and the other rules: [installer guide section 1](installer-guide.md#1-ha
 ## 4. Build the node
 1. Wire it: [wiring section 2](hardware/wiring.md#2-pin-table-max485-m-current-build), no soldering: [wiring section 4](hardware/wiring.md#4-no-soldering-build-prod-d). Leave A/B to the panel unconnected for now.
 2. Power: `TBD (hw-power)`.
-3. Case: `TBD (027)`.
+3. Case: print `enclosure/v3.0` (prototype; no label recess, BOOT hole, LED window, strain relief or wall fixing yet): [enclosure README](../enclosure/README.md)
 
 ## 5. Make the codes, QR and label
 1. Run: `production/provision.sh --serial NNN --board yd-esp32-s3-n16r8 --module max485-m --release vX.Y.Z`
@@ -89,4 +89,4 @@ A/B disconnected. Steps: [user guide section 4](user-guide.md#4-factory-reset).
 ## Open items
 - Tagged steps, first release: 3, 11 (v1.0.1).
 - Tagged steps, `fctry` / QR: 5, 6, 7 (v1.1.0).
-- `TBD (hw-power)`: power. `TBD (027)`: case, label size. `TBD (023 A)`: console command.
+- `TBD (hw-power)`: power. `TBD (027)`: label size, accepted case version. `TBD (023 A)`: console command.

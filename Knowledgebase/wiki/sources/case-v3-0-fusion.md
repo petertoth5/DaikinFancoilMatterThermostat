@@ -49,12 +49,18 @@ Screw holes, bosses, standoffs, wall-mount holes, label recess, BOOT pin-hole, L
 ## Comparison with spec 027 and the plan
 Recorded on [[concepts/productization]] E ("Case V3.0 vs 027").
 
+## Repo copy and check report (2026-12-05; orchestrator-verified, *local inspection*, not in raw; uncommitted)
+- `enclosure/v3.0/` holds **byte-identical copies** of both raw files (027 amendment A8, `product-dev`; orchestrator `cmp` OK). SHA-256: 3MF `537a61183857294e207f66ba33bf9c81da0af53d5f7bf7fe5b0eb59cf2e78fe5`, F3D `68bec66222a45abb338d92304d83d93178a147bd7540c0d2f8bc05cb44882787` (wiki-keeper `sha256sum` re-run: same). The raw originals stay in raw (D-P11).
+- `enclosure/v3.0/README.md` (hashes, R1–R9 feature table, print settings / material `TBD (user)`) and `enclosure/v3.0/checks.txt` (check report); checked with `enclosure/tools/mesh_check.py` (stdlib 3MF check, 6 host tests OK).
+- The tool's mesh results **match** this page (triangle counts, bboxes, closed meshes, COM hole, top slot, vents, card slot 1.75 mm). No conflict.
+- Check report summary: see [[concepts/productization]] E ("V3.0 in the repo").
+
 ## Open questions
-- Does V3.0 (Fusion 360) replace the OpenSCAD plan **PD7** and the 027 deliverables (`enclosure/dmt-case.scad`, params, stl), or is a 027 amendment needed? (architect + user)
-- Carrier plate design and material.
-- Antenna end / orientation of the board in the slot.
-- Wall fixing, and which face goes to the wall.
-- Print material (no metadata).
-- Snap fit vs the E3 recommendation of two screws.
-- Fit vs the W1 / W2 measurements.
-- Parameters: the user could export the Fusion user parameters or a STEP file (the F3D is not readable here).
+- ~~Does V3.0 (Fusion 360) replace the OpenSCAD plan **PD7** and the 027 deliverables (`enclosure/dmt-case.scad`, params, stl), or is a 027 amendment needed? (architect + user)~~ **Answered (user 2026-12-05, D-P10):** Fusion 360 replaces OpenSCAD (PD7 amended); the OpenSCAD deliverables are dropped; the user's exports go to `enclosure/v<X.Y>/` (D-P11; these raw originals stay in raw); V3.0 = fit-test prototype. Spec: `tasks/027` "Amendment 2026-12-05: user's Fusion case V3.0". See [[concepts/productization]] "Decisions D-P10–D-P13".
+- Carrier plate ~~design~~ and material. **Designer answered (user 2026-12-05, D-P13):** the user designs it in Fusion as part of the next case version (needs W1 / W2). Material still open.
+- Antenna end / orientation of the board in the slot. Still open; architect inference (not a fact): antenna end probably at the case **floor**, because the USB-C COM hole is at the upper corner and USB-C sits at the board end opposite the antenna *(inferred)*.
+- Wall fixing, and which face goes to the wall. Still open; architect inference: if the Lid back wall faces the wall, the vents and the COM hole point into the wall; the Box front plate may be the better wall side *(inferred)*.
+- Print material (no metadata). Still open.
+- ~~Snap fit vs the E3 recommendation of two screws.~~ **Answered (user 2026-12-05, D-P12):** keep the snap fit; screws only if the fit test shows the lid comes loose.
+- Fit vs the W1 / W2 measurements. Still open (worksheet empty).
+- Parameters: the user could export the Fusion user parameters or a STEP file (the F3D is not readable here). STEP is optional per D-P11.
